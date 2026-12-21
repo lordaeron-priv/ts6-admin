@@ -44,6 +44,15 @@ POST|GET http://host:10080/byport/{port}/{command}  # Server per Voice-Port
 `servernotifyunregister`, `use`, `clientaddservergroup`, `clientdelservergroup`
 (auf WebQuery: `servergroupaddclient`/`servergroupdelclient` verwenden)
 
+**beta15.1-Regression (live verifiziert, 21.12.):**
+- **JSON-Request-Body kaputt**: jeder parametrisierte Befehl mit Body
+  (`{"k":"v"}`, `[{…}]`, mit/ohne Content-Type) → `1538 invalid json`.
+  **Parameter URL-encoded im Query-String senden** — funktioniert bei GET und
+  POST gleichermaßen.
+- **Multi-Objekt/Multi-Value geht nicht**: `k=a|b` = literal (Fehler), `k[]=a`
+  = invalid path, `k=a&k=b` = nur erster Wert → Batches aktuell **nur via SSH**
+  (`\|`-Listen im klassischen Protokoll). Gegen jede neue Beta re-verifizieren.
+
 ## 3. SSH-Query-Kontrakt
 
 - Textprotokoll wie klassisches ServerQuery; `help` liefert Befehlsliste
