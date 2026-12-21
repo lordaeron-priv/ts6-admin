@@ -7,7 +7,7 @@
 ; TODO: VC++-Runtime — entweder vcredist-Check im Setup oder private Kopien
 ;      
 
-#define SRC "..\build\app\Debug"
+#define SRC "..\build\app\Release"
 #define VER "0.1.0"
 
 [Setup]
@@ -24,11 +24,13 @@ SolidCompression=yes
 WizardStyle=modern
 PrivilegesRequired=admin
 UninstallDisplayIcon={app}\ts6admin.exe
+SetupIconFile=..\app\icon.ico
 DisableProgramGroupPage=yes
 
 [Languages]
 Name: "german"; MessagesFile: "compiler:Languages\German.isl"
 Name: "english"; MessagesFile: "compiler:Default.isl"
+Name: "french"; MessagesFile: "compiler:Languages\French.isl"
 
 [Files]
 Source: "{#SRC}\ts6admin.exe"; DestDir: "{app}"; Flags: ignoreversion
