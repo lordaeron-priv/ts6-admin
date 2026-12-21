@@ -15,7 +15,12 @@ public:
     virtual void close() = 0;
     virtual bool isOpen() const = 0;
 
-    // Synchroner Basisfall (Phase 1). Async + Events folgen, sobald
-    // SshTransport existiert (servernotifyregister).
+    // Synchroner Basisfall. Non-blocking Bedienung erfolgt über
+    // TransportWorker (eigener QThread), siehe transportworker.h.
     virtual QueryResult send(const Command& cmd) = 0;
+
+signals:
+    // Unaufgeforderte Server-Meldungen (nur SshTransport: notify*-Events).
+    void notifyLine(const QString& line);
+    void linkError(const QString& msg);
 };

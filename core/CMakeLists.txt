@@ -1,11 +1,17 @@
 add_library(ts6core STATIC
     query/queryresult.h
     query/command.h
+    query/commandregistry.h
+    query/commandregistry.cpp
+    session/connectionprofile.h
+    session/connectionprofile.cpp
     transport/itransport.h
     transport/webquerytransport.h
     transport/webquerytransport.cpp
     transport/sshtransport.h
     transport/sshtransport.cpp
+    transport/transportworker.h
+    transport/transportworker.cpp
 )
 
 target_include_directories(ts6core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})

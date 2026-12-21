@@ -1,21 +1,220 @@
 #include "sshtransport.h"
 
+#include <QDir>
+#include <QRegularExpression>
+#include <QStandardPaths>
+
+// Frame-Ende im ServerQuery-Protokoll: "error id=<n> msg=<text> [...]"
+static const QRegularExpression kErrorLine(
+    QStringLiteral("^error id=(\\d+) msg=([^\\s]+)(?:\\s+(.*))?$"));
+
 SshTransport::SshTransport(QString host, quint16 port, QString user,
                            QString password, QObject* parent)
     : ITransport(parent), m_host(std::move(host)), m_port(port),
-      m_user(std::move(user)), m_password(std::move(password)) {}
+      m_user(std::move(user)), m_password(std::move(password)) {
+    m_proc.setProgram(QStringLiteral("ssh"));
+    m_proc.setArguments({
+        QStringLiteral("-o"), QStringLiteral("StrictHostKeyChecking=accept-new"),
+        QStringLiteral("-o"), QStringLiteral("LogLevel=ERROR"),
+        QStringLiteral("-o"), QStringLiteral("BatchMode=no"),
+        QStringLiteral("-p"), QString::number(m_port),
+        m_user + QLatin1Char('@') + m_host
+    });
 
-bool SshTransport::open() {
-    // TODO Phase 1b: libssh session + channel öffnen, Banner ("TS3") lesen.
-    return false;
+    QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
+    if (!m_password.isEmpty()) {
+        env.insert(QStringLiteral("SSH_ASKPASS_REQUIRE"), QStringLiteral("force"));
+        env.insert(QStringLiteral("DISPLAY"), QStringLiteral(":0"));
+    }
+    m_proc.setProcessEnvironment(env);
 }
 
-void SshTransport::close() { m_open = false; }
-bool SshTransport::isOpen() const { return m_open; }
+SshTransport::~SshTransport() { close(); }
 
-QueryResult SshTransport::send(const Command&) {
+QString SshTransport::askpassPath(const QString& password) {
+    // Minimal-Helfer, der das Passwort auf stdout schreibt. Wird nach open()
+    // sofort wieder geloescht (Inhalt = Klartext-Passwort -> kurzlebig halten).
+#ifdef Q_OS_WIN
+    const QString name = QStringLiteral("ts6admin_askpass.cmd");
+    const QString body = QStringLiteral("@echo %1\n").arg(password);
+#else
+    const QString name = QStringLiteral("ts6admin_askpass.sh");
+    const QString body = QStringLiteral("#!/bin/sh\necho '%1'\n").arg(password);
+#endif
+    const QString dir =
+        QStandardPaths::writableLocation(QStandardPaths::TempLocation);
+    const QString path = QDir(dir).filePath(name);
+    QFile f(path);
+    if (f.open(QIODevice::WriteOnly | QIODevice::Text | QIODevice::Truncate)) {
+        f.write(body.toUtf8());
+        f.setPermissions(QFile::ReadOwner | QFile::WriteOwner | QFile::ExeOwner);
+        return path;
+    }
+    return {};
+}
+
+bool SshTransport::open() {
+    if (m_open)
+        return true;
+
+    if (!m_password.isEmpty()) {
+        m_askpassFile = askpassPath(m_password);
+        if (m_askpassFile.isEmpty()) {
+            emit linkError(QStringLiteral("askpass helper could not be created"));
+            return false;
+        }
+        QProcessEnvironment env = m_proc.processEnvironment();
+        env.insert(QStringLiteral("SSH_ASKPASS"), m_askpassFile);
+        m_proc.setProcessEnvironment(env);
+    }
+
+    m_proc.start();
+    if (!m_proc.waitForStarted(10000)) {
+        emit linkError(QStringLiteral("ssh process failed to start"));
+        return false;
+    }
+
+    // Banner + Handshake: "version" als erster Frame — beweist, dass
+    // Auth+Channel stehen (Passwort via askpass schon verbraucht).
+    QueryResult r = send(Command("version"));
+    m_open = r.ok();
+    if (!m_open)
+        emit linkError(QStringLiteral("ssh handshake failed: %1").arg(r.message));
+
+    if (!m_askpassFile.isEmpty()) {
+        QFile::remove(m_askpassFile);
+        m_askpassFile.clear();
+    }
+    return m_open;
+}
+
+void SshTransport::close() {
+    if (m_proc.state() != QProcess::NotRunning) {
+        if (m_open)
+            send(Command("quit"));
+        m_proc.kill();
+        m_proc.waitForFinished(3000);
+    }
+    m_open = false;
+}
+
+bool SshTransport::isOpen() const {
+    return m_open && m_proc.state() == QProcess::Running;
+}
+
+// ServerQuery-Escaping (Spec-Query §3)
+QString SshTransport::escape(const QString& raw) {
+    QString s = raw;
+    s.replace('\\', "\\\\").replace('/', "\\/").replace(' ', "\\s")
+        .replace('|', "\\p").replace('\n', "\\n").replace('\r', "\\r")
+        .replace('\t', "\\t").replace(QChar(11), "\\v")
+        .replace(QChar(7), "\\a").replace(QChar(8), "\\b")
+        .replace(QChar(12), "\\f");
+    return s;
+}
+
+QString SshTransport::unescape(const QString& esc) {
+    QString out;
+    out.reserve(esc.size());
+    for (int i = 0; i < esc.size(); ++i) {
+        if (esc[i] == '\\' && i + 1 < esc.size()) {
+            const QChar c = esc[++i];
+            if (c == 's') out += ' ';
+            else if (c == 'p') out += '|';
+            else if (c == 'n') out += '\n';
+            else if (c == 'r') out += '\r';
+            else if (c == 't') out += '\t';
+            else if (c == 'v') out += QChar(11);
+            else if (c == 'a') out += QChar(7);
+            else if (c == 'b') out += QChar(8);
+            else if (c == 'f') out += QChar(12);
+            else out += c; // \\, \/ und unbekannte -> wörtlich
+        } else {
+            out += esc[i];
+        }
+    }
+    return out;
+}
+
+QString SshTransport::serialize(const Command& cmd) const {
+    QString line = cmd.name;
+    for (const auto& item : cmd.params.queryItems()) {
+        line += QLatin1Char(' ');
+        line += item.first; // Optionen kommen mit führendem '-'
+        if (!item.second.isEmpty())
+            line += QLatin1Char('=') + escape(item.second);
+    }
+    return line;
+}
+
+QVariantMap SshTransport::parseRow(const QString& rowLine) {
+    QVariantMap row;
+    for (const QString& token : rowLine.split(' ', Qt::SkipEmptyParts)) {
+        const int eq = token.indexOf('=');
+        if (eq < 0)
+            row.insert(token, QVariant{});
+        else
+            row.insert(unescape(token.left(eq)), unescape(token.mid(eq + 1)));
+    }
+    return row;
+}
+
+QueryResult SshTransport::send(const Command& cmd) {
     QueryResult r;
-    r.code = -4;
-    r.message = QStringLiteral("ssh transport not implemented yet");
+    if (m_proc.state() != QProcess::Running) {
+        r.code = -5;
+        r.message = QStringLiteral("ssh process not running");
+        return r;
+    }
+
+    const QString line = serialize(cmd);
+    m_proc.write(line.toUtf8() + '\n');
+
+    // Antwort einlesen bis "error id="; "notify*"-Zeilen = Server-Events,
+    // werden als Signal durchgereicht statt als Rows.
+    while (true) {
+        if (m_buf.contains(QLatin1Char('\n'))) {
+            int nl = m_buf.indexOf(QLatin1Char('\n'));
+            const QString l = m_buf.left(nl).trimmed();
+            m_buf.remove(0, nl + 1);
+            if (l.isEmpty())
+                continue;
+            if (l.startsWith(QStringLiteral("notify"))) {
+                emit notifyLine(l);
+                continue;
+            }
+            const auto m = kErrorLine.match(l);
+            if (m.hasMatch()) {
+                r.code = m.captured(1).toInt();
+                r.message = unescape(m.captured(2));
+                if (!m.captured(3).isEmpty())
+                    r.extraMessage = unescape(m.captured(3));
+                break;
+            }
+            for (const QString& rowLine : l.split('|'))
+                r.rows.append(parseRow(rowLine));
+            continue;
+        }
+        if (!m_proc.waitForReadyRead(15000)) {
+            r.code = -6;
+            r.message = QStringLiteral("ssh read timeout on: %1").arg(line);
+            return r;
+        }
+        m_buf += QString::fromUtf8(m_proc.readAllStandardOutput());
+    }
     return r;
+}
+
+bool SshTransport::login(const QString& user, const QString& password) {
+    QueryResult r = send(Command("login")
+                             .param("client_login_name", user)
+                             .param("client_login_password", password));
+    return r.ok();
+}
+
+bool SshTransport::use(int sid) {
+    QueryResult r = send(Command("use").param("sid", QString::number(sid)));
+    if (r.ok())
+        m_sid = sid;
+    return r.ok();
 }
