@@ -74,8 +74,7 @@ jobs:
             -d AppDir/ts6admin.desktop \
             -i AppDir/ts6admin.png \
             --plugin qt --output appimage
-          mv TS6_Admin-*.AppImage "ts6admin-${{ steps.ver.outputs.version }}-x86_64.AppImage" || \
-            mv *.AppImage "ts6admin-${{ steps.ver.outputs.version }}-x86_64.AppImage"
+          mv TS6-Admin-*.AppImage "ts6admin-${{ steps.ver.outputs.version }}-x86_64.AppImage"
           file "ts6admin-${{ steps.ver.outputs.version }}-x86_64.AppImage"
 
       - name: Release + Upload
