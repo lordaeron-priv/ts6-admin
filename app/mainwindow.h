@@ -1,0 +1,49 @@
+#pragma once
+
+#include "session/querysession.h"
+#include "session/connectionprofile.h"
+#include "query/commandregistry.h"
+#include <QMainWindow>
+#include <QTimer>
+
+class QTreeView;
+class QStandardItemModel;
+class QStandardItem;
+class QTableWidget;
+class QComboBox;
+class QLabel;
+class QueryConsole;
+
+// Hauptfenster: Toolbar (Connect/Server-Wahl/Reload/Settings),
+// links Channel-Tree mit Clients, rechts Detail-Grid, unten Konsole.
+class MainWindow : public QMainWindow {
+    Q_OBJECT
+public:
+    explicit MainWindow(const CommandRegistry* reg, QWidget* parent = nullptr);
+    ~MainWindow() override;
+
+private:
+    void connectDialog();
+    void rebuildTree();
+    void showDetail(const QVariantMap& props);
+    void scheduleReload();
+    QList<QStandardItem*> orderSiblings(const QList<QVariantMap>& chans,
+                                        const QString& pid);
+
+    const CommandRegistry* m_registry;
+    ProfileStore m_store;
+    QuerySession* m_session;
+
+    QComboBox* m_serverBox;
+    QTreeView* m_tree;
+    QStandardItemModel* m_model;
+    QTableWidget* m_detail;
+    QueryConsole* m_console;
+    QLabel* m_status;
+    QAction* m_settingsAct;
+    QAction* m_reloadAct;
+
+    QList<QVariantMap> m_channels, m_clients, m_servers;
+    QVariantMap m_serverInfo;
+    QTimer m_reloadTimer;
+};

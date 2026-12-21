@@ -1,0 +1,55 @@
+#pragma once
+
+#include "connectionprofile.h"
+#include "../transport/transportworker.h"
+#include "../query/commandregistry.h"
+
+#include <QHash>
+#include <functional>
+
+// Session-Fassade für die UI: besitzt TransportWorker, führt den
+// Connect-Ablauf aus und bündelt die High-Level-Lade-Sequenzen.
+// Läuft komplett im UI-Thread; die eigentliche Arbeit macht der
+// Worker-Thread (blocking send dort, Callbacks hier).
+class QuerySession : public QObject {
+    Q_OBJECT
+public:
+    explicit QuerySession(QObject* parent = nullptr);
+    ~QuerySession() override;
+
+    void connectProfile(const ConnectionProfile& p);
+    void disconnect();
+
+    // Async-Exec; cb läuft im UI-Thread. Rückgabe = Request-Id.
+    qint64 exec(const Command& c,
+                std::function<void(const QueryResult&)> cb = {});
+
+    void loadServerList();   // → serversLoaded
+    void selectServer(int sid);  // use (SSH) + reload + Events
+    void reloadServerData();     // channellist/clientlist/serverinfo
+    void registerEvents();       // servernotifyregister (nur SSH)
+
+    int currentSid() const { return m_sid; }
+    bool isSsh() const { return m_isSsh; }
+    bool isOpen() const;
+
+signals:
+    void opened(bool ok);
+    void serversLoaded(const QList<QVariantMap>& rows);
+    void channelsLoaded(int sid, const QList<QVariantMap>& rows);
+    void clientsLoaded(int sid, const QList<QVariantMap>& rows);
+    void serverInfoLoaded(int sid, const QVariantMap& row);
+    void notifyEvent(const QString& line);
+    void resultReady(qint64 id, const QueryResult& r); // Konsole
+    void linkError(const QString& msg);
+    void closed();
+
+private:
+    void onResult(qint64 id, const QueryResult& r);
+
+    TransportWorker* m_worker = nullptr;
+    ConnectionProfile m_profile;
+    QHash<qint64, std::function<void(const QueryResult&)>> m_pending;
+    int m_sid = 0;
+    bool m_isSsh = false;
+};

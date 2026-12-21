@@ -5,6 +5,8 @@ add_library(ts6core STATIC
     query/commandregistry.cpp
     session/connectionprofile.h
     session/connectionprofile.cpp
+    session/querysession.h
+    session/querysession.cpp
     transport/itransport.h
     transport/webquerytransport.h
     transport/webquerytransport.cpp

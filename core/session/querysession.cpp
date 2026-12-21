@@ -1,0 +1,141 @@
+#include "querysession.h"
+
+#include "../transport/sshtransport.h"
+#include "../transport/webquerytransport.h"
+
+QuerySession::QuerySession(QObject* parent) : QObject(parent) {}
+
+QuerySession::~QuerySession() { disconnect(); }
+
+void QuerySession::connectProfile(const ConnectionProfile& p) {
+    disconnect();
+    m_profile = p;
+    m_isSsh = p.useSsh;
+    m_sid = 0;
+
+    m_worker = new TransportWorker(
+        [p]() -> ITransport* {
+            if (p.useSsh)
+                return new SshTransport(p.host, p.sshPort, p.sshUser,
+                                        p.sshPassword);
+            const QUrl url(QStringLiteral("http://%1:%2")
+                               .arg(p.host)
+                               .arg(p.httpPort));
+            return new WebQueryTransport(url, p.apiKey);
+        },
+        this);
+
+    connect(m_worker, &TransportWorker::resultReady, this,
+            &QuerySession::onResult);
+    connect(m_worker, &TransportWorker::notifyLine, this,
+            &QuerySession::notifyEvent);
+    connect(m_worker, &TransportWorker::linkError, this,
+            &QuerySession::linkError);
+    connect(m_worker, &TransportWorker::opened, this, [this](bool ok) {
+        emit opened(ok);
+        if (ok)
+            loadServerList();
+    });
+    m_worker->start();
+}
+
+void QuerySession::disconnect() {
+    if (!m_worker)
+        return;
+    m_worker->stop();
+    m_worker->deleteLater();
+    m_worker = nullptr;
+    m_pending.clear();
+    m_sid = 0;
+    emit closed();
+}
+
+qint64 QuerySession::exec(const Command& c,
+                          std::function<void(const QueryResult&)> cb) {
+    if (!m_worker) {
+        QueryResult r;
+        r.code = -10;
+        r.message = QStringLiteral("not connected");
+        if (cb)
+            cb(r);
+        return -1;
+    }
+    const qint64 id = m_worker->submit(c);
+    if (cb)
+        m_pending.insert(id, std::move(cb));
+    return id;
+}
+
+void QuerySession::onResult(qint64 id, const QueryResult& r) {
+    const auto cb = m_pending.take(id);
+    if (cb)
+        cb(r);
+    emit resultReady(id, r);
+}
+
+void QuerySession::loadServerList() {
+    exec(Command(QStringLiteral("serverlist")),
+         [this](const QueryResult& r) {
+             if (r.ok())
+                 emit serversLoaded(r.rows);
+         });
+}
+
+void QuerySession::selectServer(int sid) {
+    m_sid = sid;
+    if (m_isSsh) {
+        exec(Command(QStringLiteral("use"))
+                 .param(QStringLiteral("sid"), QString::number(sid)),
+             [this](const QueryResult& r) {
+                 if (r.ok()) {
+                     registerEvents();
+                     reloadServerData();
+                 }
+             });
+    } else {
+        reloadServerData();
+    }
+}
+
+void QuerySession::reloadServerData() {
+    if (!m_sid)
+        return;
+    const int sid = m_sid;
+    exec(Command(QStringLiteral("channellist"), sid)
+             .flag(QStringLiteral("-topic"))
+             .flag(QStringLiteral("-flags"))
+             .flag(QStringLiteral("-voice"))
+             .flag(QStringLiteral("-limits"))
+             .flag(QStringLiteral("-icon")),
+         [this, sid](const QueryResult& r) {
+             if (r.ok())
+                 emit channelsLoaded(sid, r.rows);
+         });
+    exec(Command(QStringLiteral("clientlist"), sid)
+             .flag(QStringLiteral("-uid"))
+             .flag(QStringLiteral("-away"))
+             .flag(QStringLiteral("-voice"))
+             .flag(QStringLiteral("-groups"))
+             .flag(QStringLiteral("-icon"))
+             .flag(QStringLiteral("-country")),
+         [this, sid](const QueryResult& r) {
+             if (r.ok())
+                 emit clientsLoaded(sid, r.rows);
+         });
+    exec(Command(QStringLiteral("serverinfo"), sid),
+         [this, sid](const QueryResult& r) {
+             if (r.ok() && !r.rows.isEmpty())
+                 emit serverInfoLoaded(sid, r.rows.first());
+         });
+}
+
+void QuerySession::registerEvents() {
+    if (!m_isSsh)
+        return;
+    for (const char* ev : {"channel", "server", "textchannel"})
+        exec(Command(QStringLiteral("servernotifyregister"))
+                 .param(QStringLiteral("event"),
+                        QString::fromLatin1(ev)));
+}
+
+bool QuerySession::isOpen() const { return m_worker && m_worker->isOpen(); }
