@@ -94,10 +94,28 @@ void QueryConsole::logResult(const QString& input, const QueryResult& r) {
     (void)input;
 }
 
-// "cmd k=v k2=v2 -flag" → Command. Kein Quoting (v1) — Werte mit
-// Leerzeichen brauchen künftig "…"-Syntax.
+// "cmd k=v k2=\"v mit leerzeichen\" -flag" → Command.
+// Tokenizer respektiert "…"-Quoting auch mitten im Token (k="a b").
 Command QueryConsole::parseLine(const QString& line) {
-    const QStringList toks = line.split(' ', Qt::SkipEmptyParts);
+    QStringList toks;
+    QString cur;
+    bool inQ = false;
+    for (const QChar ch : line) {
+        if (ch == QLatin1Char('"')) {
+            inQ = !inQ;
+            continue;
+        }
+        if (ch == QLatin1Char(' ') && !inQ) {
+            if (!cur.isEmpty()) {
+                toks << cur;
+                cur.clear();
+            }
+            continue;
+        }
+        cur += ch;
+    }
+    if (!cur.isEmpty())
+        toks << cur;
     Command c(toks.value(0).toLower());
     for (int i = 1; i < toks.size(); ++i) {
         const QString& t = toks[i];

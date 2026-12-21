@@ -32,6 +32,11 @@ private:
     void rebuildTree();
     void showDetail(const QVariantMap& props);
     void scheduleReload();
+    void onTreeMenu(const QPoint& pos);
+    void channelCreateDialog(const QString& cpid);
+    void channelEditDialog(const QVariantMap& props);
+    void channelMoveDialog(const QString& cid);
+    QString pickChannel(const QString& title, const QString& excludeCid = {});
     QList<QStandardItem*> orderSiblings(const QList<QVariantMap>& chans,
                                         const QString& pid);
 

@@ -4,13 +4,22 @@
 #include "groupswidget.h"
 #include "maintenancewidget.h"
 #include "permissionswidget.h"
+#include "permoverviewdialog.h"
 #include "queryconsole.h"
 #include "serversettingsdialog.h"
 
 #include <QComboBox>
+#include <QDialogButtonBox>
+#include <QFormLayout>
 #include <QHeaderView>
+#include <QInputDialog>
 #include <QLabel>
+#include <QLineEdit>
+#include <QMenu>
+#include <QMessageBox>
+#include <QSpinBox>
 #include <QSplitter>
+#include <QVBoxLayout>
 #include <QStandardItemModel>
 #include <QStatusBar>
 #include <QTableWidget>
@@ -49,6 +58,9 @@ MainWindow::MainWindow(const CommandRegistry* reg, QWidget* parent)
     m_tree->setUniformRowHeights(true);
     m_tree->setEditTriggers(QAbstractItemView::NoEditTriggers);
     m_tree->header()->setSectionResizeMode(0, QHeaderView::Stretch);
+    m_tree->setContextMenuPolicy(Qt::CustomContextMenu);
+    connect(m_tree, &QTreeView::customContextMenuRequested, this,
+            &MainWindow::onTreeMenu);
 
     // --- Detail-Grid ---
     m_detail = new QTableWidget(this);
@@ -312,6 +324,308 @@ void MainWindow::rebuildTree() {
     }
 
     m_tree->expandAll();
+}
+
+// ---------- Tree-Kontextmenü (Channel/Client-Aktionen) ----------
+
+void MainWindow::onTreeMenu(const QPoint& pos) {
+    const QModelIndex idx = m_tree->indexAt(pos);
+    if (!idx.isValid() || !m_session->isOpen())
+        return;
+    auto* item = m_model->itemFromIndex(idx.siblingAtColumn(0));
+    const QString type = item->data(Qt::UserRole + 1).toString();
+    const QVariantMap props = item->data(Qt::UserRole).toMap();
+    const int sid = m_session->currentSid();
+    QMenu menu(this);
+    QAction* chosen = nullptr;
+
+    if (type == QStringLiteral("channel") || type == QStringLiteral("server")) {
+        auto* aNew = menu.addAction(tr("Neuer Sub-Channel…"));
+        QAction* aEdit = nullptr;
+        QAction* aMove = nullptr;
+        QAction* aDel = nullptr;
+        if (type == QStringLiteral("channel")) {
+            aEdit = menu.addAction(tr("Channel bearbeiten…"));
+            aMove = menu.addAction(tr("Verschieben…"));
+            menu.addSeparator();
+            aDel = menu.addAction(tr("Channel löschen"));
+        }
+        chosen = menu.exec(m_tree->viewport()->mapToGlobal(pos));
+        const QString pid =
+            type == QStringLiteral("channel")
+                ? props[QStringLiteral("cid")].toString()
+                : QStringLiteral("0");
+        if (chosen == aNew)
+            channelCreateDialog(pid);
+        else if (aEdit && chosen == aEdit)
+            channelEditDialog(props);
+        else if (aMove && chosen == aMove)
+            channelMoveDialog(props[QStringLiteral("cid")].toString());
+        else if (aDel && chosen == aDel) {
+            if (QMessageBox::question(
+                    this, tr("Channel löschen"),
+                    tr("„%1“ inkl. Sub-Channels löschen (force=1)?")
+                        .arg(props[QStringLiteral("channel_name")]
+                                 .toString())) == QMessageBox::Yes)
+                m_session->exec(
+                    Command(QStringLiteral("channeldelete"), sid)
+                        .param(QStringLiteral("cid"),
+                               props[QStringLiteral("cid")].toString())
+                        .param(QStringLiteral("force"), QStringLiteral("1")),
+                    [this](const QueryResult& r) {
+                        if (!r.ok())
+                            QMessageBox::warning(this, tr("channeldelete"),
+                                                 r.message);
+                    });
+        }
+    } else if (type == QStringLiteral("client")) {
+        const QString clid = props[QStringLiteral("clid")].toString();
+        const QString cldbid =
+            props[QStringLiteral("client_database_id")].toString();
+        const QString nick =
+            props[QStringLiteral("client_nickname")].toString();
+        auto* aMsg = menu.addAction(tr("Nachricht senden…"));
+        auto* aPoke = menu.addAction(tr("Poken…"));
+        auto* aMove = menu.addAction(tr("In Channel verschieben…"));
+        auto* aKickC = menu.addAction(tr("Kick aus Channel…"));
+        auto* aKickS = menu.addAction(tr("Kick vom Server…"));
+        auto* aBan = menu.addAction(tr("Bannen…"));
+        menu.addSeparator();
+        auto* aPerm = menu.addAction(tr("Effektive Rechte…"));
+        chosen = menu.exec(m_tree->viewport()->mapToGlobal(pos));
+        if (!chosen)
+            return;
+        const auto reload = [this](const QueryResult& r) {
+            if (!r.ok())
+                QMessageBox::warning(this, tr("Query"),
+                                     tr("Fehler %1: %2")
+                                         .arg(r.code).arg(r.message));
+        };
+        if (chosen == aMsg || chosen == aPoke) {
+            bool ok = false;
+            const QString msg = QInputDialog::getText(
+                this, chosen->text(), tr("Nachricht:"),
+                QLineEdit::Normal, {}, &ok);
+            if (!ok || msg.isEmpty())
+                return;
+            Command c(chosen == aMsg ? QStringLiteral("sendtextmessage")
+                                     : QStringLiteral("clientpoke"),
+                      sid);
+            if (chosen == aMsg)
+                c.param(QStringLiteral("targetmode"), QStringLiteral("1"))
+                    .param(QStringLiteral("target"), clid);
+            else
+                c.param(QStringLiteral("clid"), clid);
+            m_session->exec(c.param(QStringLiteral("msg"), msg), reload);
+        } else if (chosen == aMove) {
+            const QString cid = pickChannel(tr("Client verschieben"));
+            if (cid.isEmpty())
+                return;
+            m_session->exec(Command(QStringLiteral("clientmove"), sid)
+                                .param(QStringLiteral("clid"), clid)
+                                .param(QStringLiteral("cid"), cid),
+                            reload);
+        } else if (chosen == aKickC || chosen == aKickS) {
+            bool ok = false;
+            const QString reason = QInputDialog::getText(
+                this, chosen->text(), tr("Grund (optional):"),
+                QLineEdit::Normal, {}, &ok);
+            if (!ok)
+                return;
+            Command c(QStringLiteral("clientkick"), sid);
+            c.param(QStringLiteral("clid"), clid)
+                .param(QStringLiteral("reasonid"),
+                       chosen == aKickC ? QStringLiteral("4")
+                                        : QStringLiteral("5"));
+            if (!reason.isEmpty())
+                c.param(QStringLiteral("reasonmsg"), reason);
+            m_session->exec(c, reload);
+        } else if (chosen == aBan) {
+            bool ok = false;
+            const int secs = QInputDialog::getInt(
+                this, tr("Bannen"),
+                tr("Dauer in Sekunden (0 = permanent):"), 0, 0,
+                86400 * 365, 60, &ok);
+            if (!ok)
+                return;
+            const QString reason = QInputDialog::getText(
+                this, tr("Bannen"), tr("Grund (optional):"));
+            Command c(QStringLiteral("banclient"), sid);
+            c.param(QStringLiteral("clid"), clid)
+                .param(QStringLiteral("time"), QString::number(secs));
+            if (!reason.isEmpty())
+                c.param(QStringLiteral("banreason"), reason);
+            m_session->exec(c, reload);
+        } else if (chosen == aPerm) {
+            PermOverviewDialog dlg(m_session,
+                                   props[QStringLiteral("cid")].toInt(),
+                                   cldbid.toInt(), nick, this);
+            dlg.exec();
+        }
+    }
+    (void)sid;
+}
+
+// Channel-Auswahl-Dialog (für move-Aktionen)
+QString MainWindow::pickChannel(const QString& title,
+                                const QString& excludeCid) {
+    QDialog dlg(this);
+    dlg.setWindowTitle(title);
+    auto* lay = new QVBoxLayout(&dlg);
+    auto* combo = new QComboBox(&dlg);
+    for (const auto& c : m_channels) {
+        const QString cid = c[QStringLiteral("cid")].toString();
+        if (cid == excludeCid)
+            continue;
+        combo->addItem(
+            QStringLiteral("%1 (%2)")
+                .arg(c[QStringLiteral("channel_name")].toString(), cid),
+            cid);
+    }
+    lay->addWidget(combo);
+    auto* btns = new QDialogButtonBox(
+        QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &dlg);
+    lay->addWidget(btns);
+    connect(btns, &QDialogButtonBox::accepted, &dlg, &QDialog::accept);
+    connect(btns, &QDialogButtonBox::rejected, &dlg, &QDialog::reject);
+    if (dlg.exec() != QDialog::Accepted || combo->currentIndex() < 0)
+        return {};
+    return combo->currentData().toString();
+}
+
+void MainWindow::channelCreateDialog(const QString& cpid) {
+    QDialog dlg(this);
+    dlg.setWindowTitle(tr("Neuer Channel"));
+    auto* form = new QFormLayout(&dlg);
+    auto* name = new QLineEdit(&dlg);
+    auto* topic = new QLineEdit(&dlg);
+    auto* pw = new QLineEdit(&dlg);
+    pw->setEchoMode(QLineEdit::Password);
+    auto* mode = new QComboBox(&dlg);
+    mode->addItems({tr("permanent"), tr("semi-permanent"), tr("temporary")});
+    auto* maxc = new QSpinBox(&dlg);
+    maxc->setRange(-1, 1000);
+    maxc->setValue(-1);
+    maxc->setSpecialValueText(tr("unbegrenzt (-1)"));
+    form->addRow(tr("Name"), name);
+    form->addRow(tr("Topic"), topic);
+    form->addRow(tr("Passwort"), pw);
+    form->addRow(tr("Typ"), mode);
+    form->addRow(tr("Max. Clients"), maxc);
+    auto* btns = new QDialogButtonBox(
+        QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &dlg);
+    form->addRow(btns);
+    connect(btns, &QDialogButtonBox::accepted, &dlg, &QDialog::accept);
+    connect(btns, &QDialogButtonBox::rejected, &dlg, &QDialog::reject);
+    if (dlg.exec() != QDialog::Accepted || name->text().isEmpty())
+        return;
+
+    Command c(QStringLiteral("channelcreate"), m_session->currentSid());
+    c.param(QStringLiteral("channel_name"), name->text())
+        .param(QStringLiteral("cpid"), cpid);
+    static const char* flagKeys[] = {
+        "channel_flag_permanent", "channel_flag_semi_permanent",
+        "channel_flag_temporary"};
+    c.param(QString::fromLatin1(flagKeys[mode->currentIndex()]),
+            QStringLiteral("1"));
+    if (!topic->text().isEmpty())
+        c.param(QStringLiteral("channel_topic"), topic->text());
+    if (!pw->text().isEmpty())
+        c.param(QStringLiteral("channel_password"), pw->text());
+    if (maxc->value() != -1)
+        c.param(QStringLiteral("channel_maxclients"),
+                QString::number(maxc->value()));
+    m_session->exec(c, [this](const QueryResult& r) {
+        if (r.ok())
+            m_session->reloadServerData();
+        else
+            QMessageBox::warning(this, tr("channelcreate"),
+                                 tr("Fehler %1: %2")
+                                     .arg(r.code).arg(r.message));
+    });
+}
+
+void MainWindow::channelEditDialog(const QVariantMap& props) {
+    const QString cid = props[QStringLiteral("cid")].toString();
+    QDialog dlg(this);
+    dlg.setWindowTitle(tr("Channel bearbeiten — %1")
+                           .arg(props[QStringLiteral("channel_name")]
+                                    .toString()));
+    auto* form = new QFormLayout(&dlg);
+    auto mk = [&](const char* label, const char* key, bool pw = false) {
+        auto* le = new QLineEdit(props.value(QString::fromLatin1(key))
+                                     .toString(),
+                                 &dlg);
+        if (pw)
+            le->setEchoMode(QLineEdit::Password);
+        form->addRow(tr(label), le);
+        return le;
+    };
+    auto* name = mk("Name", "channel_name");
+    auto* topic = mk("Topic", "channel_topic");
+    auto* pw = mk("Passwort", "channel_password", true);
+    auto* maxc = mk("Max. Clients", "channel_maxclients");
+    auto* qual = mk("Codec-Qualität", "channel_codec_quality");
+    auto* btns = new QDialogButtonBox(
+        QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &dlg);
+    form->addRow(btns);
+    connect(btns, &QDialogButtonBox::accepted, &dlg, &QDialog::accept);
+    connect(btns, &QDialogButtonBox::rejected, &dlg, &QDialog::reject);
+    if (dlg.exec() != QDialog::Accepted)
+        return;
+
+    // Nur geänderte Felder senden
+    Command c(QStringLiteral("channeledit"), m_session->currentSid());
+    c.param(QStringLiteral("cid"), cid);
+    int changed = 0;
+    const QPair<QLineEdit*, const char*> fields[] = {
+        {name, "channel_name"},       {topic, "channel_topic"},
+        {pw, "channel_password"},     {maxc, "channel_maxclients"},
+        {qual, "channel_codec_quality"},
+    };
+    for (const auto& f : fields) {
+        const QString old =
+            props.value(QString::fromLatin1(f.second)).toString();
+        if (f.first->text() != old) {
+            c.param(QString::fromLatin1(f.second), f.first->text());
+            ++changed;
+        }
+    }
+    if (!changed)
+        return;
+    m_session->exec(c, [this](const QueryResult& r) {
+        if (r.ok())
+            m_session->reloadServerData();
+        else
+            QMessageBox::warning(this, tr("channeledit"),
+                                 tr("Fehler %1: %2")
+                                     .arg(r.code).arg(r.message));
+    });
+}
+
+void MainWindow::channelMoveDialog(const QString& cid) {
+    const QString target = pickChannel(tr("Channel verschieben"), cid);
+    if (target.isEmpty())
+        return;
+    bool ok = false;
+    const int order = QInputDialog::getInt(
+        this, tr("Reihenfolge"), tr("Nach Channel-ID (0 = an erster Stelle):"),
+        0, 0, 100000, 1, &ok);
+    if (!ok)
+        return;
+    m_session->exec(
+        Command(QStringLiteral("channelmove"), m_session->currentSid())
+            .param(QStringLiteral("cid"), cid)
+            .param(QStringLiteral("cpid"), target)
+            .param(QStringLiteral("order"), QString::number(order)),
+        [this](const QueryResult& r) {
+            if (r.ok())
+                m_session->reloadServerData();
+            else
+                QMessageBox::warning(this, tr("channelmove"),
+                                     tr("Fehler %1: %2")
+                                         .arg(r.code).arg(r.message));
+        });
 }
 
 void MainWindow::showDetail(const QVariantMap& props) {

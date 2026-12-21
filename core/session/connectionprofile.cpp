@@ -1,4 +1,5 @@
 #include "connectionprofile.h"
+#include "secretprotect.h"
 
 #include <QSettings>
 
@@ -25,9 +26,11 @@ QList<ConnectionProfile> ProfileStore::load() const {
         p.sshPort = s.value(QStringLiteral("sshPort"), 10022).toUInt();
         p.useWebQuery = s.value(QStringLiteral("useWebQuery"), true).toBool();
         p.useSsh = s.value(QStringLiteral("useSsh"), false).toBool();
-        p.apiKey = s.value(QStringLiteral("apiKey")).toString();
+        p.apiKey = SecretProtect::unprotect(
+            s.value(QStringLiteral("apiKey")).toString());
         p.sshUser = s.value(QStringLiteral("sshUser")).toString();
-        p.sshPassword = s.value(QStringLiteral("sshPassword")).toString();
+        p.sshPassword = SecretProtect::unprotect(
+            s.value(QStringLiteral("sshPassword")).toString());
         out.append(p);
     }
     s.endArray();
@@ -48,9 +51,11 @@ bool ProfileStore::save(const QList<ConnectionProfile>& profiles) const {
         s.setValue(QStringLiteral("sshPort"), p.sshPort);
         s.setValue(QStringLiteral("useWebQuery"), p.useWebQuery);
         s.setValue(QStringLiteral("useSsh"), p.useSsh);
-        s.setValue(QStringLiteral("apiKey"), p.apiKey);
+        s.setValue(QStringLiteral("apiKey"),
+                   SecretProtect::protect(p.apiKey));
         s.setValue(QStringLiteral("sshUser"), p.sshUser);
-        s.setValue(QStringLiteral("sshPassword"), p.sshPassword);
+        s.setValue(QStringLiteral("sshPassword"),
+                   SecretProtect::protect(p.sshPassword));
     }
     s.endArray();
     s.sync();

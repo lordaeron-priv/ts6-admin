@@ -16,5 +16,7 @@ add_executable(ts6admin
     banstokenswidget.cpp
     maintenancewidget.h
     maintenancewidget.cpp
+    permoverviewdialog.h
+    permoverviewdialog.cpp
 )
 target_link_libraries(ts6admin PRIVATE ts6core Qt6::Widgets)
