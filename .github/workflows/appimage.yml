@@ -41,8 +41,7 @@ jobs:
         with:
           version: ${{ env.QT_VERSION }}
           arch: gcc_64
-          modules: qttools qttranslations
-          tools: tools_qttools
+          archives: qtbase icu qttools qttranslations qtwayland qtsvg
 
       - name: Build
         run: |
