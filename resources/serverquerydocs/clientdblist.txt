@@ -1,0 +1,22 @@
+Usage: clientdblist [start={offset}] [duration={limit}] [-count] [-homebaseonly]
+
+Permissions:
+  b_virtualserver_client_dblist
+  b_virtualserver_homebase_list for homebase field and -homebaseonly
+  b_serverquery_login_list for client login name field
+  b_client_remoteaddress_view for client_lastip field
+
+Description:
+  Displays a list of client identities known by the server including their
+  database ID, last nickname, etc.
+
+Parameters:
+  start : integer : skip the first `n` entries
+  duration : integer : only return `n` entries
+  -count : also return the total number of entries
+  -homebaseonly : only return clients that have set this server as chat/matrix homebase
+
+Example:
+  clientdblist
+  cldbid=7 client_unique_identifier=DZhdQU58qyooEK4Fr8Ly738hEmc= client_nickname=MuhChy client_created=1259147468 client_lastconnected=1259421233 ...
+  error id=0 msg=ok

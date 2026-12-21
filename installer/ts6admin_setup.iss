@@ -44,7 +44,7 @@ Source: "{#SRC}\platforms\*"; DestDir: "{app}\platforms"; Flags: ignoreversion r
 Source: "{#SRC}\styles\*"; DestDir: "{app}\styles"; Flags: ignoreversion recursesubdirs
 Source: "{#SRC}\tls\*"; DestDir: "{app}\tls"; Flags: ignoreversion recursesubdirs
 ; Command-Registry (Console-Autocomplete + Befehls-Metadaten)
-Source: "{#SRC}\serverquerydocs\*"; DestDir: "{app}\serverquerydocs"; Flags: ignoreversion recursesubdirs
+Source: "..\resources\serverquerydocs\*"; DestDir: "{app}\serverquerydocs"; Flags: ignoreversion recursesubdirs
 
 [Icons]
 Name: "{group}\TS6-Admin"; Filename: "{app}\ts6admin.exe"

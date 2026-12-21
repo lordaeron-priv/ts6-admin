@@ -1,0 +1,16 @@
+Usage: channelfind pattern={channelName}
+
+Permissions:
+  b_virtualserver_channel_search
+
+Description:
+  Displays a list of channels matching a given name pattern.
+
+Parameters:
+  pattern : pattern must be part of the channels name (case insensitive)
+  property : channel variable to search on. Default is "channel_name"
+
+Example:
+  channelfind pattern=default
+  cid=15 channel_name=Default\sChannel
+  error id=0 msg=ok

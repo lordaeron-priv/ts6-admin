@@ -1,0 +1,15 @@
+Usage: chatlogintoken
+
+Permissions:
+
+Description:
+  When the TeamSpeak server is configured to use Matrix servers for chat,
+  this command returns a JSON Web Token that can be used to login to the
+  Matrix server. Currently only the Synapse Matrix server is supported.
+
+Parameters:
+
+Example:
+  chatlogintoken
+  token=...
+  error id=0 msg=ok

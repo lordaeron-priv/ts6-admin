@@ -1,0 +1,19 @@
+Usage: homebaseset [cldbid={clientDBID}]
+
+Permissions:
+  b_virtualserver_homebase_set
+  b_virtualserver_homebase_manage when using the cldbid param
+
+Description:
+  Sets this server as the matrix homebase server for the calling client, or
+  the client specified with cldbid if given.
+
+Parameters:
+  cldbid : integer : id of client in database
+
+Example:
+  homebaseset
+  error id=0 msg=ok
+
+  homebaseset cldbid=3
+  error id=0 msg=ok

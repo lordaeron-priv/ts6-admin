@@ -19,7 +19,7 @@ rem Command-Registry mitliefern (findDocsDir findet appDir\serverquerydocs)
 if exist "%~dp0build\app\%CFG%\ts6admin.exe" (
   "%QTPREFIX%\bin\windeployqt.exe" --no-translations "%~dp0build\app\%CFG%\ts6admin.exe" >nul
   if not exist "%~dp0build\app\%CFG%\serverquerydocs" (
-    xcopy /E /I /Y /Q "%~dp0dev\server\serverquerydocs" "%~dp0build\app\%CFG%\serverquerydocs" >nul
+    xcopy /E /I /Y /Q "%~dp0resources\serverquerydocs" "%~dp0build\app\%CFG%\serverquerydocs" >nul
   )
   rem .qm-Dateien (i18n) liegen durch qt_add_translations bereits neben der exe
 )

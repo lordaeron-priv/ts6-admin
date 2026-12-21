@@ -1,0 +1,17 @@
+Usage: authenticationtoken duration={duration}
+
+Permissions:
+
+Description:
+  This command gives a token which can be used by other services or TeamSpeak
+  commands as proof that his server identifies you as a user. An example of
+  such a command is permget with the forauthenticationtoken parameter. The
+  token returned is a JWT signed with the identity of the server.
+
+Parameters:
+  duration : integer : time in seconds for which this token is valid (max 1h)
+
+Example:
+  authenticationtoken duration=3600
+  token=...
+  error id=0 msg=ok

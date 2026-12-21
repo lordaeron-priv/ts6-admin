@@ -1,0 +1,18 @@
+Usage: clientfind pattern={clientName}
+
+Permissions:
+  b_virtualserver_client_search
+
+Description:
+  Displays a list of clients matching a given name pattern.
+
+Parameters:
+  -cid : Report channel id of the channel the client is in
+  -chuid : Report channel_unique_identifier of the channel the client is in
+  pattern : Regex pattern to use
+  property : Channel variable to search on. Default is "client_nickname"
+
+Example:
+  clientfind pattern=sven
+  clid=7 client_nickname=Sven
+  error id=0 msg=ok

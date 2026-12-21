@@ -15,7 +15,9 @@ static QString findDocsDir() {
         appDir + QStringLiteral("/serverquerydocs"),
         appDir + QStringLiteral("/../../../dev/server/serverquerydocs"),
         appDir + QStringLiteral("/../../../../dev/server/serverquerydocs"),
+        appDir + QStringLiteral("/../share/ts6admin/serverquerydocs"),
         QDir::currentPath() + QStringLiteral("/dev/server/serverquerydocs"),
+        QDir::currentPath() + QStringLiteral("/resources/serverquerydocs"),
         QDir::currentPath() + QStringLiteral("/serverquerydocs"),
     };
     for (const QString& c : cands)

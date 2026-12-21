@@ -1,0 +1,25 @@
+Usage: banfind [ip={ip}] [name={name}] [uid={clientUID}] [mytsid=(mytsid)]
+
+Permissions:
+  b_client_ban_list
+
+Description:
+  Displays a list of matching bans on the selected virtual server.
+  Optional but at least one of the following must be set: `ip`, `name`, `uid`, or `mytsid`.
+
+Parameters:
+  ip : ip that will match the ban entry
+  name : client nickname that will match the ban entry
+  uid : Uid of client stored in the ban entry
+  mytsid : myTS id of client in the ban entry
+
+Example:
+  banfind ip=1.2.3.4
+  banid=7 ip=ip=1\\.2\\.[0-9]+\\.[0-9]+ name=r.*ben uid mytsid lastnickname created=1625661106 duration=1500 invokername=Admin invokercldbid=12 
+  invokeruid=oHhi9WzXLNEFQOwAu4JYKGU+C+c= reason=spam enforcements=23|banid=13 ip=1.2.90.10 ....
+  error id=0 msg=ok
+  
+  
+  banfind name=Ruben
+  banid=7 ip=1\.2\.[0-9]+\.[0-9]+ name=r.*ben uid mytsid lastnickname created=1625661106 duration=1500 invokername=Admin invokercldbid=12 
+  invokeruid=oHhi9WzXLNEFQOwAu4JYKGU+C+c= reason=spam enforcements=23

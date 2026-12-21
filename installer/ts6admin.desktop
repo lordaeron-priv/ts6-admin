@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=TS6-Admin
+Comment=Native admin client for TeamSpeak 6 servers
+Exec=ts6admin
+Icon=ts6admin
+Categories=Network;Qt;
+Terminal=false

@@ -1,0 +1,18 @@
+Usage: homebaseisset [cldbid={clientDBID}]
+
+Permissions:
+  b_virtualserver_homebase_manage when using the cldbid param
+
+Description:
+  Check if this server is set as the matrix homebase server for the calling
+  client, or the client specified with cldbid if given.
+
+Parameters:
+  cldbid : integer : id of client in database
+
+Example:
+  homebaseisset
+  error id=0 msg=ok
+
+  homebaseisset cldbid=3
+  error id=1281 msg=database\sempty\sresult\sset
