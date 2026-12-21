@@ -18,5 +18,15 @@ add_executable(ts6admin
     maintenancewidget.cpp
     permoverviewdialog.h
     permoverviewdialog.cpp
+    fileswidget.h
+    fileswidget.cpp
+    resources.qrc
+    ${CMAKE_CURRENT_SOURCE_DIR}/app.rc
+)
+qt_add_translations(ts6admin
+    IMMEDIATE_CALL
+    TS_FILES
+        translations/ts6admin_en.ts
+        translations/ts6admin_fr.ts
 )
 target_link_libraries(ts6admin PRIVATE ts6core Qt6::Widgets)

@@ -16,6 +16,8 @@ add_library(ts6core STATIC
     transport/sshtransport.cpp
     transport/transportworker.h
     transport/transportworker.cpp
+    transport/filetransfer.h
+    transport/filetransfer.cpp
 )
 
 target_include_directories(ts6core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})

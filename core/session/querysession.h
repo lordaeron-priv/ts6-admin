@@ -31,6 +31,7 @@ public:
 
     int currentSid() const { return m_sid; }
     bool isSsh() const { return m_isSsh; }
+    QString host() const { return m_profile.host; }
     bool isOpen() const;
 
 signals:

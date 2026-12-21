@@ -1,6 +1,7 @@
 #include "mainwindow.h"
 #include "banstokenswidget.h"
 #include "connectiondialog.h"
+#include "fileswidget.h"
 #include "groupswidget.h"
 #include "maintenancewidget.h"
 #include "permissionswidget.h"
@@ -16,7 +17,9 @@
 #include <QLabel>
 #include <QLineEdit>
 #include <QMenu>
+#include <QMenuBar>
 #include <QMessageBox>
+#include <QSettings>
 #include <QSpinBox>
 #include <QSplitter>
 #include <QVBoxLayout>
@@ -50,6 +53,26 @@ MainWindow::MainWindow(const CommandRegistry* reg, QWidget* parent)
     tb->addSeparator();
     tb->addWidget(m_status);
 
+    // --- Sprachmenü (Wahl persistiert, wirkt nach Neustart) ---
+    auto* langMenu = menuBar()->addMenu(tr("Sprache"));
+    const QPair<QString, QString> langs[] = {
+        {QStringLiteral("de"), QStringLiteral("Deutsch")},
+        {QStringLiteral("en"), QStringLiteral("English")},
+        {QStringLiteral("fr"), QStringLiteral("Français")},
+    };
+    for (const auto& l : langs) {
+        auto* a = langMenu->addAction(l.second, this, [this, l] {
+            QSettings cfg(QStringLiteral("TS6Admin"),
+                          QStringLiteral("TS6Admin"));
+            cfg.setValue(QStringLiteral("language"), l.first);
+            QMessageBox::information(
+                this, tr("Sprache"),
+                tr("Sprache wird nach Neustart auf „%1“ umgestellt.")
+                    .arg(l.second));
+        });
+        a->setCheckable(true);
+    }
+
     // --- Channel-Tree ---
     m_model = new QStandardItemModel(this);
     m_model->setHorizontalHeaderLabels({tr("Name"), tr("ID")});
@@ -82,6 +105,8 @@ MainWindow::MainWindow(const CommandRegistry* reg, QWidget* parent)
     m_tabs->addTab(m_bansTokens, tr("Bans & Tokens"));
     m_maint = new MaintenanceWidget(m_session, this);
     m_tabs->addTab(m_maint, tr("Verwaltung"));
+    m_files = new FilesWidget(m_session, this);
+    m_tabs->addTab(m_files, tr("Dateien"));
 
     // --- Konsole ---
     m_console = new QueryConsole(m_registry, this);
@@ -172,6 +197,7 @@ MainWindow::MainWindow(const CommandRegistry* reg, QWidget* parent)
                 m_groups->reload();
                 m_bansTokens->reload();
                 m_maint->reload();
+                m_files->reload();
             });
     connect(m_session, &QuerySession::notifyEvent, this, [this](const QString& l) {
         m_console->appendLine(QStringLiteral("< ") + l);

@@ -18,6 +18,7 @@ class PermissionsWidget;
 class GroupsWidget;
 class BansTokensWidget;
 class MaintenanceWidget;
+class FilesWidget;
 
 // Hauptfenster: Toolbar (Connect/Server-Wahl/Reload/Settings),
 // links Channel-Tree mit Clients, rechts Detail-Grid, unten Konsole.
@@ -53,6 +54,7 @@ private:
     GroupsWidget* m_groups;
     BansTokensWidget* m_bansTokens;
     MaintenanceWidget* m_maint;
+    FilesWidget* m_files;
     QueryConsole* m_console;
     QLabel* m_status;
     QAction* m_settingsAct;
