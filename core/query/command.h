@@ -11,7 +11,7 @@ struct Command {
     int sid = 0;                 // 0 = Instance-Scope
     QUrlQuery params;            // key=value; leere value = Flag-Option (-topic)
 
-    Command(QString cmdName, int serverId = 0)
+    Command(QString cmdName = {}, int serverId = 0)
         : name(std::move(cmdName)), sid(serverId) {}
 
     Command& param(const QString& key, const QString& value = {}) {
@@ -20,6 +20,12 @@ struct Command {
     }
     Command& flag(const QString& opt) {
         params.addQueryItem(opt.startsWith('-') ? opt : QString('-' + opt), {});
+        return *this;
+    }
+    // Positions-Argument ohne key= (z.B. serversnapshotdeploy <data>) —
+    // nur SSH sinnvoll; WebQuery kann keine Positionals abbilden.
+    Command& arg(const QString& value) {
+        params.addQueryItem(QString(), value);
         return *this;
     }
 };

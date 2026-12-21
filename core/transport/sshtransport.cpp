@@ -140,6 +140,11 @@ QString SshTransport::serialize(const Command& cmd) const {
     QString line = cmd.name;
     for (const auto& item : cmd.params.queryItems()) {
         line += QLatin1Char(' ');
+        if (item.first.isEmpty()) {
+            // Positions-Argument (z.B. serversnapshotdeploy <data>)
+            line += escape(item.second);
+            continue;
+        }
         line += item.first; // Optionen kommen mit führendem '-'
         if (!item.second.isEmpty())
             line += QLatin1Char('=') + escape(item.second);

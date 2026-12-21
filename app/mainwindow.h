@@ -12,7 +12,12 @@ class QStandardItem;
 class QTableWidget;
 class QComboBox;
 class QLabel;
+class QTabWidget;
 class QueryConsole;
+class PermissionsWidget;
+class GroupsWidget;
+class BansTokensWidget;
+class MaintenanceWidget;
 
 // Hauptfenster: Toolbar (Connect/Server-Wahl/Reload/Settings),
 // links Channel-Tree mit Clients, rechts Detail-Grid, unten Konsole.
@@ -38,6 +43,11 @@ private:
     QTreeView* m_tree;
     QStandardItemModel* m_model;
     QTableWidget* m_detail;
+    QTabWidget* m_tabs;
+    PermissionsWidget* m_perms;
+    GroupsWidget* m_groups;
+    BansTokensWidget* m_bansTokens;
+    MaintenanceWidget* m_maint;
     QueryConsole* m_console;
     QLabel* m_status;
     QAction* m_settingsAct;

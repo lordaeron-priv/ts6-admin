@@ -1,5 +1,9 @@
 #include "mainwindow.h"
+#include "banstokenswidget.h"
 #include "connectiondialog.h"
+#include "groupswidget.h"
+#include "maintenancewidget.h"
+#include "permissionswidget.h"
 #include "queryconsole.h"
 #include "serversettingsdialog.h"
 
@@ -10,6 +14,7 @@
 #include <QStandardItemModel>
 #include <QStatusBar>
 #include <QTableWidget>
+#include <QTabWidget>
 #include <QToolBar>
 #include <QTreeView>
 
@@ -54,14 +59,26 @@ MainWindow::MainWindow(const CommandRegistry* reg, QWidget* parent)
     m_detail->verticalHeader()->setVisible(false);
     m_detail->setEditTriggers(QAbstractItemView::NoEditTriggers);
 
+    // --- Admin-Tabs (rechts): Details + Phase-3-Widgets ---
+    m_tabs = new QTabWidget(this);
+    m_tabs->addTab(m_detail, tr("Details"));
+    m_perms = new PermissionsWidget(m_session, this);
+    m_tabs->addTab(m_perms, tr("Berechtigungen"));
+    m_groups = new GroupsWidget(m_session, this);
+    m_tabs->addTab(m_groups, tr("Gruppen"));
+    m_bansTokens = new BansTokensWidget(m_session, this);
+    m_tabs->addTab(m_bansTokens, tr("Bans & Tokens"));
+    m_maint = new MaintenanceWidget(m_session, this);
+    m_tabs->addTab(m_maint, tr("Verwaltung"));
+
     // --- Konsole ---
     m_console = new QueryConsole(m_registry, this);
 
     auto* topSplit = new QSplitter(Qt::Horizontal, this);
     topSplit->addWidget(m_tree);
-    topSplit->addWidget(m_detail);
+    topSplit->addWidget(m_tabs);
     topSplit->setStretchFactor(0, 1);
-    topSplit->setStretchFactor(1, 1);
+    topSplit->setStretchFactor(1, 2);
 
     auto* vSplit = new QSplitter(Qt::Vertical, this);
     vSplit->addWidget(topSplit);
@@ -136,7 +153,14 @@ MainWindow::MainWindow(const CommandRegistry* reg, QWidget* parent)
                 rebuildTree();
             });
     connect(m_session, &QuerySession::serverInfoLoaded, this,
-            [this](int, const QVariantMap& row) { m_serverInfo = row; });
+            [this](int, const QVariantMap& row) {
+                m_serverInfo = row;
+                // Serverwechsel → Admin-Tabs aktualisieren
+                m_perms->reload();
+                m_groups->reload();
+                m_bansTokens->reload();
+                m_maint->reload();
+            });
     connect(m_session, &QuerySession::notifyEvent, this, [this](const QString& l) {
         m_console->appendLine(QStringLiteral("< ") + l);
         if (l.startsWith(QStringLiteral("notifychannel")) ||

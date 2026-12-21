@@ -8,5 +8,13 @@ add_executable(ts6admin
     queryconsole.cpp
     serversettingsdialog.h
     serversettingsdialog.cpp
+    permissionswidget.h
+    permissionswidget.cpp
+    groupswidget.h
+    groupswidget.cpp
+    banstokenswidget.h
+    banstokenswidget.cpp
+    maintenancewidget.h
+    maintenancewidget.cpp
 )
 target_link_libraries(ts6admin PRIVATE ts6core Qt6::Widgets)
