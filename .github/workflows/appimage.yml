@@ -40,7 +40,7 @@ jobs:
         uses: jurplel/install-qt-action@v4
         with:
           version: ${{ env.QT_VERSION }}
-          arch: gcc_64
+          arch: linux_gcc_64
           # Default-Install (alle Archive) — qttools liefert LinguistTools/lrelease
 
       - name: Build
