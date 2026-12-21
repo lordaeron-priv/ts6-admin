@@ -41,7 +41,7 @@ jobs:
         with:
           version: ${{ env.QT_VERSION }}
           arch: gcc_64
-          archives: qtbase icu qttools qttranslations qtwayland qtsvg
+          # Default-Install (alle Archive) — qttools liefert LinguistTools/lrelease
 
       - name: Build
         run: |
