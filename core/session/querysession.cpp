@@ -33,13 +33,36 @@ void QuerySession::connectProfile(const ConnectionProfile& p) {
             &QuerySession::linkError);
     connect(m_worker, &TransportWorker::opened, this, [this](bool ok) {
         emit opened(ok);
-        if (ok)
+        if (ok) {
             loadServerList();
+            // Keepalive: TS kickt idle Query-Clients, NATs verlieren
+            // die Route — ein billiges „version" alle 60 s haelt die
+            // SSH-Session offen und erkennt den Tod frueh.
+            if (m_isSsh && !m_keepAlive) {
+                m_keepAlive = new QTimer(this);
+                m_keepAlive->setInterval(60000);
+                connect(m_keepAlive, &QTimer::timeout, this, [this] {
+                    exec(Command(QStringLiteral("version")),
+                         [this](const QueryResult& r) {
+                             if (!r.ok() && (r.code == -5 || r.code == -6))
+                                 emit linkError(
+                                     QStringLiteral(
+                                         "connection lost — reconnect"));
+                         });
+                });
+                m_keepAlive->start();
+            }
+        }
     });
     m_worker->start();
 }
 
 void QuerySession::disconnect() {
+    if (m_keepAlive) {
+        m_keepAlive->stop();
+        m_keepAlive->deleteLater();
+        m_keepAlive = nullptr;
+    }
     if (!m_worker)
         return;
     m_worker->stop();

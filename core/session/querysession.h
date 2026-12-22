@@ -5,6 +5,7 @@
 #include "../query/commandregistry.h"
 
 #include <QHash>
+#include <QTimer>
 #include <functional>
 
 // Session-Fassade für die UI: besitzt TransportWorker, führt den
@@ -57,4 +58,5 @@ private:
     int m_sid = 0;
     bool m_isSsh = false;
     bool m_autoRebound = false; // 1024 → einmaliger Rebind, kein Loop
+    QTimer* m_keepAlive = nullptr; // SSH: haelt NAT+Session offen
 };

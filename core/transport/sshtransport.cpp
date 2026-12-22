@@ -41,7 +41,15 @@ SshTransport::SshTransport(QString host, quint16 port, QString user,
     });
 }
 
-SshTransport::~SshTransport() { close(); }
+SshTransport::~SshTransport() {
+    // Kein close()/send("quit") hier: laeuft der Dtor im GUI-Thread
+    // (nach Thread-Terminate), wuerde send() bis zu 15 s in
+    // waitForReadyRead blockieren → Fenster „keine Rueckmeldung".
+    if (m_proc.state() != QProcess::NotRunning) {
+        m_proc.kill();
+        m_proc.waitForFinished(3000);
+    }
+}
 
 QString SshTransport::askpassPath(const QString& password) {
     // Minimal-Helfer, der das Passwort auf stdout schreibt. Wird nach open()
