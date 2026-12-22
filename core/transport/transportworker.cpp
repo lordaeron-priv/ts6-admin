@@ -7,6 +7,11 @@ class TransportWorker::Runner : public QObject {
     Q_OBJECT
 public:
     ITransport* t = nullptr;
+    ~Runner() override {
+        // Fallback, wenn shutdown() nie lief (Thread terminier): nur
+        // delete, kein close() — ~QProcess killt den Child-Prozess.
+        delete t;
+    }
 
 signals:
     void innerResult(qint64 id, const QueryResult& r);
@@ -59,10 +64,16 @@ void TransportWorker::start() {
 void TransportWorker::stop() {
     if (!m_runner)
         return;
-    QMetaObject::invokeMethod(m_runner, "shutdown", Qt::BlockingQueuedConnection);
+    // Kein BlockingQueuedConnection: hängt der Worker in send()
+    // (waitForReadyRead bis 15 s), fror die GUI ein. Stattdessen
+    // queue'n + kurz warten — danach hart terminieren.
+    QMetaObject::invokeMethod(m_runner, "shutdown", Qt::QueuedConnection);
     m_thread.quit();
-    m_thread.wait(5000);
-    m_runner->deleteLater();
+    if (!m_thread.wait(1500)) {
+        m_thread.terminate();
+        m_thread.wait(2000);
+    }
+    delete m_runner; // ~Runner räumt den Transport ab
     m_runner = nullptr;
     m_open = false;
     emit closed();

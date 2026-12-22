@@ -12,6 +12,7 @@
 #include "queryconsole.h"
 #include "serversettingsdialog.h"
 
+#include <QAbstractItemView>
 #include <QComboBox>
 #include <QDialogButtonBox>
 #include <QFormLayout>
@@ -38,6 +39,25 @@
 #include <QTabWidget>
 #include <QToolBar>
 #include <QTreeView>
+
+// Zugriffsbrücke: dropIndicatorPosition() samt Enum ist protected.
+class ChanTree : public QTreeView {
+public:
+    using QTreeView::QTreeView;
+    enum class DropAt { On, Above, Below, Viewport };
+    DropAt dropPos() const {
+        switch (dropIndicatorPosition()) {
+        case AboveItem:
+            return DropAt::Above;
+        case BelowItem:
+            return DropAt::Below;
+        case OnViewport:
+            return DropAt::Viewport;
+        default:
+            return DropAt::On;
+        }
+    }
+};
 
 MainWindow::MainWindow(const CommandRegistry* reg, QWidget* parent)
     : QMainWindow(parent), m_registry(reg) {
@@ -101,7 +121,7 @@ MainWindow::MainWindow(const CommandRegistry* reg, QWidget* parent)
     // --- Channel-Tree ---
     m_model = new QStandardItemModel(this);
     m_model->setHorizontalHeaderLabels({tr("Name"), tr("ID")});
-    m_tree = new QTreeView(this);
+    m_tree = new ChanTree(this);
     m_tree->setModel(m_model);
     m_tree->setUniformRowHeights(true);
     m_tree->setEditTriggers(QAbstractItemView::NoEditTriggers);
@@ -256,6 +276,13 @@ MainWindow::MainWindow(const CommandRegistry* reg, QWidget* parent)
                     root->setData(row, Qt::UserRole);
                     root->setData(QStringLiteral("server"),
                                   Qt::UserRole + 1);
+                    // Root aktuell selektiert → Grid mit echten Daten
+                    // nachziehen (war mit leerer Map befüllt worden)
+                    const QModelIndex cur = m_tree->currentIndex();
+                    if (!cur.isValid() ||
+                        m_model->itemFromIndex(
+                            cur.siblingAtColumn(0)) == root)
+                        showDetail(row);
                 }
                 // Serverwechsel → Admin-Tabs aktualisieren
                 m_perms->reload();
@@ -751,17 +778,31 @@ void MainWindow::channelEditDialog(const QVariantMap& props) {
     });
 }
 
-void MainWindow::channelMoveDialog(const QString& cid) {
-    // Eigene Sub-Channel als Ziel ausschließen (sonst Zyklus)
-    QSet<QString> selfTree{cid};
+// Alle cids im Subtree von rootCid (inkl. rootCid) — Zyklus-Schutz.
+static QSet<QString> subtreeIds(const QList<QVariantMap>& chans,
+                                const QString& rootCid) {
+    QSet<QString> ids{rootCid};
     int grown;
     do {
-        grown = selfTree.size();
-        for (const auto& c : m_channels)
-            if (selfTree.contains(
-                    c.value(QStringLiteral("pid")).toString()))
-                selfTree.insert(c.value(QStringLiteral("cid")).toString());
-    } while (selfTree.size() > grown);
+        grown = ids.size();
+        for (const auto& c : chans)
+            if (ids.contains(c.value(QStringLiteral("pid")).toString()))
+                ids.insert(c.value(QStringLiteral("cid")).toString());
+    } while (ids.size() > grown);
+    return ids;
+}
+
+void MainWindow::channelMoveDialog(const QString& cid) {
+    const auto cur = std::find_if(
+        m_channels.begin(), m_channels.end(), [&](const QVariantMap& c) {
+            return c.value(QStringLiteral("cid")).toString() == cid;
+        });
+    if (cur == m_channels.end())
+        return;
+    const QString curPid = cur->value(QStringLiteral("pid")).toString();
+    const QString curOrder =
+        cur->value(QStringLiteral("channel_order")).toString();
+    const QSet<QString> selfTree = subtreeIds(m_channels, cid);
 
     QDialog dlg(this);
     dlg.setWindowTitle(tr("Channel verschieben"));
@@ -778,6 +819,7 @@ void MainWindow::channelMoveDialog(const QString& cid) {
                      ccid),
             ccid);
     }
+    parent->setCurrentIndex(parent->findData(curPid)); // aktueller Parent
     auto* order = new QComboBox(&dlg);
     auto fillOrder = [&] {
         order->clear();
@@ -795,7 +837,9 @@ void MainWindow::channelMoveDialog(const QString& cid) {
                          scid),
                 scid);
         }
-        order->setCurrentIndex(order->count() - 1);
+        // Aktuelle Position vorselektieren (oder ganz unten)
+        const int idx = order->findData(curOrder);
+        order->setCurrentIndex(idx >= 0 ? idx : order->count() - 1);
     };
     connect(parent, &QComboBox::currentIndexChanged, &dlg,
             [fillOrder](int) { fillOrder(); });
@@ -809,21 +853,44 @@ void MainWindow::channelMoveDialog(const QString& cid) {
     connect(btns, &QDialogButtonBox::rejected, &dlg, &QDialog::reject);
     if (dlg.exec() != QDialog::Accepted)
         return;
+    moveChannel(cid, parent->currentData().toString(),
+                order->currentData().toString());
+}
 
-    m_session->exec(
-        Command(QStringLiteral("channelmove"), m_session->currentSid())
-            .param(QStringLiteral("cid"), cid)
-            .param(QStringLiteral("cpid"), parent->currentData().toString())
-            .param(QStringLiteral("order"),
-                   order->currentData().toString()),
-        [this](const QueryResult& r) {
-            if (r.ok())
-                m_session->reloadServerData();
-            else
-                QMessageBox::warning(this, tr("channelmove"),
-                                     tr("Fehler %1: %2")
-                                         .arg(r.code).arg(r.message));
+// channelmove = Parent-Wechsel; gleicher Parent → TS6 lehnt ab (770),
+// Reorder dort via channeledit channel_order (live verifiziert beta15.1).
+void MainWindow::moveChannel(const QString& cid, const QString& newPid,
+                             const QString& orderCid) {
+    const auto cur = std::find_if(
+        m_channels.begin(), m_channels.end(), [&](const QVariantMap& c) {
+            return c.value(QStringLiteral("cid")).toString() == cid;
         });
+    if (cur == m_channels.end())
+        return;
+    const bool sameParent =
+        cur->value(QStringLiteral("pid")).toString() == newPid;
+    if (sameParent &&
+        cur->value(QStringLiteral("channel_order")).toString() == orderCid)
+        return; // keine Änderung
+
+    Command c(sameParent ? QStringLiteral("channeledit")
+                         : QStringLiteral("channelmove"),
+              m_session->currentSid());
+    c.param(QStringLiteral("cid"), cid);
+    if (sameParent)
+        c.param(QStringLiteral("channel_order"), orderCid);
+    else
+        c.param(QStringLiteral("cpid"), newPid)
+            .param(QStringLiteral("order"), orderCid);
+    m_session->exec(c, [this, sameParent](const QueryResult& r) {
+        if (r.ok())
+            m_session->reloadServerData();
+        else
+            QMessageBox::warning(
+                this,
+                sameParent ? tr("channeledit") : tr("channelmove"),
+                tr("Fehler %1: %2").arg(r.code).arg(r.message));
+    });
 }
 
 void MainWindow::showDetail(const QVariantMap& props) {
@@ -897,23 +964,43 @@ void MainWindow::handleTreeDrop(const QModelIndex& src,
                 m_session->reloadServerData();
             });
     } else if (st == QStringLiteral("channel") &&
-               dt == QStringLiteral("channel")) {
-        // Channel unter neuen Parent ziehen → channelmove cpid
+               (dt == QStringLiteral("channel") ||
+                dt == QStringLiteral("server"))) {
         const QString cid = sp[QStringLiteral("cid")].toString();
-        const QString newParent = dp[QStringLiteral("cid")].toString();
-        if (cid == newParent)
-            return;
-        m_session->exec(
-            Command(QStringLiteral("channelmove"), sid)
-                .param(QStringLiteral("cid"), cid)
-                .param(QStringLiteral("cpid"), newParent)
-                .param(QStringLiteral("order"), QStringLiteral("0")),
-            [this](const QueryResult& r) {
-                if (!r.ok())
-                    QMessageBox::warning(this, tr("channelmove"),
-                                         r.message);
-                m_session->reloadServerData();
-            });
+        QString newPid, orderCid;
+        if (dt == QStringLiteral("server")) {
+            // Auf Server-Root → ganz unten auf Top-Level
+            const auto top = orderedChannels(QStringLiteral("0"));
+            newPid = QStringLiteral("0");
+            orderCid = top.isEmpty()
+                           ? QStringLiteral("0")
+                           : top.last().value(QStringLiteral("cid"))
+                                 .toString();
+        } else {
+            switch (static_cast<ChanTree*>(m_tree)->dropPos()) {
+            case ChanTree::DropAt::Above: // oberhalb von dst
+                newPid = dp[QStringLiteral("pid")].toString();
+                orderCid = dp[QStringLiteral("channel_order")].toString();
+                break;
+            case ChanTree::DropAt::Below: // direkt unter dst
+                newPid = dp[QStringLiteral("pid")].toString();
+                orderCid = dp[QStringLiteral("cid")].toString();
+                break;
+            default: // OnItem → als letztes Sub-Channel hinein
+                newPid = dp[QStringLiteral("cid")].toString();
+                const auto kids = orderedChannels(newPid);
+                orderCid = kids.isEmpty()
+                               ? QStringLiteral("0")
+                               : kids.last().value(QStringLiteral("cid"))
+                                     .toString();
+                break;
+            }
+        }
+        if (cid == newPid)
+            return; // Drop auf sich selbst
+        if (subtreeIds(m_channels, cid).contains(newPid))
+            return; // in eigenen Subtree → Zyklus
+        moveChannel(cid, newPid, orderCid);
     }
     // andere Kombinationen: ignorieren
 }

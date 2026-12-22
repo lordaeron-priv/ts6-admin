@@ -44,6 +44,8 @@ private:
     void closeEvent(QCloseEvent* e) override;
     bool eventFilter(QObject* o, QEvent* e) override;
     void handleTreeDrop(const QModelIndex& src, const QModelIndex& dst);
+    void moveChannel(const QString& cid, const QString& newPid,
+                     const QString& orderCid);
     QString pickChannel(const QString& title, const QString& excludeCid = {});
     QList<QStandardItem*> orderSiblings(const QList<QVariantMap>& chans,
                                         const QString& pid);
