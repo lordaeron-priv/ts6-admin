@@ -10,6 +10,7 @@
 #include "permissionswidget.h"
 #include "serverwidget.h"
 #include "permoverviewdialog.h"
+#include "helpdialog.h"
 #include "queryconsole.h"
 #include "serversettingsdialog.h"
 
@@ -36,6 +37,7 @@
 #include <QVBoxLayout>
 #include <QStandardItemModel>
 #include <QStatusBar>
+#include <QSysInfo>
 #include <QTableWidget>
 #include <QTabWidget>
 #include <QToolBar>
@@ -118,6 +120,27 @@ MainWindow::MainWindow(const CommandRegistry* reg, QWidget* parent)
         a->setCheckable(true);
         a->setChecked(l.first == curLang);
     }
+
+    // --- Hilfe-Menü: Befehlsreferenz + Über-Dialog ---
+    auto* helpMenu = menuBar()->addMenu(tr("Hilfe"));
+    helpMenu->addAction(tr("Befehlsreferenz…"), this, [this] {
+        HelpDialog dlg(m_registry, this);
+        dlg.exec();
+    });
+    helpMenu->addAction(tr("Über TS6-Admin…"), this, [this] {
+        QMessageBox::about(
+            this, tr("Über TS6-Admin"),
+            tr("<h3>TS6-Admin %1</h3>"
+               "<p>Nativer Admin-Client für TeamSpeak 6-Server<br/>"
+               "(QueryConsole, Rechte-Editor, Gruppen, Bans, Dateien, "
+               "User-DB — YaTQA-Parität).</p>"
+               "<p>Qt %2 · %3 · Build %4<br/>"
+               "Org: lordaeron-priv (privates Repo)</p>")
+                .arg(QStringLiteral(APP_VERSION),
+                     QString::fromLatin1(qVersion()),
+                     QSysInfo::prettyProductName(),
+                     QStringLiteral(__DATE__)));
+    });
 
     // --- Channel-Tree ---
     m_model = new QStandardItemModel(this);

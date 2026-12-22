@@ -566,371 +566,429 @@
     </message>
 </context>
 <context>
+    <name>HelpDialog</name>
+    <message>
+        <location filename="../helpdialog.cpp" line="13" />
+        <source>Befehlsreferenz</source>
+        <translation>Command reference</translation>
+    </message>
+    <message>
+        <location filename="../helpdialog.cpp" line="17" />
+        <source>Befehl filtern…</source>
+        <translation>Filter command…</translation>
+    </message>
+    <message>
+        <location filename="../helpdialog.cpp" line="66" />
+        <source>Nur ServerQuery (SSH) — nicht via WebQuery</source>
+        <translation>ServerQuery (SSH) only — not via WebQuery</translation>
+    </message>
+    <message>
+        <location filename="../helpdialog.cpp" line="74" />
+        <source>Parameter</source>
+        <translation>Parameters</translation>
+    </message>
+    <message>
+        <location filename="../helpdialog.cpp" line="79" />
+        <source>Benötigte Rechte</source>
+        <translation>Required permissions</translation>
+    </message>
+    <message>
+        <location filename="../helpdialog.cpp" line="83" />
+        <source>Beispiel</source>
+        <translation>Example</translation>
+    </message>
+</context>
+<context>
     <name>MainWindow</name>
     <message>
-        <location filename="../mainwindow.cpp" line="71" />
+        <location filename="../mainwindow.cpp" line="73" />
         <source>Hauptleiste</source>
         <translation>Main toolbar</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="73" />
+        <location filename="../mainwindow.cpp" line="75" />
         <source>Verbinden…</source>
         <translation>Connect…</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="78" />
+        <location filename="../mainwindow.cpp" line="80" />
         <source>Neu laden</source>
         <translation>Reload</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="80" />
-        <location filename="../mainwindow.cpp" line="495" />
-        <location filename="../mainwindow.cpp" line="510" />
+        <location filename="../mainwindow.cpp" line="82" />
+        <location filename="../mainwindow.cpp" line="518" />
+        <location filename="../mainwindow.cpp" line="533" />
         <source>Neuer Channel…</source>
         <translation>New channel…</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="84" />
+        <location filename="../mainwindow.cpp" line="86" />
         <source>Server-Einstellungen</source>
         <translation>Server settings</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="86" />
-        <location filename="../mainwindow.cpp" line="313" />
+        <location filename="../mainwindow.cpp" line="88" />
+        <location filename="../mainwindow.cpp" line="336" />
         <source>nicht verbunden</source>
         <translation>not connected</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="91" />
-        <location filename="../mainwindow.cpp" line="109" />
+        <location filename="../mainwindow.cpp" line="93" />
+        <location filename="../mainwindow.cpp" line="111" />
         <source>Sprache</source>
         <translation>Language</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="110" />
+        <location filename="../mainwindow.cpp" line="112" />
         <source>Sprache auf „%1“ umstellen?
 Die Anwendung startet dazu neu.</source>
         <translation>Switch language to “%1”?
 The application will restart.</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="124" />
-        <location filename="../mainwindow.cpp" line="686" />
+        <location filename="../mainwindow.cpp" line="125" />
+        <source>Hilfe</source>
+        <translation>Help</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp" line="126" />
+        <source>Befehlsreferenz…</source>
+        <translation>Command reference…</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp" line="130" />
+        <source>Über TS6-Admin…</source>
+        <translation>About TS6-Admin…</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp" line="132" />
+        <source>Über TS6-Admin</source>
+        <translation>About TS6-Admin</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp" line="133" />
+        <source>&lt;h3&gt;TS6-Admin %1&lt;/h3&gt;&lt;p&gt;Nativer Admin-Client für TeamSpeak 6-Server&lt;br/&gt;(QueryConsole, Rechte-Editor, Gruppen, Bans, Dateien, User-DB — YaTQA-Parität).&lt;/p&gt;&lt;p&gt;Qt %2 · %3 · Build %4&lt;br/&gt;Org: lordaeron-priv (privates Repo)&lt;/p&gt;</source>
+        <translation>&lt;h3&gt;TS6-Admin %1&lt;/h3&gt;&lt;p&gt;Native admin client for TeamSpeak 6 servers&lt;br/&gt;(query console, permission editor, groups, bans, files, user DB — YaTQA parity).&lt;/p&gt;&lt;p&gt;Qt %2 · %3 · Build %4&lt;br/&gt;Org: lordaeron-priv (private repo)&lt;/p&gt;</translation>
+    </message>
+    <message>
+        <location filename="../mainwindow.cpp" line="147" />
+        <location filename="../mainwindow.cpp" line="709" />
         <source>Name</source>
         <translation>Name</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="124" />
+        <location filename="../mainwindow.cpp" line="147" />
         <source>ID</source>
         <translation>ID</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="142" />
+        <location filename="../mainwindow.cpp" line="165" />
         <source>Eigenschaft</source>
         <translation>Property</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="142" />
+        <location filename="../mainwindow.cpp" line="165" />
         <source>Wert</source>
         <translation>Value</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="151" />
+        <location filename="../mainwindow.cpp" line="174" />
         <source>Statistik</source>
         <translation>Statistics</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="153" />
+        <location filename="../mainwindow.cpp" line="176" />
         <source>Server</source>
         <translation>Server</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="154" />
+        <location filename="../mainwindow.cpp" line="177" />
         <source>Details</source>
         <translation>Details</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="156" />
+        <location filename="../mainwindow.cpp" line="179" />
         <source>Berechtigungen</source>
         <translation>Permissions</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="158" />
+        <location filename="../mainwindow.cpp" line="181" />
         <source>Gruppen</source>
         <translation>Groups</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="160" />
+        <location filename="../mainwindow.cpp" line="183" />
         <source>Bans &amp; Tokens</source>
         <translation>Bans &amp; tokens</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="162" />
+        <location filename="../mainwindow.cpp" line="185" />
         <source>Verwaltung</source>
         <translation>Administration</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="164" />
+        <location filename="../mainwindow.cpp" line="187" />
         <source>Dateien</source>
         <translation>Files</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="166" />
+        <location filename="../mainwindow.cpp" line="189" />
         <source>User-DB</source>
         <translation>User DB</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="168" />
+        <location filename="../mainwindow.cpp" line="191" />
         <source>Sonstiges</source>
         <translation>Miscellaneous</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="233" />
+        <location filename="../mainwindow.cpp" line="256" />
         <source>SSH verbunden</source>
         <translation>SSH connected</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="234" />
+        <location filename="../mainwindow.cpp" line="257" />
         <source>WebQuery verbunden</source>
         <translation>WebQuery connected</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="235" />
+        <location filename="../mainwindow.cpp" line="258" />
         <source>Verbindung fehlgeschlagen</source>
         <translation>Connection failed</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="237" />
+        <location filename="../mainwindow.cpp" line="260" />
         <source>== verbunden ==</source>
         <translation>== connected ==</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="238" />
+        <location filename="../mainwindow.cpp" line="261" />
         <source>== Verbindung fehlgeschlagen ==</source>
         <translation>== connection failed ==</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="318" />
+        <location filename="../mainwindow.cpp" line="341" />
         <source>== Verbindung geschlossen ==</source>
         <translation>== connection closed ==</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="351" />
+        <location filename="../mainwindow.cpp" line="374" />
         <source>== verbinde %1 (%2:%3, %4) ==</source>
         <translation>== connecting %1 (%2:%3, %4) ==</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="357" />
+        <location filename="../mainwindow.cpp" line="380" />
         <source>verbinde…</source>
         <translation>connecting…</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="509" />
+        <location filename="../mainwindow.cpp" line="532" />
         <source>Neuer Sub-Channel…</source>
         <translation>New sub-channel…</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="515" />
+        <location filename="../mainwindow.cpp" line="538" />
         <source>Channel bearbeiten…</source>
         <translation>Edit channel…</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="516" />
+        <location filename="../mainwindow.cpp" line="539" />
         <source>Verschieben…</source>
         <translation>Move…</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="518" />
-        <location filename="../mainwindow.cpp" line="533" />
+        <location filename="../mainwindow.cpp" line="541" />
+        <location filename="../mainwindow.cpp" line="556" />
         <source>Channel löschen</source>
         <translation>Delete channel</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="534" />
+        <location filename="../mainwindow.cpp" line="557" />
         <source>„%1“ inkl. Sub-Channels löschen (force=1)?</source>
         <translation>Delete “%1” incl. sub-channels (force=1)?</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="544" />
+        <location filename="../mainwindow.cpp" line="567" />
         <source>channeldelete</source>
         <translation>channeldelete</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="554" />
+        <location filename="../mainwindow.cpp" line="577" />
         <source>Nachricht senden…</source>
         <translation>Send message…</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="555" />
+        <location filename="../mainwindow.cpp" line="578" />
         <source>Poken…</source>
         <translation>Poke…</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="556" />
+        <location filename="../mainwindow.cpp" line="579" />
         <source>In Channel verschieben…</source>
         <translation>Move to channel…</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="557" />
+        <location filename="../mainwindow.cpp" line="580" />
         <source>Kick aus Channel…</source>
         <translation>Kick from channel…</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="558" />
+        <location filename="../mainwindow.cpp" line="581" />
         <source>Kick vom Server…</source>
         <translation>Kick from server…</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="559" />
+        <location filename="../mainwindow.cpp" line="582" />
         <source>Bannen…</source>
         <translation>Ban…</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="561" />
+        <location filename="../mainwindow.cpp" line="584" />
         <source>Effektive Rechte…</source>
         <translation>Effective permissions…</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="567" />
+        <location filename="../mainwindow.cpp" line="590" />
         <source>Query</source>
         <translation>Query</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="568" />
-        <location filename="../mainwindow.cpp" line="722" />
-        <location filename="../mainwindow.cpp" line="780" />
-        <location filename="../mainwindow.cpp" line="896" />
+        <location filename="../mainwindow.cpp" line="591" />
+        <location filename="../mainwindow.cpp" line="745" />
+        <location filename="../mainwindow.cpp" line="803" />
+        <location filename="../mainwindow.cpp" line="919" />
         <source>Fehler %1: %2</source>
         <translation>Error %1: %2</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="574" />
+        <location filename="../mainwindow.cpp" line="597" />
         <source>Nachricht:</source>
         <translation>Message:</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="588" />
+        <location filename="../mainwindow.cpp" line="611" />
         <source>Client verschieben</source>
         <translation>Move client</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="598" />
-        <location filename="../mainwindow.cpp" line="619" />
+        <location filename="../mainwindow.cpp" line="621" />
+        <location filename="../mainwindow.cpp" line="642" />
         <source>Grund (optional):</source>
         <translation>Reason (optional):</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="613" />
-        <location filename="../mainwindow.cpp" line="619" />
+        <location filename="../mainwindow.cpp" line="636" />
+        <location filename="../mainwindow.cpp" line="642" />
         <source>Bannen</source>
         <translation>Ban</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="614" />
+        <location filename="../mainwindow.cpp" line="637" />
         <source>Dauer in Sekunden (0 = permanent):</source>
         <translation>Duration in seconds (0 = permanent):</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="665" />
+        <location filename="../mainwindow.cpp" line="688" />
         <source>Neuer Channel</source>
         <translation>New channel</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="672" />
+        <location filename="../mainwindow.cpp" line="695" />
         <source>permanent</source>
         <translation>permanent</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="672" />
+        <location filename="../mainwindow.cpp" line="695" />
         <source>semi-permanent</source>
         <translation>semi-permanent</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="672" />
+        <location filename="../mainwindow.cpp" line="695" />
         <source>temporary</source>
         <translation>temporary</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="676" />
+        <location filename="../mainwindow.cpp" line="699" />
         <source>unbegrenzt (-1)</source>
         <translation>unlimited (-1)</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="678" />
-        <location filename="../mainwindow.cpp" line="830" />
+        <location filename="../mainwindow.cpp" line="701" />
+        <location filename="../mainwindow.cpp" line="853" />
         <source>— ganz oben —</source>
         <translation>— at the very top —</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="681" />
-        <location filename="../mainwindow.cpp" line="838" />
+        <location filename="../mainwindow.cpp" line="704" />
+        <location filename="../mainwindow.cpp" line="861" />
         <source>unterhalb von %1 (%2)</source>
         <translation>below %1 (%2)</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="687" />
+        <location filename="../mainwindow.cpp" line="710" />
         <source>Topic</source>
         <translation>Topic</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="688" />
+        <location filename="../mainwindow.cpp" line="711" />
         <source>Passwort</source>
         <translation>Password</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="689" />
+        <location filename="../mainwindow.cpp" line="712" />
         <source>Typ</source>
         <translation>Type</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="690" />
+        <location filename="../mainwindow.cpp" line="713" />
         <source>Max. Clients</source>
         <translation>Max. clients</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="691" />
-        <location filename="../mainwindow.cpp" line="852" />
+        <location filename="../mainwindow.cpp" line="714" />
+        <location filename="../mainwindow.cpp" line="875" />
         <source>Einordnen</source>
         <translation>Position</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="721" />
+        <location filename="../mainwindow.cpp" line="744" />
         <source>channelcreate</source>
         <translation>channelcreate</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="730" />
+        <location filename="../mainwindow.cpp" line="753" />
         <source>Channel bearbeiten — %1</source>
         <translation>Edit channel — %1</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="779" />
-        <location filename="../mainwindow.cpp" line="895" />
+        <location filename="../mainwindow.cpp" line="802" />
+        <location filename="../mainwindow.cpp" line="918" />
         <source>channeledit</source>
         <translation>channeledit</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="812" />
+        <location filename="../mainwindow.cpp" line="835" />
         <source>Channel verschieben</source>
         <translation>Move channel</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="815" />
+        <location filename="../mainwindow.cpp" line="838" />
         <source>— Server-Root —</source>
         <translation>— Server root —</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="851" />
+        <location filename="../mainwindow.cpp" line="874" />
         <source>Neuer Parent</source>
         <translation>New parent</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="895" />
+        <location filename="../mainwindow.cpp" line="918" />
         <source>channelmove</source>
         <translation>channelmove</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="966" />
+        <location filename="../mainwindow.cpp" line="989" />
         <source>clientmove</source>
         <translation>clientmove</translation>
     </message>

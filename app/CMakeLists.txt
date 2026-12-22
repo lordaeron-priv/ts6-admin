@@ -28,9 +28,14 @@ qt_add_executable(ts6admin WIN32 MACOSX_BUNDLE
     userdbwidget.cpp
     miscwidget.h
     miscwidget.cpp
+    helpdialog.h
+    helpdialog.cpp
     resources.qrc
     ${CMAKE_CURRENT_SOURCE_DIR}/app.rc
 )
+# Einzige Versionsquelle im Build — installer/ts6admin_setup.iss
+# (#define VER) beim Bumpen synchron halten!
+target_compile_definitions(ts6admin PRIVATE APP_VERSION="0.1.7")
 qt_add_translations(ts6admin
     IMMEDIATE_CALL
     TS_FILES

@@ -356,6 +356,19 @@ T = {
 "sende %1 geänderte Felder…": ("sending %1 changed fields…", "envoi de %1 champs modifiés…"),
 "gespeichert.": ("saved.", "enregistré."),
 "serveredit": ("serveredit", "serveredit"),
+"Befehlsreferenz": ("Command reference", "Référence des commandes"),
+"Befehl filtern…": ("Filter command…", "Filtrer commande…"),
+"Nur ServerQuery (SSH) — nicht via WebQuery": ("ServerQuery (SSH) only — not via WebQuery", "ServerQuery (SSH) uniquement — pas via WebQuery"),
+"Parameter": ("Parameters", "Paramètres"),
+"Benötigte Rechte": ("Required permissions", "Permissions requises"),
+"Beispiel": ("Example", "Exemple"),
+"Hilfe": ("Help", "Aide"),
+"Befehlsreferenz…": ("Command reference…", "Référence des commandes…"),
+"Über TS6-Admin…": ("About TS6-Admin…", "À propos de TS6-Admin…"),
+"Über TS6-Admin": ("About TS6-Admin", "À propos de TS6-Admin"),
+"<h3>TS6-Admin %1</h3><p>Nativer Admin-Client für TeamSpeak 6-Server<br/>(QueryConsole, Rechte-Editor, Gruppen, Bans, Dateien, User-DB — YaTQA-Parität).</p><p>Qt %2 · %3 · Build %4<br/>Org: lordaeron-priv (privates Repo)</p>":
+    ("<h3>TS6-Admin %1</h3><p>Native admin client for TeamSpeak 6 servers<br/>(query console, permission editor, groups, bans, files, user DB — YaTQA parity).</p><p>Qt %2 · %3 · Build %4<br/>Org: lordaeron-priv (private repo)</p>",
+     "<h3>TS6-Admin %1</h3><p>Client d'administration natif pour serveurs TeamSpeak 6<br/>(console query, éditeur de permissions, groupes, bans, fichiers, base utilisateurs — parité YaTQA).</p><p>Qt %2 · %3 · Build %4<br/>Org : lordaeron-priv (dépôt privé)</p>"),
 }
 
 for lang, idx in (("en", 0), ("fr", 1)):
