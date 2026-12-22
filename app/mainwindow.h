@@ -13,12 +13,16 @@ class QTableWidget;
 class QComboBox;
 class QLabel;
 class QTabWidget;
+class QSplitter;
 class QueryConsole;
 class PermissionsWidget;
 class GroupsWidget;
 class BansTokensWidget;
 class MaintenanceWidget;
 class FilesWidget;
+class StatsWidget;
+class UserDbWidget;
+class MiscWidget;
 
 // Hauptfenster: Toolbar (Connect/Server-Wahl/Reload/Settings),
 // links Channel-Tree mit Clients, rechts Detail-Grid, unten Konsole.
@@ -37,6 +41,9 @@ private:
     void channelCreateDialog(const QString& cpid);
     void channelEditDialog(const QVariantMap& props);
     void channelMoveDialog(const QString& cid);
+    void closeEvent(QCloseEvent* e) override;
+    bool eventFilter(QObject* o, QEvent* e) override;
+    void handleTreeDrop(const QModelIndex& src, const QModelIndex& dst);
     QString pickChannel(const QString& title, const QString& excludeCid = {});
     QList<QStandardItem*> orderSiblings(const QList<QVariantMap>& chans,
                                         const QString& pid);
@@ -55,8 +62,13 @@ private:
     BansTokensWidget* m_bansTokens;
     MaintenanceWidget* m_maint;
     FilesWidget* m_files;
+    StatsWidget* m_stats;
+    UserDbWidget* m_userDb;
+    MiscWidget* m_misc;
     QueryConsole* m_console;
     QLabel* m_status;
+    QSplitter* m_topSplit;
+    QSplitter* m_vSplit;
     QAction* m_settingsAct;
     QAction* m_reloadAct;
     QAction* m_newChanAct;

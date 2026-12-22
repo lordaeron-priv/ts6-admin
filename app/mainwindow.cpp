@@ -4,6 +4,9 @@
 #include "fileswidget.h"
 #include "groupswidget.h"
 #include "maintenancewidget.h"
+#include "miscwidget.h"
+#include "statswidget.h"
+#include "userdbwidget.h"
 #include "permissionswidget.h"
 #include "permoverviewdialog.h"
 #include "queryconsole.h"
@@ -18,8 +21,11 @@
 #include <QLineEdit>
 #include <QMenu>
 #include <QMenuBar>
+#include <QCloseEvent>
 #include <QCoreApplication>
+#include <QDropEvent>
 #include <QMessageBox>
+#include <QMimeData>
 #include <QProcess>
 #include <QSettings>
 #include <QSpinBox>
@@ -102,6 +108,11 @@ MainWindow::MainWindow(const CommandRegistry* reg, QWidget* parent)
     m_tree->setContextMenuPolicy(Qt::CustomContextMenu);
     connect(m_tree, &QTreeView::customContextMenuRequested, this,
             &MainWindow::onTreeMenu);
+    // Drag&Drop: Client→Channel = clientmove, Channel→Channel = channelmove
+    m_tree->setDragEnabled(true);
+    m_tree->setDropIndicatorShown(true);
+    m_tree->viewport()->setAcceptDrops(true);
+    m_tree->viewport()->installEventFilter(this);
 
     // --- Detail-Grid ---
     m_detail = new QTableWidget(this);
@@ -114,6 +125,8 @@ MainWindow::MainWindow(const CommandRegistry* reg, QWidget* parent)
 
     // --- Admin-Tabs (rechts): Details + Phase-3-Widgets ---
     m_tabs = new QTabWidget(this);
+    m_stats = new StatsWidget(m_session, this);
+    m_tabs->addTab(m_stats, tr("Statistik"));
     m_tabs->addTab(m_detail, tr("Details"));
     m_perms = new PermissionsWidget(m_session, this);
     m_tabs->addTab(m_perms, tr("Berechtigungen"));
@@ -125,6 +138,10 @@ MainWindow::MainWindow(const CommandRegistry* reg, QWidget* parent)
     m_tabs->addTab(m_maint, tr("Verwaltung"));
     m_files = new FilesWidget(m_session, this);
     m_tabs->addTab(m_files, tr("Dateien"));
+    m_userDb = new UserDbWidget(m_session, this);
+    m_tabs->addTab(m_userDb, tr("User-DB"));
+    m_misc = new MiscWidget(m_session, this);
+    m_tabs->addTab(m_misc, tr("Sonstiges"));
 
     // --- Konsole ---
     m_console = new QueryConsole(m_registry, this);
@@ -141,6 +158,24 @@ MainWindow::MainWindow(const CommandRegistry* reg, QWidget* parent)
     vSplit->setStretchFactor(0, 3);
     vSplit->setStretchFactor(1, 1);
     setCentralWidget(vSplit);
+    m_topSplit = topSplit;
+    m_vSplit = vSplit;
+
+    // Fenster-Geometrie/Splitter wiederherstellen
+    {
+        QSettings ui(QStringLiteral("TS6Admin"), QStringLiteral("TS6Admin"));
+        if (ui.contains(QStringLiteral("geometry")))
+            restoreGeometry(
+                ui.value(QStringLiteral("geometry")).toByteArray());
+        if (ui.contains(QStringLiteral("state")))
+            restoreState(ui.value(QStringLiteral("state")).toByteArray());
+        if (ui.contains(QStringLiteral("splitTop")))
+            topSplit->restoreState(
+                ui.value(QStringLiteral("splitTop")).toByteArray());
+        if (ui.contains(QStringLiteral("splitV")))
+            vSplit->restoreState(
+                ui.value(QStringLiteral("splitV")).toByteArray());
+    }
 
     // --- Reload-Coalescing für Events ---
     m_reloadTimer.setSingleShot(true);
@@ -217,6 +252,9 @@ MainWindow::MainWindow(const CommandRegistry* reg, QWidget* parent)
                 m_bansTokens->reload();
                 m_maint->reload();
                 m_files->reload();
+                m_stats->reload();
+                m_userDb->reload();
+                m_misc->reload();
             });
     connect(m_session, &QuerySession::notifyEvent, this, [this](const QString& l) {
         m_console->appendLine(QStringLiteral("< ") + l);
@@ -693,4 +731,96 @@ void MainWindow::showDetail(const QVariantMap& props) {
         m_detail->setItem(
             i, 1, new QTableWidgetItem(props.value(keys[i]).toString()));
     }
+}
+
+// ---------- Drag&Drop + Geometrie ----------
+
+bool MainWindow::eventFilter(QObject* o, QEvent* e) {
+    if (o != m_tree->viewport() || !m_session->isOpen())
+        return QMainWindow::eventFilter(o, e);
+    auto* de = static_cast<QDropEvent*>(e);
+    switch (e->type()) {
+    case QEvent::DragEnter:
+    case QEvent::DragMove:
+        // durchlassen → View zeigt Drop-Indikator
+        return QMainWindow::eventFilter(o, e);
+    case QEvent::Drop: {
+        const QModelIndex dst =
+            m_tree->indexAt(de->position().toPoint());
+        const QModelIndex src = m_tree->currentIndex();
+        de->setDropAction(Qt::IgnoreAction);
+        de->accept(); // Modell nicht anfassen — Server ist die Wahrheit
+        if (src.isValid() && dst.isValid())
+            handleTreeDrop(src, dst);
+        return true;
+    }
+    default:
+        break;
+    }
+    return QMainWindow::eventFilter(o, e);
+}
+
+void MainWindow::handleTreeDrop(const QModelIndex& src,
+                                const QModelIndex& dst) {
+    auto* si = m_model->itemFromIndex(src.siblingAtColumn(0));
+    auto* di = m_model->itemFromIndex(dst.siblingAtColumn(0));
+    if (!si || !di || si == di)
+        return;
+    const QString st = si->data(Qt::UserRole + 1).toString();
+    const QString dt = di->data(Qt::UserRole + 1).toString();
+    const QVariantMap sp = si->data(Qt::UserRole).toMap();
+    const QVariantMap dp = di->data(Qt::UserRole).toMap();
+    const int sid = m_session->currentSid();
+
+    if (st == QStringLiteral("client") &&
+        (dt == QStringLiteral("channel") ||
+         dt == QStringLiteral("server"))) {
+        // Client in Channel ziehen → clientmove (cpw leer)
+        const QString cid = dt == QStringLiteral("channel")
+                                ? dp[QStringLiteral("cid")].toString()
+                                : QStringLiteral("0");
+        if (cid == QStringLiteral("0"))
+            return; // "in Server" ergibt keinen Sinn
+        m_session->exec(
+            Command(QStringLiteral("clientmove"), sid)
+                .param(QStringLiteral("clid"),
+                       sp[QStringLiteral("clid")].toString())
+                .param(QStringLiteral("cid"), cid),
+            [this](const QueryResult& r) {
+                if (!r.ok())
+                    QMessageBox::warning(this, tr("clientmove"),
+                                         r.message);
+                m_session->reloadServerData();
+            });
+    } else if (st == QStringLiteral("channel") &&
+               dt == QStringLiteral("channel")) {
+        // Channel unter neuen Parent ziehen → channelmove cpid
+        const QString cid = sp[QStringLiteral("cid")].toString();
+        const QString newParent = dp[QStringLiteral("cid")].toString();
+        if (cid == newParent)
+            return;
+        m_session->exec(
+            Command(QStringLiteral("channelmove"), sid)
+                .param(QStringLiteral("cid"), cid)
+                .param(QStringLiteral("cpid"), newParent)
+                .param(QStringLiteral("order"), QStringLiteral("0")),
+            [this](const QueryResult& r) {
+                if (!r.ok())
+                    QMessageBox::warning(this, tr("channelmove"),
+                                         r.message);
+                m_session->reloadServerData();
+            });
+    }
+    // andere Kombinationen: ignorieren
+}
+
+void MainWindow::closeEvent(QCloseEvent* e) {
+    QSettings ui(QStringLiteral("TS6Admin"), QStringLiteral("TS6Admin"));
+    ui.setValue(QStringLiteral("geometry"), saveGeometry());
+    ui.setValue(QStringLiteral("state"), saveState());
+    if (m_topSplit)
+        ui.setValue(QStringLiteral("splitTop"), m_topSplit->saveState());
+    if (m_vSplit)
+        ui.setValue(QStringLiteral("splitV"), m_vSplit->saveState());
+    QMainWindow::closeEvent(e);
 }

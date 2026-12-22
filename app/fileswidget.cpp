@@ -118,6 +118,8 @@ void FilesWidget::loadChannels() {
                             return;
                         m_chanBox->clear();
                         int sel = 0;
+                        m_chanBox->addItem(tr("— Server (Icons/Root) —"),
+                                           QStringLiteral("0"));
                         for (const auto& row : r.rows) {
                             const QString cid =
                                 row[QStringLiteral("cid")].toString();

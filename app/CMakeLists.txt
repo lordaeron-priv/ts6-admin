@@ -20,6 +20,12 @@ qt_add_executable(ts6admin WIN32 MACOSX_BUNDLE
     permoverviewdialog.cpp
     fileswidget.h
     fileswidget.cpp
+    statswidget.h
+    statswidget.cpp
+    userdbwidget.h
+    userdbwidget.cpp
+    miscwidget.h
+    miscwidget.cpp
     resources.qrc
     ${CMAKE_CURRENT_SOURCE_DIR}/app.rc
 )
