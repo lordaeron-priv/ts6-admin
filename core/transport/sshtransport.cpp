@@ -15,7 +15,9 @@ SshTransport::SshTransport(QString host, quint16 port, QString user,
     m_proc.setProgram(QStringLiteral("ssh"));
     m_proc.setArguments({
         QStringLiteral("-o"), QStringLiteral("StrictHostKeyChecking=accept-new"),
-        QStringLiteral("-o"), QStringLiteral("LogLevel=ERROR"),
+        // kein LogLevel=ERROR: „Permission denied"/„retry in …s" landen
+        // sonst nie auf stderr — genau die brauchen wir fürs Fehlerbild.
+        QStringLiteral("-o"), QStringLiteral("NumberOfPasswordPrompts=1"),
         QStringLiteral("-o"), QStringLiteral("BatchMode=no"),
         QStringLiteral("-p"), QString::number(m_port),
         m_user + QLatin1Char('@') + m_host
@@ -202,7 +204,18 @@ QueryResult SshTransport::send(const Command& cmd) {
         }
         if (!m_proc.waitForReadyRead(15000)) {
             r.code = -6;
-            r.message = QStringLiteral("ssh read timeout on: %1").arg(line);
+            // Diagnose aus stderr anhängen (Permission denied / Ban /
+            // Prozess-Exit) — sonst bleibt nur ein nichtssagender Timeout.
+            QString err =
+                QString::fromUtf8(m_proc.readAllStandardError()).trimmed();
+            if (const int nl = err.lastIndexOf(QLatin1Char('\n')); nl >= 0)
+                err = err.mid(nl + 1);
+            r.message = m_proc.state() == QProcess::Running
+                            ? QStringLiteral("ssh read timeout on: %1")
+                                  .arg(line)
+                            : QStringLiteral("ssh exited on: %1").arg(line);
+            if (!err.isEmpty())
+                r.message += QStringLiteral(" — %1").arg(err);
             return r;
         }
         m_buf += QString::fromUtf8(m_proc.readAllStandardOutput());
