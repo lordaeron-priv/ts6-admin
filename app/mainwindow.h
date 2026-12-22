@@ -21,6 +21,7 @@ class BansTokensWidget;
 class MaintenanceWidget;
 class FilesWidget;
 class StatsWidget;
+class ServerWidget;
 class UserDbWidget;
 class MiscWidget;
 
@@ -66,6 +67,7 @@ private:
     MaintenanceWidget* m_maint;
     FilesWidget* m_files;
     StatsWidget* m_stats;
+    ServerWidget* m_server;
     UserDbWidget* m_userDb;
     MiscWidget* m_misc;
     QueryConsole* m_console;

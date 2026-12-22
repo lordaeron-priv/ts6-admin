@@ -22,6 +22,8 @@ qt_add_executable(ts6admin WIN32 MACOSX_BUNDLE
     fileswidget.cpp
     statswidget.h
     statswidget.cpp
+    serverwidget.h
+    serverwidget.cpp
     userdbwidget.h
     userdbwidget.cpp
     miscwidget.h

@@ -8,6 +8,7 @@
 #include "statswidget.h"
 #include "userdbwidget.h"
 #include "permissionswidget.h"
+#include "serverwidget.h"
 #include "permoverviewdialog.h"
 #include "queryconsole.h"
 #include "serversettingsdialog.h"
@@ -148,6 +149,8 @@ MainWindow::MainWindow(const CommandRegistry* reg, QWidget* parent)
     m_tabs = new QTabWidget(this);
     m_stats = new StatsWidget(m_session, this);
     m_tabs->addTab(m_stats, tr("Statistik"));
+    m_server = new ServerWidget(m_session, this);
+    m_tabs->addTab(m_server, tr("Server"));
     m_tabs->addTab(m_detail, tr("Details"));
     m_perms = new PermissionsWidget(m_session, this);
     m_tabs->addTab(m_perms, tr("Berechtigungen"));
@@ -291,6 +294,7 @@ MainWindow::MainWindow(const CommandRegistry* reg, QWidget* parent)
                 m_maint->reload();
                 m_files->reload();
                 m_stats->reload();
+                m_server->reload();
                 m_userDb->reload();
                 m_misc->reload();
             });
