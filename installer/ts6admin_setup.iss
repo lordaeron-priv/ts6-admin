@@ -12,6 +12,8 @@
 
 [Setup]
 AppId={{7E3A2F41-9B5C-4D8E-A2F1-6C4D8E5A9B02}
+ArchitecturesAllowed=x64compatible
+ArchitecturesInstallIn64BitMode=x64compatible
 AppName=TS6-Admin
 AppVersion={#VER}
 AppPublisher=lordaeron-priv
