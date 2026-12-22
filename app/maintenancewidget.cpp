@@ -309,10 +309,14 @@ void MaintenanceWidget::snapshotDeploy() {
     // → unescapet anhängen, sonst wird er zu einem einzigen Token.
     m_session->exec(Command(QStringLiteral("serversnapshotdeploy"), sid)
                         .raw(data),
-                    [this](const QueryResult& r) {
+                    [this, sid](const QueryResult& r) {
                         if (r.ok()) {
                             QMessageBox::information(this, tr("Deploy"),
                                                      tr("Snapshot deployed."));
+                            // Deploy baut den vServer intern neu auf → die
+                            // Query-Bindung (use) geht verloren, danach liefert
+                            // jeder Befehl error 1024 → erneut binden+laden.
+                            m_session->selectServer(sid);
                             loadServers();
                         } else {
                             QMessageBox::warning(

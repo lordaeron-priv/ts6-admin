@@ -71,6 +71,13 @@ void QuerySession::onResult(qint64 id, const QueryResult& r) {
     if (cb)
         cb(r);
     emit resultReady(id, r);
+    // error 1024 invalid serverID → vServer-Bindung weg (Snapshot-Deploy,
+    // Neustart). Einmalig neu binden; Sperre via m_autoRebound, die erst
+    // bei wieder fließenden Daten zurückgesetzt wird → kein Rebind-Loop.
+    if (r.code == 1024 && m_isSsh && m_sid > 0 && !m_autoRebound) {
+        m_autoRebound = true;
+        selectServer(m_sid);
+    }
 }
 
 void QuerySession::loadServerList() {
@@ -108,11 +115,13 @@ void QuerySession::reloadServerData() {
              .flag(QStringLiteral("-limits"))
              .flag(QStringLiteral("-icon")),
          [this, sid](const QueryResult& r) {
-             if (r.ok())
+             if (r.ok()) {
+                 m_autoRebound = false; // Bindung lebt wieder
                  emit channelsLoaded(sid, r.rows);
-             else
+             } else {
                  emit commandFailed(QStringLiteral("channellist"), r.code,
                                     r.message);
+             }
          });
     exec(Command(QStringLiteral("clientlist"), sid)
              .flag(QStringLiteral("-uid"))

@@ -56,4 +56,5 @@ private:
     QHash<qint64, std::function<void(const QueryResult&)>> m_pending;
     int m_sid = 0;
     bool m_isSsh = false;
+    bool m_autoRebound = false; // 1024 → einmaliger Rebind, kein Loop
 };

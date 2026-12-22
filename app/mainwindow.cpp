@@ -193,8 +193,18 @@ MainWindow::MainWindow(const CommandRegistry* reg, QWidget* parent)
     m_misc = new MiscWidget(m_session, this);
     m_tabs->addTab(m_misc, tr("Sonstiges"));
 
-    // --- Konsole ---
+    // --- Konsole (mit sichtbarer Überschrift) ---
     m_console = new QueryConsole(m_registry, this);
+    auto* consoleBox = new QWidget(this);
+    auto* consoleLay = new QVBoxLayout(consoleBox);
+    consoleLay->setContentsMargins(0, 0, 0, 0);
+    auto* consoleTitle =
+        new QLabel(tr("Konsole — ServerQuery (Eingabe ↓, "
+                      "History ↑/↓)"), this);
+    consoleTitle->setStyleSheet(
+        QStringLiteral("font-weight:bold;padding:2px 4px;"));
+    consoleLay->addWidget(consoleTitle);
+    consoleLay->addWidget(m_console);
 
     auto* topSplit = new QSplitter(Qt::Horizontal, this);
     topSplit->addWidget(m_tree);
@@ -204,7 +214,7 @@ MainWindow::MainWindow(const CommandRegistry* reg, QWidget* parent)
 
     auto* vSplit = new QSplitter(Qt::Vertical, this);
     vSplit->addWidget(topSplit);
-    vSplit->addWidget(m_console);
+    vSplit->addWidget(consoleBox);
     vSplit->setStretchFactor(0, 3);
     vSplit->setStretchFactor(1, 1);
     setCentralWidget(vSplit);
