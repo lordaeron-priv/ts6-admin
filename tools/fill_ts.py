@@ -390,6 +390,11 @@ T = {
 "(nicht gesetzt)": ("(not set)", "(non défini)"),
 "Erst eine Gruppe in der Liste auswählen.": ("Select a group in the list first.", "Sélectionnez d'abord un groupe dans la liste."),
 "Erst Gruppe und Mitglied auswählen.": ("Select a group and a member first.", "Sélectionnez d'abord un groupe et un membre."),
+"+ Mitglied": ("+ member", "+ membre"),
+"Alle Clients:": ("All clients:", "Tous les clients :"),
+"Channel:": ("Channel:", "Salon :"),
+"Erst einen Client in der Liste rechts auswählen.": ("Select a client in the list on the right first.", "Sélectionnez d'abord un client dans la liste de droite."),
+"Template-Gruppen (t0) können keine Mitglieder aufnehmen — verwende die reguläre Gruppe (t1).": ("Template groups (t0) cannot hold members — use the regular group (t1).", "Les groupes modèles (t0) ne peuvent pas contenir de membres — utilisez le groupe régulier (t1)."),
 }
 
 for lang, idx in (("en", 0), ("fr", 1)):

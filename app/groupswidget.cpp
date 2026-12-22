@@ -1,5 +1,9 @@
 #include "groupswidget.h"
 
+#include <QComboBox>
+#include <QDialog>
+#include <QDialogButtonBox>
+#include <QFormLayout>
 #include <QHBoxLayout>
 #include <QInputDialog>
 #include <QLabel>
@@ -31,8 +35,9 @@ QWidget* GroupsWidget::buildPane(GroupPane& p, bool server) {
     auto* w = new QWidget(this);
     p.groups = new QListWidget(w);
     p.members = new QListWidget(w);
+    p.allClients = new QListWidget(w);
 
-    auto* btnAddM = new QPushButton(tr("+ Mitglied (cldbid)"), w);
+    auto* btnAddM = new QPushButton(tr("+ Mitglied"), w);
     auto* btnDelM = new QPushButton(tr("− Mitglied"), w);
     auto* btnNew = new QPushButton(tr("Neu"), w);
     auto* btnRen = new QPushButton(tr("Umbenennen"), w);
@@ -42,8 +47,19 @@ QWidget* GroupsWidget::buildPane(GroupPane& p, bool server) {
     auto* memberBox = new QVBoxLayout;
     memberBox->addWidget(new QLabel(tr("Mitglieder:"), w));
     memberBox->addWidget(p.members);
-    memberBox->addWidget(btnAddM);
     memberBox->addWidget(btnDelM);
+
+    // Spalte 3: Auswahl-Quelle (bei Channel-Gruppen + Channel-Wahl)
+    p.channelLabel = new QLabel(tr("Channel:"), w);
+    p.channel = new QComboBox(w);
+    p.channelLabel->setVisible(!server);
+    p.channel->setVisible(!server);
+    auto* pickBox = new QVBoxLayout;
+    pickBox->addWidget(p.channelLabel);
+    pickBox->addWidget(p.channel);
+    pickBox->addWidget(new QLabel(tr("Alle Clients:"), w));
+    pickBox->addWidget(p.allClients);
+    pickBox->addWidget(btnAddM);
 
     auto* grpBox = new QVBoxLayout;
     grpBox->addWidget(new QLabel(tr("Gruppen:"), w));
@@ -58,6 +74,7 @@ QWidget* GroupsWidget::buildPane(GroupPane& p, bool server) {
     auto* lay = new QHBoxLayout(w);
     lay->addLayout(grpBox, 1);
     lay->addLayout(memberBox, 1);
+    lay->addLayout(pickBox, 1);
 
     const QString idKey = server ? QStringLiteral("sgid") : QStringLiteral("cgid");
 
@@ -169,53 +186,39 @@ QWidget* GroupsWidget::buildPane(GroupPane& p, bool server) {
                                         "auswählen."));
             return;
         }
-        if (server) {
-            bool ok = false;
-            const int cldb =
-                QInputDialog::getInt(this, tr("Mitglied hinzufügen"),
-                                     tr("Client-DB-ID (cldbid):"), 0, 0,
-                                     1000000, 1, &ok);
-            if (!ok)
-                return;
-            m_session->exec(
-                Command(QStringLiteral("servergroupaddclient"), sid())
-                    .param(idKey, g[idKey].toString())
-                    .param(QStringLiteral("cldbid"), QString::number(cldb)),
-                [this, &p](const QueryResult& r) {
-                    if (r.ok())
-                        loadMembers(p);
-                    else
-                        QMessageBox::warning(this, tr("Mitglied"),
-                                             tr("Fehler %1: %2")
-                                                 .arg(r.code).arg(r.message));
-                });
-        } else {
-            // setclientchannelgroup braucht cgid + cid + cldbid
-            bool ok1 = false, ok2 = false;
-            const int cldb = QInputDialog::getInt(
-                this, tr("Mitglied zuweisen"), tr("Client-DB-ID (cldbid):"), 0,
-                0, 1000000, 1, &ok1);
-            if (!ok1)
-                return;
-            const int cid = QInputDialog::getInt(
-                this, tr("Mitglied zuweisen"), tr("Channel-ID (cid):"), 0, 0,
-                1000000, 1, &ok2);
-            if (!ok2)
-                return;
-            m_session->exec(
-                Command(QStringLiteral("setclientchannelgroup"), sid())
-                    .param(QStringLiteral("cgid"), g[idKey].toString())
-                    .param(QStringLiteral("cid"), QString::number(cid))
-                    .param(QStringLiteral("cldbid"), QString::number(cldb)),
-                [this, &p](const QueryResult& r) {
-                    if (r.ok())
-                        loadMembers(p);
-                    else
-                        QMessageBox::warning(this, tr("Mitglied"),
-                                             tr("Fehler %1: %2")
-                                                 .arg(r.code).arg(r.message));
-                });
+        if (g.value(QStringLiteral("type")).toString() == QLatin1String("0")) {
+            QMessageBox::information(
+                this, tr("Mitglied"),
+                tr("Template-Gruppen (t0) können keine Mitglieder "
+                   "aufnehmen — verwende die reguläre Gruppe (t1)."));
+            return;
         }
+        auto* it = p.allClients->currentItem();
+        if (!it) {
+            QMessageBox::information(
+                this, tr("Mitglied"),
+                tr("Erst einen Client in der Liste rechts auswählen."));
+            return;
+        }
+        const QString cldb = it->data(Qt::UserRole).toString();
+        Command c =
+            server
+                ? Command(QStringLiteral("servergroupaddclient"), sid())
+                      .param(idKey, g[idKey].toString())
+                      .param(QStringLiteral("cldbid"), cldb)
+                : Command(QStringLiteral("setclientchannelgroup"), sid())
+                      .param(QStringLiteral("cgid"), g[idKey].toString())
+                      .param(QStringLiteral("cid"),
+                             p.channel->currentData().toString())
+                      .param(QStringLiteral("cldbid"), cldb);
+        m_session->exec(c, [this, &p](const QueryResult& r) {
+            if (r.ok())
+                loadMembers(p);
+            else
+                QMessageBox::warning(this, tr("Mitglied"),
+                                     tr("Fehler %1: %2")
+                                         .arg(r.code).arg(r.message));
+        });
     });
     connect(btnDelM, &QPushButton::clicked, this, [this, &p, server, idKey] {
         const auto g = currentGroup(p);
@@ -311,16 +314,20 @@ void GroupsWidget::loadMembers(GroupPane& p) {
         if (!r.ok())
             return;
         for (const auto& row : r.rows) {
+            const QString cldb =
+                row.value(QStringLiteral("cldbid")).toString();
+            const QString cid = row.value(QStringLiteral("cid")).toString();
             const QString label =
                 p.server
                     ? QStringLiteral("%1 (%2)")
                           .arg(row.value(QStringLiteral("client_nickname"))
                                    .toString(),
-                               row.value(QStringLiteral("cldbid")).toString())
-                    : QStringLiteral("cldbid %1 in cid %2 → cgid %3")
-                          .arg(row.value(QStringLiteral("cldbid")).toString(),
-                               row.value(QStringLiteral("cid")).toString(),
-                               row.value(QStringLiteral("cgid")).toString());
+                               cldb)
+                    : QStringLiteral("%1 in %2")
+                          .arg(m_clientNames.value(
+                                   cldb, QStringLiteral("cldbid ") + cldb),
+                               m_channelNames.value(
+                                   cid, QStringLiteral("cid ") + cid));
             auto* it = new QListWidgetItem(label, p.members);
             it->setData(Qt::UserRole,
                         row.value(QStringLiteral("cldbid")).toString());
@@ -330,7 +337,63 @@ void GroupsWidget::loadMembers(GroupPane& p) {
     });
 }
 
+void GroupsWidget::loadClients() {
+    m_session->exec(Command(QStringLiteral("clientdblist"), sid()),
+                    [this](const QueryResult& r) {
+                        if (!r.ok())
+                            return;
+                        m_clientNames.clear();
+                        for (auto* p : {&m_sg, &m_cg})
+                            p->allClients->clear();
+                        for (const auto& row : r.rows) {
+                            const QString cldb =
+                                row.value(QStringLiteral("cldbid")).toString();
+                            const QString nick =
+                                row.value(QStringLiteral("client_nickname"))
+                                    .toString();
+                            m_clientNames.insert(cldb, nick);
+                            const QString label =
+                                QStringLiteral("%1 (%2)").arg(nick, cldb);
+                            for (auto* p : {&m_sg, &m_cg}) {
+                                auto* it = new QListWidgetItem(label,
+                                                               p->allClients);
+                                it->setData(Qt::UserRole, cldb);
+                            }
+                        }
+                        // Namen sind jetzt da → Mitglieder hübsch neu zeichnen
+                        if (!currentGroup(m_sg).isEmpty())
+                            loadMembers(m_sg);
+                        if (!currentGroup(m_cg).isEmpty())
+                            loadMembers(m_cg);
+                    });
+}
+
+void GroupsWidget::loadChannels(GroupPane& p) {
+    m_session->exec(Command(QStringLiteral("channellist"), sid()),
+                    [this, &p](const QueryResult& r) {
+                        if (!r.ok())
+                            return;
+                        m_channelNames.clear();
+                        p.channel->clear();
+                        for (const auto& row : r.rows) {
+                            const QString cid =
+                                row.value(QStringLiteral("cid")).toString();
+                            const QString name =
+                                row.value(QStringLiteral("channel_name"))
+                                    .toString();
+                            m_channelNames.insert(cid, name);
+                            p.channel->addItem(
+                                QStringLiteral("%1 (%2)").arg(name, cid),
+                                cid);
+                        }
+                        if (!currentGroup(p).isEmpty())
+                            loadMembers(p);
+                    });
+}
+
 void GroupsWidget::reload() {
     loadGroups(m_sg);
     loadGroups(m_cg);
+    loadClients();
+    loadChannels(m_cg);
 }

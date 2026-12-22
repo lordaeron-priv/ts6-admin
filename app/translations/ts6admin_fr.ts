@@ -425,154 +425,152 @@
 <context>
     <name>GroupsWidget</name>
     <message>
-        <location filename="../groupswidget.cpp" line="17" />
+        <location filename="../groupswidget.cpp" line="21" />
         <source>Server-Gruppen</source>
         <translation>Groupes serveur</translation>
     </message>
     <message>
-        <location filename="../groupswidget.cpp" line="18" />
+        <location filename="../groupswidget.cpp" line="22" />
         <source>Channel-Gruppen</source>
         <translation>Groupes salon</translation>
     </message>
     <message>
-        <location filename="../groupswidget.cpp" line="35" />
-        <source>+ Mitglied (cldbid)</source>
-        <translation>+ Membre (cldbid)</translation>
+        <location filename="../groupswidget.cpp" line="40" />
+        <source>+ Mitglied</source>
+        <translation>+ membre</translation>
     </message>
     <message>
-        <location filename="../groupswidget.cpp" line="36" />
+        <location filename="../groupswidget.cpp" line="41" />
         <source>− Mitglied</source>
         <translation>− Membre</translation>
     </message>
     <message>
-        <location filename="../groupswidget.cpp" line="37" />
+        <location filename="../groupswidget.cpp" line="42" />
         <source>Neu</source>
         <translation>Nouveau</translation>
     </message>
     <message>
-        <location filename="../groupswidget.cpp" line="38" />
-        <location filename="../groupswidget.cpp" line="93" />
+        <location filename="../groupswidget.cpp" line="43" />
+        <location filename="../groupswidget.cpp" line="110" />
         <source>Umbenennen</source>
         <translation>Renommer</translation>
     </message>
     <message>
-        <location filename="../groupswidget.cpp" line="39" />
-        <location filename="../groupswidget.cpp" line="133" />
+        <location filename="../groupswidget.cpp" line="44" />
+        <location filename="../groupswidget.cpp" line="150" />
         <source>Kopieren</source>
         <translation>Copier</translation>
     </message>
     <message>
-        <location filename="../groupswidget.cpp" line="40" />
-        <location filename="../groupswidget.cpp" line="143" />
-        <location filename="../groupswidget.cpp" line="158" />
+        <location filename="../groupswidget.cpp" line="45" />
+        <location filename="../groupswidget.cpp" line="160" />
+        <location filename="../groupswidget.cpp" line="175" />
         <source>Löschen</source>
         <translation>Supprimer</translation>
     </message>
     <message>
-        <location filename="../groupswidget.cpp" line="43" />
+        <location filename="../groupswidget.cpp" line="48" />
         <source>Mitglieder:</source>
         <translation>Membres :</translation>
     </message>
     <message>
-        <location filename="../groupswidget.cpp" line="49" />
+        <location filename="../groupswidget.cpp" line="53" />
+        <source>Channel:</source>
+        <translation>Salon :</translation>
+    </message>
+    <message>
+        <location filename="../groupswidget.cpp" line="60" />
+        <source>Alle Clients:</source>
+        <translation>Tous les clients :</translation>
+    </message>
+    <message>
+        <location filename="../groupswidget.cpp" line="65" />
         <source>Gruppen:</source>
         <translation>Groupes :</translation>
     </message>
     <message>
-        <location filename="../groupswidget.cpp" line="70" />
+        <location filename="../groupswidget.cpp" line="87" />
         <source>Neue Gruppe</source>
         <translation>Nouveau groupe</translation>
     </message>
     <message>
-        <location filename="../groupswidget.cpp" line="70" />
+        <location filename="../groupswidget.cpp" line="87" />
         <source>Name:</source>
         <translation>Nom :</translation>
     </message>
     <message>
-        <location filename="../groupswidget.cpp" line="82" />
+        <location filename="../groupswidget.cpp" line="99" />
         <source>Gruppe</source>
         <translation>Groupe</translation>
     </message>
     <message>
-        <location filename="../groupswidget.cpp" line="83" />
-        <location filename="../groupswidget.cpp" line="134" />
-        <location filename="../groupswidget.cpp" line="159" />
-        <location filename="../groupswidget.cpp" line="189" />
-        <location filename="../groupswidget.cpp" line="215" />
-        <location filename="../groupswidget.cpp" line="240" />
-        <location filename="../groupswidget.cpp" line="266" />
+        <location filename="../groupswidget.cpp" line="100" />
+        <location filename="../groupswidget.cpp" line="151" />
+        <location filename="../groupswidget.cpp" line="176" />
+        <location filename="../groupswidget.cpp" line="219" />
+        <location filename="../groupswidget.cpp" line="243" />
+        <location filename="../groupswidget.cpp" line="269" />
         <source>Fehler %1: %2</source>
         <translation>Erreur %1 : %2</translation>
     </message>
     <message>
-        <location filename="../groupswidget.cpp" line="93" />
+        <location filename="../groupswidget.cpp" line="110" />
         <source>Neuer Name:</source>
         <translation>Nouveau nom :</translation>
     </message>
     <message>
-        <location filename="../groupswidget.cpp" line="114" />
+        <location filename="../groupswidget.cpp" line="131" />
         <source>Gruppe kopieren</source>
         <translation>Copier le groupe</translation>
     </message>
     <message>
-        <location filename="../groupswidget.cpp" line="114" />
+        <location filename="../groupswidget.cpp" line="131" />
         <source>Name der Kopie:</source>
         <translation>Nom de la copie :</translation>
     </message>
     <message>
-        <location filename="../groupswidget.cpp" line="144" />
+        <location filename="../groupswidget.cpp" line="161" />
         <source>Gruppe „%1“ wirklich löschen (force=1)?</source>
         <translation>Vraiment supprimer le groupe « %1 » (force=1) ?</translation>
     </message>
     <message>
-        <location filename="../groupswidget.cpp" line="168" />
+        <location filename="../groupswidget.cpp" line="185" />
         <source>Erst eine Gruppe in der Liste auswählen.</source>
         <translation>Sélectionnez d'abord un groupe dans la liste.</translation>
     </message>
     <message>
-        <location filename="../groupswidget.cpp" line="175" />
-        <source>Mitglied hinzufügen</source>
-        <translation>Ajouter un membre</translation>
+        <location filename="../groupswidget.cpp" line="192" />
+        <source>Template-Gruppen (t0) können keine Mitglieder aufnehmen — verwende die reguläre Gruppe (t1).</source>
+        <translation>Les groupes modèles (t0) ne peuvent pas contenir de membres — utilisez le groupe régulier (t1).</translation>
     </message>
     <message>
-        <location filename="../groupswidget.cpp" line="176" />
-        <location filename="../groupswidget.cpp" line="196" />
-        <source>Client-DB-ID (cldbid):</source>
-        <translation>ID base client (cldbid) :</translation>
+        <location filename="../groupswidget.cpp" line="200" />
+        <source>Erst einen Client in der Liste rechts auswählen.</source>
+        <translation>Sélectionnez d'abord un client dans la liste de droite.</translation>
     </message>
     <message>
-        <location filename="../groupswidget.cpp" line="167" />
-        <location filename="../groupswidget.cpp" line="188" />
-        <location filename="../groupswidget.cpp" line="214" />
-        <location filename="../groupswidget.cpp" line="224" />
-        <location filename="../groupswidget.cpp" line="239" />
-        <location filename="../groupswidget.cpp" line="265" />
+        <location filename="../groupswidget.cpp" line="184" />
+        <location filename="../groupswidget.cpp" line="191" />
+        <location filename="../groupswidget.cpp" line="199" />
+        <location filename="../groupswidget.cpp" line="218" />
+        <location filename="../groupswidget.cpp" line="227" />
+        <location filename="../groupswidget.cpp" line="242" />
+        <location filename="../groupswidget.cpp" line="268" />
         <source>Mitglied</source>
         <translation>Membre</translation>
     </message>
     <message>
-        <location filename="../groupswidget.cpp" line="196" />
-        <location filename="../groupswidget.cpp" line="201" />
-        <source>Mitglied zuweisen</source>
-        <translation>Assigner un membre</translation>
-    </message>
-    <message>
-        <location filename="../groupswidget.cpp" line="201" />
-        <source>Channel-ID (cid):</source>
-        <translation>ID salon (cid) :</translation>
-    </message>
-    <message>
-        <location filename="../groupswidget.cpp" line="225" />
+        <location filename="../groupswidget.cpp" line="228" />
         <source>Erst Gruppe und Mitglied auswählen.</source>
         <translation>Sélectionnez d'abord un groupe et un membre.</translation>
     </message>
     <message>
-        <location filename="../groupswidget.cpp" line="249" />
+        <location filename="../groupswidget.cpp" line="252" />
         <source>Mitglied entfernen</source>
         <translation>Retirer un membre</translation>
     </message>
     <message>
-        <location filename="../groupswidget.cpp" line="250" />
+        <location filename="../groupswidget.cpp" line="253" />
         <source>Neue Channel-Gruppen-ID (Default-Gruppe):</source>
         <translation>Nouvel ID groupe salon (groupe par défaut) :</translation>
     </message>
