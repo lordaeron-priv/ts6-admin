@@ -158,7 +158,17 @@ void ConnectionDialog::toForm(const ConnectionProfile& p) {
 ConnectionProfile ConnectionDialog::fromForm() const {
     ConnectionProfile p;
     p.name = m_name->text().trimmed();
-    p.host = m_host->text().trimmed();
+    QString host = m_host->text().trimmed();
+    // „host:port"-Eingabe (YaTQA-Gewohnheit) → Port abschneiden,
+    // die Port-Felder sind separat; ein Voice-Port würde sonst
+    // als Hostname aufgelöst und schlägt in DNS fehl.
+    if (const int ci = host.lastIndexOf(QLatin1Char(':')); ci > 0) {
+        bool ok = false;
+        host.mid(ci + 1).toUShort(&ok);
+        if (ok)
+            host = host.left(ci);
+    }
+    p.host = host;
     p.httpPort = static_cast<quint16>(m_httpPort->value());
     p.sshPort = static_cast<quint16>(m_sshPort->value());
     p.useSsh = m_rbSsh->isChecked();
