@@ -607,6 +607,11 @@
         <source>&lt;h2&gt;TS6-Admin — Überblick&lt;/h2&gt;&lt;h3&gt;Verbinden&lt;/h3&gt;&lt;p&gt;Über &lt;b&gt;Verbinden…&lt;/b&gt; legst du Server-Profile an. Zwei Transporte:&lt;br/&gt;&lt;b&gt;SSH (ServerQuery, :10022)&lt;/b&gt; — Login + Passwort. &lt;b&gt;Empfohlen:&lt;/b&gt; Dateitransfers und alle Befehle funktionieren.&lt;br/&gt;&lt;b&gt;WebQuery (:10080)&lt;/b&gt; — API-Key. Schnell, aber einige Befehle (ft*, servernotify, u. a.) sind dort gesperrt.&lt;/p&gt;&lt;p&gt;Secrets werden verschlüsselt gespeichert (Windows: DPAPI, Linux/macOS: Keyring), nie im Klartext.&lt;/p&gt;&lt;h3&gt;Channel-Baum (links)&lt;/h3&gt;&lt;p&gt;&lt;b&gt;Rechtsklick&lt;/b&gt; öffnet das Kontextmenü (Channel erstellen/bearbeiten/löschen/verschieben; Client: Nachricht, Poke, Move, Kick, Ban, effektive Rechte).&lt;br/&gt;&lt;b&gt;Drag &amp;amp; Drop&lt;/b&gt;: Client auf Channel = verschieben; Channel auf Channel = hinein; Channel zwischen zwei = Einordnen; auf den Server-Knoten = oberste Ebene.&lt;/p&gt;&lt;h3&gt;Tabs&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;&lt;b&gt;Statistik&lt;/b&gt; — Host-/Server-Kennzahlen (Uptime, Clients, Traffic) live.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Server&lt;/b&gt; — gruppierte Server-Einstellungen (Darstellung, Erweitert, Sicherheit, Limits, Logging). Übernehmen sendet nur geänderte Felder.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Details&lt;/b&gt; — alle Roh-Felder des markierten Elements.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Berechtigungen&lt;/b&gt; — Editor über 5 Ebenen (Servergruppe, Client, Channel, Channelgruppe, Channel-Client). Mehrere Entitäten ankreuzen = Spaltenvergleich. Doppelklick editiert, Rechtsklick löscht.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Gruppen&lt;/b&gt; — Server-/Channel-Gruppen: anlegen, kopieren, umbenennen, löschen; Mitglieder verwalten.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Bans &amp;amp; Tokens&lt;/b&gt; — Banliste + Privilege-Keys erzeugen/verwalten.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Verwaltung&lt;/b&gt; — virtuelle Server starten/stoppen/erstellen/löschen, Snapshots exportieren/importieren, Log-Viewer.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Dateien&lt;/b&gt; — Dateibrowser pro Channel (+ Icons/Root); Upload/Download, Ordner, Umbenennen. &lt;b&gt;Nur via SSH-Verbindung.&lt;/b&gt;&lt;/li&gt;&lt;li&gt;&lt;b&gt;User-DB&lt;/b&gt; — alle bekannten Clients (clientdblist/-info/-edit/-delete).&lt;/li&gt;&lt;li&gt;&lt;b&gt;Sonstiges&lt;/b&gt; — Beschwerden, Offline-Nachrichten, API-Keys, Temp-Passwörter.&lt;/li&gt;&lt;/ul&gt;&lt;h3&gt;Query-Konsole (unten)&lt;/h3&gt;&lt;p&gt;Autovervollständigung aller Befehle, Verlauf mit ↑/↓, Werte mit Leerzeichen in "Anführungszeichen". Ein markiertes &lt;b&gt;!&lt;/b&gt; bedeutet: über WebQuery gesperrt (nur SSH). Alle Befehle: siehe &lt;i&gt;Befehlsreferenz&lt;/i&gt;.&lt;/p&gt;</source>
         <translation>&lt;h2&gt;TS6-Admin — Overview&lt;/h2&gt;&lt;h3&gt;Connecting&lt;/h3&gt;&lt;p&gt;Use &lt;b&gt;Connect…&lt;/b&gt; to create server profiles. Two transports:&lt;br/&gt;&lt;b&gt;SSH (ServerQuery, :10022)&lt;/b&gt; — login + password. &lt;b&gt;Recommended:&lt;/b&gt; file transfers and all commands work.&lt;br/&gt;&lt;b&gt;WebQuery (:10080)&lt;/b&gt; — API key. Fast, but some commands (ft*, servernotify, a.o.) are blocked there.&lt;/p&gt;&lt;p&gt;Secrets are stored encrypted (Windows: DPAPI, Linux/macOS: keyring), never in plain text.&lt;/p&gt;&lt;h3&gt;Channel tree (left)&lt;/h3&gt;&lt;p&gt;&lt;b&gt;Right-click&lt;/b&gt; opens the context menu (channel create/edit/delete/move; client: message, poke, move, kick, ban, effective permissions).&lt;br/&gt;&lt;b&gt;Drag &amp;amp; drop&lt;/b&gt;: client onto channel = move; channel onto channel = into; channel between two = reorder; onto the server node = top level.&lt;/p&gt;&lt;h3&gt;Tabs&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;&lt;b&gt;Statistics&lt;/b&gt; — host/server metrics (uptime, clients, traffic) live.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Server&lt;/b&gt; — grouped server settings (appearance, advanced, security, limits, logging). Apply sends only changed fields.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Details&lt;/b&gt; — all raw fields of the selected element.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Permissions&lt;/b&gt; — editor across 5 levels (server group, client, channel, channel group, channel-client). Check multiple entities = column comparison. Double-click edits, right-click deletes.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Groups&lt;/b&gt; — server/channel groups: create, copy, rename, delete; manage members.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Bans &amp;amp; Tokens&lt;/b&gt; — ban list + create/manage privilege keys.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Maintenance&lt;/b&gt; — start/stop/create/delete virtual servers, export/import snapshots, log viewer.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Files&lt;/b&gt; — file browser per channel (+ icons/root); upload/download, folders, rename. &lt;b&gt;SSH connection only.&lt;/b&gt;&lt;/li&gt;&lt;li&gt;&lt;b&gt;User DB&lt;/b&gt; — all known clients (clientdblist/-info/-edit/-delete).&lt;/li&gt;&lt;li&gt;&lt;b&gt;Misc&lt;/b&gt; — complaints, offline messages, API keys, temp passwords.&lt;/li&gt;&lt;/ul&gt;&lt;h3&gt;Query console (bottom)&lt;/h3&gt;&lt;p&gt;Autocomplete for all commands, history with ↑/↓, values with spaces in "quotes". A marked &lt;b&gt;!&lt;/b&gt; means: blocked via WebQuery (SSH only). All commands: see &lt;i&gt;Command reference&lt;/i&gt;.&lt;/p&gt;</translation>
     </message>
+    <message>
+        <location filename="../helpdialog.cpp" line="154" />
+        <source>&lt;h3&gt;Migration von TS3 / YaTQA&lt;/h3&gt;&lt;p&gt;TS6 versteht das TS3-Snapshot-Format (version=3): eine Snapshot-Datei aus YaTQA kann direkt über &lt;i&gt;Verwaltung → Snapshot deployen&lt;/i&gt; auf einen TS6-Server eingespielt werden — Channels, Gruppen und deren Mitglieder werden mitgenommen. Clients behalten ihre Identität (UID), Gruppenrechte greifen automatisch wieder.&lt;/p&gt;</source>
+        <translation>&lt;h3&gt;Migration from TS3 / YaTQA&lt;/h3&gt;&lt;p&gt;TS6 understands the TS3 snapshot format (version=3): a snapshot file from YaTQA can be deployed directly to a TS6 server via &lt;i&gt;Maintenance → Deploy snapshot&lt;/i&gt; — channels, groups and their members are carried over. Clients keep their identity (UID), group permissions apply again automatically.&lt;/p&gt;</translation>
+    </message>
 </context>
 <context>
     <name>MainWindow</name>
@@ -1032,7 +1037,7 @@ The application will restart.</translation>
     </message>
     <message>
         <location filename="../maintenancewidget.cpp" line="50" />
-        <location filename="../maintenancewidget.cpp" line="219" />
+        <location filename="../maintenancewidget.cpp" line="224" />
         <source>Löschen</source>
         <translation>Delete</translation>
     </message>
@@ -1066,140 +1071,180 @@ Deploy runs without permission checks — caution.</translation>
         <translation>Deploy snapshot ← file</translation>
     </message>
     <message>
-        <location filename="../maintenancewidget.cpp" line="96" />
+        <location filename="../maintenancewidget.cpp" line="88" />
+        <source>TS3/YaTQA-Snapshot importieren…</source>
+        <translation>Import TS3/YaTQA snapshot…</translation>
+    </message>
+    <message>
+        <location filename="../maintenancewidget.cpp" line="101" />
         <source>Snapshots</source>
         <translation>Snapshots</translation>
     </message>
     <message>
-        <location filename="../maintenancewidget.cpp" line="108" />
+        <location filename="../maintenancewidget.cpp" line="113" />
         <source>Instance-Log</source>
         <translation>Instance log</translation>
     </message>
     <message>
-        <location filename="../maintenancewidget.cpp" line="109" />
+        <location filename="../maintenancewidget.cpp" line="114" />
         <source>Laden</source>
         <translation>Load</translation>
     </message>
     <message>
-        <location filename="../maintenancewidget.cpp" line="111" />
+        <location filename="../maintenancewidget.cpp" line="116" />
         <source>Zeilen:</source>
         <translation>Lines:</translation>
     </message>
     <message>
-        <location filename="../maintenancewidget.cpp" line="121" />
+        <location filename="../maintenancewidget.cpp" line="126" />
         <source>Log</source>
         <translation>Log</translation>
     </message>
     <message>
-        <location filename="../maintenancewidget.cpp" line="162" />
+        <location filename="../maintenancewidget.cpp" line="167" />
         <source>Virtuellen Server anlegen</source>
         <translation>Create virtual server</translation>
     </message>
     <message>
-        <location filename="../maintenancewidget.cpp" line="164" />
+        <location filename="../maintenancewidget.cpp" line="169" />
         <source>TS6 Server</source>
         <translation>TS6 Server</translation>
     </message>
     <message>
-        <location filename="../maintenancewidget.cpp" line="170" />
+        <location filename="../maintenancewidget.cpp" line="175" />
         <source>auto</source>
         <translation>auto</translation>
     </message>
     <message>
-        <location filename="../maintenancewidget.cpp" line="172" />
+        <location filename="../maintenancewidget.cpp" line="177" />
         <source>Name</source>
         <translation>Name</translation>
     </message>
     <message>
-        <location filename="../maintenancewidget.cpp" line="173" />
+        <location filename="../maintenancewidget.cpp" line="178" />
         <source>Slots</source>
         <translation>Slots</translation>
     </message>
     <message>
-        <location filename="../maintenancewidget.cpp" line="174" />
+        <location filename="../maintenancewidget.cpp" line="179" />
         <source>Port</source>
         <translation>Port</translation>
     </message>
     <message>
-        <location filename="../maintenancewidget.cpp" line="192" />
+        <location filename="../maintenancewidget.cpp" line="197" />
         <source>Server angelegt.</source>
         <translation>Server created.</translation>
     </message>
     <message>
-        <location filename="../maintenancewidget.cpp" line="202" />
-        <location filename="../maintenancewidget.cpp" line="205" />
+        <location filename="../maintenancewidget.cpp" line="207" />
+        <location filename="../maintenancewidget.cpp" line="210" />
         <source>servercreate</source>
         <translation>servercreate</translation>
     </message>
     <message>
-        <location filename="../maintenancewidget.cpp" line="206" />
-        <location filename="../maintenancewidget.cpp" line="232" />
-        <location filename="../maintenancewidget.cpp" line="245" />
-        <location filename="../maintenancewidget.cpp" line="324" />
-        <location filename="../maintenancewidget.cpp" line="339" />
+        <location filename="../maintenancewidget.cpp" line="211" />
+        <location filename="../maintenancewidget.cpp" line="237" />
+        <location filename="../maintenancewidget.cpp" line="250" />
+        <location filename="../maintenancewidget.cpp" line="340" />
+        <location filename="../maintenancewidget.cpp" line="355" />
         <source>Fehler %1: %2</source>
         <translation>Error %1: %2</translation>
     </message>
     <message>
-        <location filename="../maintenancewidget.cpp" line="220" />
+        <location filename="../maintenancewidget.cpp" line="225" />
         <source>Virtuellen Server „%1“ (sid %2) wirklich löschen?
 Muss gestoppt sein!</source>
         <translation>Really delete virtual server “%1” (sid %2)?
 Must be stopped!</translation>
     </message>
     <message>
-        <location filename="../maintenancewidget.cpp" line="244" />
-        <location filename="../maintenancewidget.cpp" line="262" />
-        <location filename="../maintenancewidget.cpp" line="278" />
+        <location filename="../maintenancewidget.cpp" line="249" />
+        <location filename="../maintenancewidget.cpp" line="267" />
+        <location filename="../maintenancewidget.cpp" line="283" />
         <source>Snapshot</source>
         <translation>Snapshot</translation>
     </message>
     <message>
-        <location filename="../maintenancewidget.cpp" line="263" />
+        <location filename="../maintenancewidget.cpp" line="268" />
         <source>Keine Daten im Ergebnis (beta15.1-Verhalten prüfen).</source>
         <translation>No data in result (check beta15.1 behavior).</translation>
     </message>
     <message>
-        <location filename="../maintenancewidget.cpp" line="268" />
+        <location filename="../maintenancewidget.cpp" line="273" />
         <source>Snapshot speichern</source>
         <translation>Save snapshot</translation>
     </message>
     <message>
-        <location filename="../maintenancewidget.cpp" line="271" />
+        <location filename="../maintenancewidget.cpp" line="276" />
         <source>Snapshots (*.txt *.snap)</source>
         <translation>Snapshots (*.txt *.snap)</translation>
     </message>
     <message>
-        <location filename="../maintenancewidget.cpp" line="279" />
+        <location filename="../maintenancewidget.cpp" line="284" />
         <source>Gespeichert: %1 (%2 Zeichen)</source>
         <translation>Saved: %1 (%2 chars)</translation>
     </message>
     <message>
-        <location filename="../maintenancewidget.cpp" line="289" />
+        <location filename="../maintenancewidget.cpp" line="295" />
+        <source>TS3/YaTQA-Snapshot wählen</source>
+        <translation>Choose TS3/YaTQA snapshot</translation>
+    </message>
+    <message>
+        <location filename="../maintenancewidget.cpp" line="296" />
+        <source>Snapshot laden (auch TS3/YaTQA)</source>
+        <translation>Load snapshot (incl. TS3/YaTQA)</translation>
+    </message>
+    <message>
+        <location filename="../maintenancewidget.cpp" line="297" />
+        <source>Snapshots (*.txt *.snap *.snapshot);;Alle (*)</source>
+        <translation>Snapshots (*.txt *.snap *.snapshot);;All (*)</translation>
+    </message>
+    <message>
+        <location filename="../maintenancewidget.cpp" line="311" />
+        <source>TS3-/YaTQA-Snapshot auf Server sid %1 einspielen?
+Die bestehende Konfiguration wird komplett ersetzt.
+Channels, Gruppen und Mitglieder werden migriert —
+Client-Identitäten (UID) bleiben erhalten.</source>
+        <translation>Deploy TS3/YaTQA snapshot onto server sid %1?
+The existing configuration will be completely replaced.
+Channels, groups and members will be migrated —
+client identities (UID) are preserved.</translation>
+    </message>
+    <message>
+        <location filename="../maintenancewidget.cpp" line="315" />
+        <source>Snapshot auf Server sid %1 deployen?
+TS3-/YaTQA-Snapshots werden ebenfalls akzeptiert —
+die bestehende Konfiguration wird überschrieben!</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../maintenancewidget.cpp" line="329" />
+        <source>TS3-Snapshot eingespielt — Migration abgeschlossen.</source>
+        <translation>TS3 snapshot deployed — migration complete.</translation>
+    </message>
+    <message>
         <source>Snapshot laden</source>
         <translation>Load snapshot</translation>
     </message>
     <message>
-        <location filename="../maintenancewidget.cpp" line="289" />
         <source>Snapshots (*.txt *.snap);;Alle (*)</source>
         <translation>Snapshots (*.txt *.snap);;All (*)</translation>
     </message>
     <message>
-        <location filename="../maintenancewidget.cpp" line="303" />
-        <location filename="../maintenancewidget.cpp" line="314" />
-        <location filename="../maintenancewidget.cpp" line="323" />
+        <location filename="../maintenancewidget.cpp" line="318" />
+        <location filename="../maintenancewidget.cpp" line="328" />
+        <location filename="../maintenancewidget.cpp" line="339" />
         <source>Deploy</source>
         <translation>Deploy</translation>
     </message>
     <message>
-        <location filename="../maintenancewidget.cpp" line="304" />
         <source>Snapshot auf Server sid %1 deployen?
 Bestehende Konfiguration wird überschrieben!</source>
         <translation>Deploy snapshot to server sid %1?
 Existing configuration will be overwritten!</translation>
     </message>
     <message>
-        <location filename="../maintenancewidget.cpp" line="315" />
+        <location filename="../maintenancewidget.cpp" line="331" />
         <source>Snapshot deployed.</source>
         <translation>Snapshot deployed.</translation>
     </message>

@@ -150,6 +150,14 @@ void HelpDialog::overview(QWidget* parent) {
         "<p>Autovervollständigung aller Befehle, Verlauf mit ↑/↓, "
         "Werte mit Leerzeichen in \"Anführungszeichen\". Ein "
         "markiertes <b>!</b> bedeutet: über WebQuery gesperrt "
-        "(nur SSH). Alle Befehle: siehe <i>Befehlsreferenz</i>.</p>"));
+        "(nur SSH). Alle Befehle: siehe <i>Befehlsreferenz</i>.</p>")
+        + tr(
+        "<h3>Migration von TS3 / YaTQA</h3>"
+        "<p>TS6 versteht das TS3-Snapshot-Format (version=3): eine "
+        "Snapshot-Datei aus YaTQA kann direkt über <i>Verwaltung → "
+        "Snapshot deployen</i> auf einen TS6-Server eingespielt "
+        "werden — Channels, Gruppen und deren Mitglieder werden "
+        "mitgenommen. Clients behalten ihre Identität (UID), "
+        "Gruppenrechte greifen automatisch wieder.</p>"));
     dlg.exec();
 }

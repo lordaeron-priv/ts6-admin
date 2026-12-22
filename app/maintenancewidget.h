@@ -21,7 +21,7 @@ private:
     void createServerDialog();
     void serverAction(const QString& action); // start/stop/delete
     void snapshotCreate();
-    void snapshotDeploy();
+    void snapshotDeploy(bool migration = false);
     void loadLog();
 
     QuerySession* m_session;

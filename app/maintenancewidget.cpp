@@ -84,15 +84,20 @@ MaintenanceWidget::MaintenanceWidget(QuerySession* session, QWidget* parent)
         info->setWordWrap(true);
         auto* bCreate = new QPushButton(tr("Snapshot erstellen → Datei"), w);
         auto* bDeploy = new QPushButton(tr("Snapshot deployen ← Datei"), w);
+        auto* bMigrate = new QPushButton(
+            tr("TS3/YaTQA-Snapshot importieren…"), w);
         auto* lay = new QVBoxLayout(w);
         lay->addWidget(info);
         lay->addWidget(bCreate);
         lay->addWidget(bDeploy);
+        lay->addWidget(bMigrate);
         lay->addStretch();
         connect(bCreate, &QPushButton::clicked, this,
                 &MaintenanceWidget::snapshotCreate);
         connect(bDeploy, &QPushButton::clicked, this,
-                &MaintenanceWidget::snapshotDeploy);
+                [this] { snapshotDeploy(false); });
+        connect(bMigrate, &QPushButton::clicked, this,
+                [this] { snapshotDeploy(true); });
         tabs->addTab(w, tr("Snapshots"));
     }
 
@@ -281,12 +286,15 @@ void MaintenanceWidget::snapshotCreate() {
         });
 }
 
-void MaintenanceWidget::snapshotDeploy() {
+void MaintenanceWidget::snapshotDeploy(bool migration) {
     const int sid = m_session->currentSid();
     if (!sid)
         return;
     const QString path = QFileDialog::getOpenFileName(
-        this, tr("Snapshot laden"), {}, tr("Snapshots (*.txt *.snap);;Alle (*)"));
+        this,
+        migration ? tr("TS3/YaTQA-Snapshot wählen")
+                  : tr("Snapshot laden (auch TS3/YaTQA)"), {},
+        tr("Snapshots (*.txt *.snap *.snapshot);;Alle (*)"));
     if (path.isEmpty())
         return;
     QFile f(path);
@@ -299,20 +307,28 @@ void MaintenanceWidget::snapshotDeploy() {
         data.prepend(QStringLiteral("data="));
     if (!data.contains(QStringLiteral("version=")))
         data.prepend(QStringLiteral("version=3 "));
-    if (QMessageBox::question(
-            this, tr("Deploy"),
-            tr("Snapshot auf Server sid %1 deployen?\n"
-               "Bestehende Konfiguration wird überschrieben!")
-                .arg(sid)) != QMessageBox::Yes)
+    const QString confirm = migration
+        ? tr("TS3-/YaTQA-Snapshot auf Server sid %1 einspielen?\n"
+             "Die bestehende Konfiguration wird komplett ersetzt.\n"
+             "Channels, Gruppen und Mitglieder werden migriert —\n"
+             "Client-Identitäten (UID) bleiben erhalten.").arg(sid)
+        : tr("Snapshot auf Server sid %1 deployen?\n"
+             "TS3-/YaTQA-Snapshots werden ebenfalls akzeptiert —\n"
+             "die bestehende Konfiguration wird überschrieben!").arg(sid);
+    if (QMessageBox::question(this, tr("Deploy"), confirm)
+            != QMessageBox::Yes)
         return;
     // Snapshot-String ist schon server-formatiert (version=… data=…)
     // → unescapet anhängen, sonst wird er zu einem einzigen Token.
     m_session->exec(Command(QStringLiteral("serversnapshotdeploy"), sid)
                         .raw(data),
-                    [this, sid](const QueryResult& r) {
+                    [this, sid, migration](const QueryResult& r) {
                         if (r.ok()) {
-                            QMessageBox::information(this, tr("Deploy"),
-                                                     tr("Snapshot deployed."));
+                            QMessageBox::information(
+                                this, tr("Deploy"),
+                                migration ? tr("TS3-Snapshot eingespielt — "
+                                               "Migration abgeschlossen.")
+                                          : tr("Snapshot deployed."));
                             // Deploy baut den vServer intern neu auf → die
                             // Query-Bindung (use) geht verloren, danach liefert
                             // jeder Befehl error 1024 → erneut binden+laden.
