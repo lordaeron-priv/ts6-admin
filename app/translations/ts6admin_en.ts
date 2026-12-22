@@ -1640,368 +1640,383 @@ the existing configuration will be overwritten!</translation>
 <context>
     <name>ServerWidget</name>
     <message>
-        <location filename="../serverwidget.cpp" line="73" />
+        <location filename="../serverwidget.cpp" line="74" />
         <source>Darstellung</source>
         <translation>Appearance</translation>
     </message>
     <message>
-        <location filename="../serverwidget.cpp" line="74" />
+        <location filename="../serverwidget.cpp" line="75" />
         <source>Server-Name</source>
         <translation>Server name</translation>
     </message>
     <message>
-        <location filename="../serverwidget.cpp" line="75" />
+        <location filename="../serverwidget.cpp" line="76" />
         <source>Willkommensnachricht</source>
         <translation>Welcome message</translation>
     </message>
     <message>
-        <location filename="../serverwidget.cpp" line="77" />
+        <location filename="../serverwidget.cpp" line="78" />
         <source>Host-Nachricht</source>
         <translation>Host message</translation>
     </message>
     <message>
-        <location filename="../serverwidget.cpp" line="79" />
+        <location filename="../serverwidget.cpp" line="80" />
         <source>Host-Nachricht Modus</source>
         <translation>Host message mode</translation>
     </message>
     <message>
-        <location filename="../serverwidget.cpp" line="81" />
+        <location filename="../serverwidget.cpp" line="82" />
         <source>nicht anzeigen</source>
         <translation>don't show</translation>
     </message>
     <message>
-        <location filename="../serverwidget.cpp" line="81" />
+        <location filename="../serverwidget.cpp" line="82" />
         <source>im Chat-Log</source>
         <translation>in chat log</translation>
     </message>
     <message>
-        <location filename="../serverwidget.cpp" line="81" />
+        <location filename="../serverwidget.cpp" line="82" />
         <source>als Dialog</source>
         <translation>as dialog</translation>
     </message>
     <message>
-        <location filename="../serverwidget.cpp" line="82" />
+        <location filename="../serverwidget.cpp" line="83" />
         <source>Dialog + Beenden</source>
         <translation>dialog + quit</translation>
     </message>
     <message>
-        <location filename="../serverwidget.cpp" line="83" />
+        <location filename="../serverwidget.cpp" line="84" />
         <source>Host-Banner URL</source>
         <translation>Host banner URL</translation>
     </message>
     <message>
-        <location filename="../serverwidget.cpp" line="85" />
+        <location filename="../serverwidget.cpp" line="86" />
         <source>Host-Banner Grafik-URL</source>
         <translation>Host banner image URL</translation>
     </message>
     <message>
-        <location filename="../serverwidget.cpp" line="87" />
+        <location filename="../serverwidget.cpp" line="88" />
         <source>Host-Banner Modus</source>
         <translation>Host banner mode</translation>
     </message>
     <message>
-        <location filename="../serverwidget.cpp" line="89" />
+        <location filename="../serverwidget.cpp" line="90" />
         <source>kein Anpassen</source>
         <translation>no adjustment</translation>
     </message>
     <message>
-        <location filename="../serverwidget.cpp" line="89" />
+        <location filename="../serverwidget.cpp" line="90" />
         <source>Seitenverhältnis ignorieren</source>
         <translation>ignore aspect ratio</translation>
     </message>
     <message>
-        <location filename="../serverwidget.cpp" line="90" />
+        <location filename="../serverwidget.cpp" line="91" />
         <source>Seitenverhältnis beibehalten</source>
         <translation>keep aspect ratio</translation>
     </message>
     <message>
-        <location filename="../serverwidget.cpp" line="91" />
+        <location filename="../serverwidget.cpp" line="92" />
         <source>Banner-Intervall (s)</source>
         <translation>Banner interval (s)</translation>
     </message>
     <message>
-        <location filename="../serverwidget.cpp" line="94" />
+        <location filename="../serverwidget.cpp" line="95" />
         <source>Host-Button URL</source>
         <translation>Host button URL</translation>
     </message>
     <message>
-        <location filename="../serverwidget.cpp" line="96" />
+        <location filename="../serverwidget.cpp" line="97" />
         <source>Host-Button Tooltip</source>
         <translation>Host button tooltip</translation>
     </message>
     <message>
-        <location filename="../serverwidget.cpp" line="98" />
+        <location filename="../serverwidget.cpp" line="99" />
         <source>Host-Button Grafik-URL</source>
         <translation>Host button image URL</translation>
     </message>
     <message>
-        <location filename="../serverwidget.cpp" line="100" />
+        <location filename="../serverwidget.cpp" line="101" />
         <source>Icon-ID</source>
         <translation>Icon ID</translation>
     </message>
     <message>
-        <location filename="../serverwidget.cpp" line="103" />
+        <location filename="../serverwidget.cpp" line="104" />
         <source>Erweitert</source>
         <translation>Advanced</translation>
     </message>
     <message>
-        <location filename="../serverwidget.cpp" line="104" />
+        <location filename="../serverwidget.cpp" line="105" />
         <source>Default Servergruppe</source>
         <translation>Default server group</translation>
     </message>
     <message>
-        <location filename="../serverwidget.cpp" line="106" />
+        <location filename="../serverwidget.cpp" line="107" />
         <source>Default Channelgruppe</source>
         <translation>Default channel group</translation>
     </message>
     <message>
-        <location filename="../serverwidget.cpp" line="108" />
+        <location filename="../serverwidget.cpp" line="109" />
         <source>Default Channel-Admin-Gruppe</source>
         <translation>Default channel admin group</translation>
     </message>
     <message>
-        <location filename="../serverwidget.cpp" line="110" />
+        <location filename="../serverwidget.cpp" line="111" />
         <source>Beschwerden bis Autoban</source>
         <translation>Complaints until autoban</translation>
     </message>
     <message>
-        <location filename="../serverwidget.cpp" line="112" />
+        <location filename="../serverwidget.cpp" line="113" />
         <source>Autoban-Dauer (s)</source>
         <translation>Autoban duration (s)</translation>
     </message>
     <message>
-        <location filename="../serverwidget.cpp" line="114" />
+        <location filename="../serverwidget.cpp" line="115" />
         <source>Beschwerde löschen nach (s)</source>
         <translation>Delete complaint after (s)</translation>
     </message>
     <message>
-        <location filename="../serverwidget.cpp" line="116" />
+        <location filename="../serverwidget.cpp" line="117" />
         <source>AF: Punkte-Reduktion/Tick</source>
         <translation>AF: points reduce/tick</translation>
     </message>
     <message>
-        <location filename="../serverwidget.cpp" line="119" />
+        <location filename="../serverwidget.cpp" line="120" />
         <source>AF: Punkte bis Befehlsblock</source>
         <translation>AF: points until command block</translation>
     </message>
     <message>
-        <location filename="../serverwidget.cpp" line="122" />
+        <location filename="../serverwidget.cpp" line="123" />
         <source>AF: Punkte bis Plugin-Block</source>
         <translation>AF: points until plugin block</translation>
     </message>
     <message>
-        <location filename="../serverwidget.cpp" line="125" />
+        <location filename="../serverwidget.cpp" line="126" />
         <source>AF: Punkte bis IP-Block</source>
         <translation>AF: points until IP block</translation>
     </message>
     <message>
-        <location filename="../serverwidget.cpp" line="128" />
+        <location filename="../serverwidget.cpp" line="129" />
         <source>Forced-Silence ab Clients</source>
         <translation>Forced silence from N clients</translation>
     </message>
     <message>
-        <location filename="../serverwidget.cpp" line="131" />
+        <location filename="../serverwidget.cpp" line="132" />
         <source>Min. Client-Version (Desktop)</source>
         <translation>Min. client version (desktop)</translation>
     </message>
     <message>
-        <location filename="../serverwidget.cpp" line="133" />
+        <location filename="../serverwidget.cpp" line="134" />
         <source>Min. Client-Version (Android)</source>
         <translation>Min. client version (Android)</translation>
     </message>
     <message>
-        <location filename="../serverwidget.cpp" line="135" />
+        <location filename="../serverwidget.cpp" line="136" />
         <source>Min. Client-Version (iOS)</source>
         <translation>Min. client version (iOS)</translation>
     </message>
     <message>
-        <location filename="../serverwidget.cpp" line="139" />
+        <location filename="../serverwidget.cpp" line="140" />
         <source>Sicherheit</source>
         <translation>Security</translation>
     </message>
     <message>
-        <location filename="../serverwidget.cpp" line="140" />
+        <location filename="../serverwidget.cpp" line="143" />
+        <source>Passwort entfernen</source>
+        <translation>Remove password</translation>
+    </message>
+    <message>
+        <location filename="../serverwidget.cpp" line="155" />
+        <source>(gesetzt — leer lassen = unverändert)</source>
+        <translation>(set — leave empty = unchanged)</translation>
+    </message>
+    <message>
+        <location filename="../serverwidget.cpp" line="159" />
+        <source>(nicht gesetzt)</source>
+        <translation>(not set)</translation>
+    </message>
+    <message>
+        <location filename="../serverwidget.cpp" line="173" />
         <source>Server-Passwort</source>
         <translation>Server password</translation>
     </message>
     <message>
-        <location filename="../serverwidget.cpp" line="142" />
+        <location filename="../serverwidget.cpp" line="175" />
         <source>Identity-Security-Level</source>
         <translation>Identity security level</translation>
     </message>
     <message>
-        <location filename="../serverwidget.cpp" line="146" />
+        <location filename="../serverwidget.cpp" line="179" />
         <source>Codec-Verschlüsselung</source>
         <translation>Codec encryption</translation>
     </message>
     <message>
-        <location filename="../serverwidget.cpp" line="148" />
+        <location filename="../serverwidget.cpp" line="181" />
         <source>pro Channel</source>
         <translation>per channel</translation>
     </message>
     <message>
-        <location filename="../serverwidget.cpp" line="148" />
+        <location filename="../serverwidget.cpp" line="181" />
         <source>global aus</source>
         <translation>globally off</translation>
     </message>
     <message>
-        <location filename="../serverwidget.cpp" line="148" />
+        <location filename="../serverwidget.cpp" line="181" />
         <source>global an</source>
         <translation>globally on</translation>
     </message>
     <message>
-        <location filename="../serverwidget.cpp" line="149" />
+        <location filename="../serverwidget.cpp" line="182" />
         <source>Im Weblist-Verzeichnis listen</source>
         <translation>List in weblist directory</translation>
     </message>
     <message>
-        <location filename="../serverwidget.cpp" line="151" />
+        <location filename="../serverwidget.cpp" line="184" />
         <source>Max. Clients</source>
         <translation>Max. clients</translation>
     </message>
     <message>
-        <location filename="../serverwidget.cpp" line="153" />
+        <location filename="../serverwidget.cpp" line="186" />
         <source>Reservierte Slots</source>
         <translation>Reserved slots</translation>
     </message>
     <message>
-        <location filename="../serverwidget.cpp" line="157" />
+        <location filename="../serverwidget.cpp" line="190" />
         <source>Datei-Limits</source>
         <translation>File limits</translation>
     </message>
     <message>
-        <location filename="../serverwidget.cpp" line="158" />
+        <location filename="../serverwidget.cpp" line="191" />
         <source>Download-Quota (MB)</source>
         <translation>Download quota (MB)</translation>
     </message>
     <message>
-        <location filename="../serverwidget.cpp" line="160" />
+        <location filename="../serverwidget.cpp" line="193" />
         <source>Upload-Quota (MB)</source>
         <translation>Upload quota (MB)</translation>
     </message>
     <message>
-        <location filename="../serverwidget.cpp" line="162" />
+        <location filename="../serverwidget.cpp" line="195" />
         <source>Storage-Quota (MB)</source>
         <translation>Storage quota (MB)</translation>
     </message>
     <message>
-        <location filename="../serverwidget.cpp" line="164" />
+        <location filename="../serverwidget.cpp" line="197" />
         <source>Homebase-Quota (MB)</source>
         <translation>Homebase quota (MB)</translation>
     </message>
     <message>
-        <location filename="../serverwidget.cpp" line="166" />
+        <location filename="../serverwidget.cpp" line="199" />
         <source>Max. Download-Bandbreite (B/s)</source>
         <translation>Max. download bandwidth (B/s)</translation>
     </message>
     <message>
-        <location filename="../serverwidget.cpp" line="168" />
+        <location filename="../serverwidget.cpp" line="201" />
         <source>Max. Upload-Bandbreite (B/s)</source>
         <translation>Max. upload bandwidth (B/s)</translation>
     </message>
     <message>
-        <location filename="../serverwidget.cpp" line="172" />
+        <location filename="../serverwidget.cpp" line="205" />
         <source>Logging</source>
         <translation>Logging</translation>
     </message>
     <message>
-        <location filename="../serverwidget.cpp" line="173" />
+        <location filename="../serverwidget.cpp" line="206" />
         <source>Client-Events</source>
         <translation>Client events</translation>
     </message>
     <message>
-        <location filename="../serverwidget.cpp" line="175" />
+        <location filename="../serverwidget.cpp" line="208" />
         <source>Server-Events</source>
         <translation>Server events</translation>
     </message>
     <message>
-        <location filename="../serverwidget.cpp" line="177" />
+        <location filename="../serverwidget.cpp" line="210" />
         <source>Query-Events</source>
         <translation>Query events</translation>
     </message>
     <message>
-        <location filename="../serverwidget.cpp" line="179" />
+        <location filename="../serverwidget.cpp" line="212" />
         <source>Channel-Events</source>
         <translation>Channel events</translation>
     </message>
     <message>
-        <location filename="../serverwidget.cpp" line="181" />
+        <location filename="../serverwidget.cpp" line="214" />
         <source>Rechte-Events</source>
         <translation>Permission events</translation>
     </message>
     <message>
-        <location filename="../serverwidget.cpp" line="183" />
+        <location filename="../serverwidget.cpp" line="216" />
         <source>Filetransfer-Events</source>
         <translation>Filetransfer events</translation>
     </message>
     <message>
-        <location filename="../serverwidget.cpp" line="187" />
+        <location filename="../serverwidget.cpp" line="220" />
         <source>Zähler (nur lesend)</source>
         <translation>Counters (read-only)</translation>
     </message>
     <message>
-        <location filename="../serverwidget.cpp" line="188" />
+        <location filename="../serverwidget.cpp" line="221" />
         <source>Download diesen Monat (B)</source>
         <translation>Download this month (B)</translation>
     </message>
     <message>
-        <location filename="../serverwidget.cpp" line="190" />
+        <location filename="../serverwidget.cpp" line="223" />
         <source>Upload diesen Monat (B)</source>
         <translation>Upload this month (B)</translation>
     </message>
     <message>
-        <location filename="../serverwidget.cpp" line="192" />
+        <location filename="../serverwidget.cpp" line="225" />
         <source>Aktuelle Clients</source>
         <translation>Current clients</translation>
     </message>
     <message>
-        <location filename="../serverwidget.cpp" line="194" />
+        <location filename="../serverwidget.cpp" line="227" />
         <source>Uptime (s)</source>
         <translation>Uptime (s)</translation>
     </message>
     <message>
-        <location filename="../serverwidget.cpp" line="201" />
+        <location filename="../serverwidget.cpp" line="234" />
         <source>Übernehmen</source>
         <translation>Apply</translation>
     </message>
     <message>
-        <location filename="../serverwidget.cpp" line="202" />
+        <location filename="../serverwidget.cpp" line="235" />
         <source>Neu laden</source>
         <translation>Reload</translation>
     </message>
     <message>
-        <location filename="../serverwidget.cpp" line="245" />
+        <location filename="../serverwidget.cpp" line="278" />
         <source>lade…</source>
         <translation>loading…</translation>
     </message>
     <message>
-        <location filename="../serverwidget.cpp" line="249" />
-        <location filename="../serverwidget.cpp" line="289" />
+        <location filename="../serverwidget.cpp" line="282" />
+        <location filename="../serverwidget.cpp" line="322" />
         <source>Fehler %1: %2</source>
         <translation>Error %1: %2</translation>
     </message>
     <message>
-        <location filename="../serverwidget.cpp" line="259" />
+        <location filename="../serverwidget.cpp" line="292" />
         <source>%1 Eigenschaften geladen</source>
         <translation>%1 properties loaded</translation>
     </message>
     <message>
-        <location filename="../serverwidget.cpp" line="278" />
+        <location filename="../serverwidget.cpp" line="311" />
         <source>Keine Änderungen.</source>
         <translation>No changes.</translation>
     </message>
     <message>
-        <location filename="../serverwidget.cpp" line="281" />
+        <location filename="../serverwidget.cpp" line="314" />
         <source>sende %1 geänderte Felder…</source>
         <translation>sending %1 changed fields…</translation>
     </message>
     <message>
-        <location filename="../serverwidget.cpp" line="284" />
+        <location filename="../serverwidget.cpp" line="317" />
         <source>gespeichert.</source>
         <translation>saved.</translation>
     </message>
     <message>
-        <location filename="../serverwidget.cpp" line="288" />
+        <location filename="../serverwidget.cpp" line="321" />
         <source>serveredit</source>
         <translation>serveredit</translation>
     </message>

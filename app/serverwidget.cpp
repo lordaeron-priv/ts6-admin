@@ -5,6 +5,7 @@
 #include <QDoubleSpinBox>
 #include <QFormLayout>
 #include <QGroupBox>
+#include <QHBoxLayout>
 #include <QLabel>
 #include <QLineEdit>
 #include <QMessageBox>
@@ -137,8 +138,40 @@ ServerWidget::ServerWidget(QuerySession* session, QWidget* parent)
 
     // === Sicherheit ===
     group(tr("Sicherheit"), &f);
-    addEdit(f, tr("Server-Passwort"),
-            QStringLiteral("virtualserver_password"));
+    {
+        auto* pwEdit = new QLineEdit(this);
+        auto* pwClear = new QCheckBox(tr("Passwort entfernen"), this);
+        auto* pwRow = new QWidget(this);
+        auto* h = new QHBoxLayout(pwRow);
+        h->setContentsMargins(0, 0, 0, 0);
+        h->addWidget(pwEdit, 1);
+        h->addWidget(pwClear);
+        Field pwf;
+        pwf.set = [pwEdit, pwClear](const QString& v) {
+            pwEdit->clear();
+            pwEdit->setProperty("pw_orig", v);
+            if (!v.isEmpty()) {
+                pwEdit->setPlaceholderText(
+                    tr("(gesetzt — leer lassen = unverändert)"));
+                pwClear->setEnabled(true);
+                pwClear->setChecked(false);
+            } else {
+                pwEdit->setPlaceholderText(tr("(nicht gesetzt)"));
+                pwClear->setChecked(false);
+                pwClear->setEnabled(false);
+            }
+        };
+        pwf.get = [pwEdit, pwClear]() -> QString {
+            if (pwClear->isChecked())
+                return {};
+            const QString t = pwEdit->text().trimmed();
+            if (t.isEmpty())
+                return pwEdit->property("pw_orig").toString();
+            return t;
+        };
+        m_fields.append({QStringLiteral("virtualserver_password"), pwf});
+        f->addRow(tr("Server-Passwort"), pwRow);
+    }
     addSpin(f, tr("Identity-Security-Level"),
             QStringLiteral(
                 "virtualserver_needed_identity_security_level"),

@@ -385,6 +385,9 @@ T = {
 "<h3>Von TS3 umziehen</h3><p>Eine Sicherungs-Datei aus YaTQA (TS3) kann direkt über <i>Verwaltung → Snapshots → TS3/YaTQA-Snapshot importieren</i> auf einen TS6-Server eingespielt werden — Kanäle, Gruppen und Mitglieder werden übernommen. Nutzer behalten ihre Identität, die Rechte greifen automatisch wieder.</p>":
     ("<h3>Moving from TS3</h3><p>A backup file from YaTQA (TS3) can be applied to a TS6 server directly via <i>Administration → Snapshots → Import TS3/YaTQA snapshot</i> — channels, groups and members are carried over. Users keep their identity, so the rights apply again automatically.</p>",
      "<h3>Migrer depuis TS3</h3><p>Un fichier de sauvegarde YaTQA (TS3) peut être appliqué directement à un serveur TS6 via <i>Administration → Snapshots → Importer un snapshot TS3/YaTQA</i> — salons, groupes et membres sont repris. Les utilisateurs gardent leur identité, les droits s'appliquent à nouveau automatiquement.</p>"),
+"Passwort entfernen": ("Remove password", "Supprimer le mot de passe"),
+"(gesetzt — leer lassen = unverändert)": ("(set — leave empty = unchanged)", "(défini — laisser vide = inchangé)"),
+"(nicht gesetzt)": ("(not set)", "(non défini)"),
 }
 
 for lang, idx in (("en", 0), ("fr", 1)):
