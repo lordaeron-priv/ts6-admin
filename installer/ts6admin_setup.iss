@@ -8,7 +8,7 @@
 ;      
 
 #define SRC "..\build\app\Release"
-#define VER "0.1.14" ; Sync mit APP_VERSION in app/CMakeLists.txt halten!
+#define VER "0.1.15" ; Sync mit APP_VERSION in app/CMakeLists.txt halten!
 
 [Setup]
 AppId={{7E3A2F41-9B5C-4D8E-A2F1-6C4D8E5A9B02}

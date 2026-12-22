@@ -163,8 +163,12 @@ QWidget* GroupsWidget::buildPane(GroupPane& p, bool server) {
 
     connect(btnAddM, &QPushButton::clicked, this, [this, &p, server, idKey] {
         const auto g = currentGroup(p);
-        if (g.isEmpty())
+        if (g.isEmpty()) {
+            QMessageBox::information(this, tr("Mitglied"),
+                                     tr("Erst eine Gruppe in der Liste "
+                                        "auswählen."));
             return;
+        }
         if (server) {
             bool ok = false;
             const int cldb =
@@ -216,8 +220,12 @@ QWidget* GroupsWidget::buildPane(GroupPane& p, bool server) {
     connect(btnDelM, &QPushButton::clicked, this, [this, &p, server, idKey] {
         const auto g = currentGroup(p);
         auto* it = p.members->currentItem();
-        if (g.isEmpty() || !it)
+        if (g.isEmpty() || !it) {
+            QMessageBox::information(this, tr("Mitglied"),
+                                     tr("Erst Gruppe und Mitglied "
+                                        "auswählen."));
             return;
+        }
         const QString cldb = it->data(Qt::UserRole).toString();
         if (server) {
             m_session->exec(

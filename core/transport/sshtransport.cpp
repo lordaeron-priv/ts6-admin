@@ -29,6 +29,16 @@ SshTransport::SshTransport(QString host, quint16 port, QString user,
         env.insert(QStringLiteral("DISPLAY"), QStringLiteral(":0"));
     }
     m_proc.setProcessEnvironment(env);
+
+    // Unerwarteter Prozess-Tod (Idle-Timeout, Server-Kick, Netz weg):
+    // sonst merkt es keiner bis zum naechsten send() (-5).
+    QObject::connect(&m_proc, &QProcess::finished, this, [this] {
+        if (m_open) {
+            m_open = false;
+            emit linkError(QStringLiteral(
+                "connection lost (ssh process exited) — reconnect"));
+        }
+    });
 }
 
 SshTransport::~SshTransport() { close(); }
@@ -91,13 +101,14 @@ bool SshTransport::open() {
 }
 
 void SshTransport::close() {
+    const bool wasOpen = m_open;
+    m_open = false; // vor Kill: sonst meldet finished() einen Verbindungsverlust
     if (m_proc.state() != QProcess::NotRunning) {
-        if (m_open)
+        if (wasOpen)
             send(Command("quit"));
         m_proc.kill();
         m_proc.waitForFinished(3000);
     }
-    m_open = false;
 }
 
 bool SshTransport::isOpen() const {
@@ -172,7 +183,7 @@ QueryResult SshTransport::send(const Command& cmd) {
     QueryResult r;
     if (m_proc.state() != QProcess::Running) {
         r.code = -5;
-        r.message = QStringLiteral("ssh process not running");
+        r.message = QStringLiteral("connection lost — reconnect");
         return r;
     }
 

@@ -388,6 +388,8 @@ T = {
 "Passwort entfernen": ("Remove password", "Supprimer le mot de passe"),
 "(gesetzt — leer lassen = unverändert)": ("(set — leave empty = unchanged)", "(défini — laisser vide = inchangé)"),
 "(nicht gesetzt)": ("(not set)", "(non défini)"),
+"Erst eine Gruppe in der Liste auswählen.": ("Select a group in the list first.", "Sélectionnez d'abord un groupe dans la liste."),
+"Erst Gruppe und Mitglied auswählen.": ("Select a group and a member first.", "Sélectionnez d'abord un groupe et un membre."),
 }
 
 for lang, idx in (("en", 0), ("fr", 1)):
