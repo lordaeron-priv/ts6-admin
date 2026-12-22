@@ -292,7 +292,13 @@ void MaintenanceWidget::snapshotDeploy() {
     QFile f(path);
     if (!f.open(QIODevice::ReadOnly | QIODevice::Text))
         return;
-    const QString data = QString::fromUtf8(f.readAll()).trimmed();
+    QString data = QString::fromUtf8(f.readAll()).trimmed();
+    // Alt-Dateien (nur Blob, ohne version=) → als data=<blob> mit
+    // Format-Version 3 interpretieren, sonst error 1537.
+    if (!data.contains(QLatin1Char('=')))
+        data.prepend(QStringLiteral("data="));
+    if (!data.contains(QStringLiteral("version=")))
+        data.prepend(QStringLiteral("version=3 "));
     if (QMessageBox::question(
             this, tr("Deploy"),
             tr("Snapshot auf Server sid %1 deployen?\n"
