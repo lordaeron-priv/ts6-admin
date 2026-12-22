@@ -16,6 +16,9 @@ public:
     explicit HelpDialog(const CommandRegistry* registry,
                         QWidget* parent = nullptr);
 
+    // Lokalisierte Bedienungsanleitung (tr() → alle 3 Sprachen).
+    static void overview(QWidget* parent);
+
 private:
     void showCommand(const QString& name);
 

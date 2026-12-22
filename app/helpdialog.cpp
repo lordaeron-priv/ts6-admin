@@ -84,3 +84,72 @@ void HelpDialog::showCommand(const QString& name) {
                  .arg(c->example.toHtmlEscaped());
     m_text->setHtml(h);
 }
+
+void HelpDialog::overview(QWidget* parent) {
+    QDialog dlg(parent);
+    dlg.setWindowTitle(tr("Überblick & Bedienung"));
+    dlg.resize(680, 560);
+    auto* text = new QTextBrowser(&dlg);
+    text->setOpenExternalLinks(false);
+    auto* btns = new QDialogButtonBox(QDialogButtonBox::Close, &dlg);
+    auto* lay = new QVBoxLayout(&dlg);
+    lay->addWidget(text, 1);
+    lay->addWidget(btns);
+    QObject::connect(btns, &QDialogButtonBox::rejected, &dlg,
+                     &QDialog::reject);
+
+    text->setHtml(tr(
+        "<h2>TS6-Admin — Überblick</h2>"
+        "<h3>Verbinden</h3>"
+        "<p>Über <b>Verbinden…</b> legst du Server-Profile an. Zwei "
+        "Transporte:<br/>"
+        "<b>SSH (ServerQuery, :10022)</b> — Login + Passwort. "
+        "<b>Empfohlen:</b> Dateitransfers und alle Befehle "
+        "funktionieren.<br/>"
+        "<b>WebQuery (:10080)</b> — API-Key. Schnell, aber einige "
+        "Befehle (ft*, servernotify, u. a.) sind dort gesperrt.</p>"
+        "<p>Secrets werden verschlüsselt gespeichert (Windows: DPAPI, "
+        "Linux/macOS: Keyring), nie im Klartext.</p>"
+        "<h3>Channel-Baum (links)</h3>"
+        "<p><b>Rechtsklick</b> öffnet das Kontextmenü (Channel "
+        "erstellen/bearbeiten/löschen/verschieben; Client: Nachricht, "
+        "Poke, Move, Kick, Ban, effektive Rechte).<br/>"
+        "<b>Drag &amp; Drop</b>: Client auf Channel = verschieben; "
+        "Channel auf Channel = hinein; Channel zwischen zwei = "
+        "Einordnen; auf den Server-Knoten = oberste Ebene.</p>"
+        "<h3>Tabs</h3>"
+        "<ul>"
+        "<li><b>Statistik</b> — Host-/Server-Kennzahlen (Uptime, "
+        "Clients, Traffic) live.</li>"
+        "<li><b>Server</b> — gruppierte Server-Einstellungen "
+        "(Darstellung, Erweitert, Sicherheit, Limits, Logging). "
+        "Übernehmen sendet nur geänderte Felder.</li>"
+        "<li><b>Details</b> — alle Roh-Felder des markierten "
+        "Elements.</li>"
+        "<li><b>Berechtigungen</b> — Editor über 5 Ebenen "
+        "(Servergruppe, Client, Channel, Channelgruppe, "
+        "Channel-Client). Mehrere Entitäten ankreuzen = "
+        "Spaltenvergleich. Doppelklick editiert, Rechtsklick "
+        "löscht.</li>"
+        "<li><b>Gruppen</b> — Server-/Channel-Gruppen: anlegen, "
+        "kopieren, umbenennen, löschen; Mitglieder verwalten.</li>"
+        "<li><b>Bans &amp; Tokens</b> — Banliste + Privilege-Keys "
+        "erzeugen/verwalten.</li>"
+        "<li><b>Verwaltung</b> — virtuelle Server "
+        "starten/stoppen/erstellen/löschen, Snapshots "
+        "exportieren/importieren, Log-Viewer.</li>"
+        "<li><b>Dateien</b> — Dateibrowser pro Channel (+ Icons/Root); "
+        "Upload/Download, Ordner, Umbenennen. "
+        "<b>Nur via SSH-Verbindung.</b></li>"
+        "<li><b>User-DB</b> — alle bekannten Clients "
+        "(clientdblist/-info/-edit/-delete).</li>"
+        "<li><b>Sonstiges</b> — Beschwerden, Offline-Nachrichten, "
+        "API-Keys, Temp-Passwörter.</li>"
+        "</ul>"
+        "<h3>Query-Konsole (unten)</h3>"
+        "<p>Autovervollständigung aller Befehle, Verlauf mit ↑/↓, "
+        "Werte mit Leerzeichen in \"Anführungszeichen\". Ein "
+        "markiertes <b>!</b> bedeutet: über WebQuery gesperrt "
+        "(nur SSH). Alle Befehle: siehe <i>Befehlsreferenz</i>.</p>"));
+    dlg.exec();
+}

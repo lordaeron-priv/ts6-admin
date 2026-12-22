@@ -123,6 +123,9 @@ MainWindow::MainWindow(const CommandRegistry* reg, QWidget* parent)
 
     // --- Hilfe-Menü: Befehlsreferenz + Über-Dialog ---
     auto* helpMenu = menuBar()->addMenu(tr("Hilfe"));
+    helpMenu->addAction(tr("Überblick & Bedienung…"), this, [this] {
+        HelpDialog::overview(this);
+    });
     helpMenu->addAction(tr("Befehlsreferenz…"), this, [this] {
         HelpDialog dlg(m_registry, this);
         dlg.exec();
