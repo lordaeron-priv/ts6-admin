@@ -397,6 +397,9 @@ T = {
 "Template-Gruppen (t0) können keine Mitglieder aufnehmen — verwende die reguläre Gruppe (t1).": ("Template groups (t0) cannot hold members — use the regular group (t1).", "Les groupes modèles (t0) ne peuvent pas contenir de membres — utilisez le groupe régulier (t1)."),
 "%1 ist kein Mitglied dieser Gruppe.": ("%1 is not a member of this group.", "%1 n'est pas membre de ce groupe."),
 "Erst ein Mitglied in der Mitglieder-Liste (oder einen Client rechts) auswählen.": ("Select a member in the member list (or a client on the right) first.", "Sélectionnez d'abord un membre dans la liste (ou un client à droite)."),
+"— Alle Channels —": ("— All channels —", "— Tous les salons —"),
+"%1 von %2 Zuordnungen fehlgeschlagen.": ("%1 of %2 assignments failed.", "%1 des %2 assignations ont échoué."),
+"Keine Channels geladen.": ("No channels loaded.", "Aucun salon chargé."),
 }
 
 for lang, idx in (("en", 0), ("fr", 1)):

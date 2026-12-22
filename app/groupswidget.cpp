@@ -12,6 +12,7 @@
 #include <QPushButton>
 #include <QTabWidget>
 #include <QVBoxLayout>
+#include <memory>
 
 GroupsWidget::GroupsWidget(QuerySession* session, QWidget* parent)
     : QWidget(parent), m_session(session) {
@@ -73,8 +74,8 @@ QWidget* GroupsWidget::buildPane(GroupPane& p, bool server) {
 
     auto* lay = new QHBoxLayout(w);
     lay->addLayout(grpBox, 1);
-    lay->addLayout(memberBox, 1);
-    lay->addLayout(pickBox, 1);
+    lay->addLayout(pickBox, 1);   // Auswahl-Quelle mitte
+    lay->addLayout(memberBox, 1); // Mitglieder rechts
 
     const QString idKey = server ? QStringLiteral("sgid") : QStringLiteral("cgid");
 
@@ -201,6 +202,40 @@ QWidget* GroupsWidget::buildPane(GroupPane& p, bool server) {
             return;
         }
         const QString cldb = it->data(Qt::UserRole).toString();
+        if (!server && p.channel->currentData().toString() ==
+                           QLatin1String("ALL")) {
+            // Für ALLE Channels setzen: je cid ein setclientchannelgroup
+            const auto cids = m_channelNames.keys();
+            if (cids.isEmpty()) {
+                QMessageBox::warning(this, tr("Mitglied"),
+                                     tr("Keine Channels geladen."));
+                return;
+            }
+            auto remaining = std::make_shared<int>(cids.size());
+            auto failed = std::make_shared<int>(0);
+            for (const QString& c : cids)
+                m_session->exec(
+                    Command(QStringLiteral("setclientchannelgroup"), sid())
+                        .param(QStringLiteral("cgid"), g[idKey].toString())
+                        .param(QStringLiteral("cid"), c)
+                        .param(QStringLiteral("cldbid"), cldb),
+                    [this, &p, remaining, failed,
+                     total = cids.size()](const QueryResult& r) {
+                        if (!r.ok())
+                            ++*failed;
+                        if (--*remaining == 0) {
+                            if (*failed)
+                                QMessageBox::warning(
+                                    this, tr("Mitglied"),
+                                    tr("%1 von %2 Zuordnungen "
+                                       "fehlgeschlagen.")
+                                        .arg(*failed)
+                                        .arg(total));
+                            loadMembers(p);
+                        }
+                    });
+            return;
+        }
         Command c =
             server
                 ? Command(QStringLiteral("servergroupaddclient"), sid())
@@ -420,6 +455,9 @@ void GroupsWidget::loadChannels(GroupPane& p) {
                             return;
                         m_channelNames.clear();
                         p.channel->clear();
+                        p.channel->addItem(
+                            tr("— Alle Channels —"),
+                            QStringLiteral("ALL"));
                         for (const auto& row : r.rows) {
                             const QString cid =
                                 row.value(QStringLiteral("cid")).toString();
@@ -431,6 +469,8 @@ void GroupsWidget::loadChannels(GroupPane& p) {
                                 QStringLiteral("%1 (%2)").arg(name, cid),
                                 cid);
                         }
+                        if (p.channel->count() > 1)
+                            p.channel->setCurrentIndex(1);
                         if (!currentGroup(p).isEmpty())
                             loadMembers(p);
                     });
