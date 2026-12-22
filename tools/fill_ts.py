@@ -395,6 +395,8 @@ T = {
 "Channel:": ("Channel:", "Salon :"),
 "Erst einen Client in der Liste rechts auswählen.": ("Select a client in the list on the right first.", "Sélectionnez d'abord un client dans la liste de droite."),
 "Template-Gruppen (t0) können keine Mitglieder aufnehmen — verwende die reguläre Gruppe (t1).": ("Template groups (t0) cannot hold members — use the regular group (t1).", "Les groupes modèles (t0) ne peuvent pas contenir de membres — utilisez le groupe régulier (t1)."),
+"%1 ist kein Mitglied dieser Gruppe.": ("%1 is not a member of this group.", "%1 n'est pas membre de ce groupe."),
+"Erst ein Mitglied in der Mitglieder-Liste (oder einen Client rechts) auswählen.": ("Select a member in the member list (or a client on the right) first.", "Sélectionnez d'abord un membre dans la liste (ou un client à droite)."),
 }
 
 for lang, idx in (("en", 0), ("fr", 1)):

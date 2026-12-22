@@ -508,8 +508,8 @@
         <location filename="../groupswidget.cpp" line="151" />
         <location filename="../groupswidget.cpp" line="176" />
         <location filename="../groupswidget.cpp" line="219" />
-        <location filename="../groupswidget.cpp" line="243" />
         <location filename="../groupswidget.cpp" line="269" />
+        <location filename="../groupswidget.cpp" line="304" />
         <source>Fehler %1: %2</source>
         <translation>Error %1: %2</translation>
     </message>
@@ -535,6 +535,7 @@
     </message>
     <message>
         <location filename="../groupswidget.cpp" line="185" />
+        <location filename="../groupswidget.cpp" line="227" />
         <source>Erst eine Gruppe in der Liste auswählen.</source>
         <translation>Select a group in the list first.</translation>
     </message>
@@ -549,28 +550,35 @@
         <translation>Select a client in the list on the right first.</translation>
     </message>
     <message>
+        <location filename="../groupswidget.cpp" line="249" />
+        <source>%1 ist kein Mitglied dieser Gruppe.</source>
+        <translation>%1 is not a member of this group.</translation>
+    </message>
+    <message>
+        <location filename="../groupswidget.cpp" line="254" />
+        <source>Erst ein Mitglied in der Mitglieder-Liste (oder einen Client rechts) auswählen.</source>
+        <translation>Select a member in the member list (or a client on the right) first.</translation>
+    </message>
+    <message>
         <location filename="../groupswidget.cpp" line="184" />
         <location filename="../groupswidget.cpp" line="191" />
         <location filename="../groupswidget.cpp" line="199" />
         <location filename="../groupswidget.cpp" line="218" />
-        <location filename="../groupswidget.cpp" line="227" />
-        <location filename="../groupswidget.cpp" line="242" />
+        <location filename="../groupswidget.cpp" line="226" />
+        <location filename="../groupswidget.cpp" line="248" />
+        <location filename="../groupswidget.cpp" line="253" />
         <location filename="../groupswidget.cpp" line="268" />
+        <location filename="../groupswidget.cpp" line="303" />
         <source>Mitglied</source>
         <translation>Member</translation>
     </message>
     <message>
-        <location filename="../groupswidget.cpp" line="228" />
-        <source>Erst Gruppe und Mitglied auswählen.</source>
-        <translation>Select a group and a member first.</translation>
-    </message>
-    <message>
-        <location filename="../groupswidget.cpp" line="252" />
+        <location filename="../groupswidget.cpp" line="289" />
         <source>Mitglied entfernen</source>
         <translation>Remove member</translation>
     </message>
     <message>
-        <location filename="../groupswidget.cpp" line="253" />
+        <location filename="../groupswidget.cpp" line="290" />
         <source>Neue Channel-Gruppen-ID (Default-Gruppe):</source>
         <translation>New channel group ID (default group):</translation>
     </message>

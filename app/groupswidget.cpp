@@ -222,14 +222,40 @@ QWidget* GroupsWidget::buildPane(GroupPane& p, bool server) {
     });
     connect(btnDelM, &QPushButton::clicked, this, [this, &p, server, idKey] {
         const auto g = currentGroup(p);
-        auto* it = p.members->currentItem();
-        if (g.isEmpty() || !it) {
+        if (g.isEmpty()) {
             QMessageBox::information(this, tr("Mitglied"),
-                                     tr("Erst Gruppe und Mitglied "
+                                     tr("Erst eine Gruppe in der Liste "
                                         "auswählen."));
             return;
         }
-        const QString cldb = it->data(Qt::UserRole).toString();
+        QString cldb, cid;
+        if (auto* it = p.members->currentItem()) {
+            cldb = it->data(Qt::UserRole).toString();
+            cid = it->data(Qt::UserRole + 1).toString();
+        } else if (auto* at = p.allClients->currentItem()) {
+            // Komfort: Client rechts markiert → dessen Mitgliedschaft suchen
+            const QString want = at->data(Qt::UserRole).toString();
+            for (int i = 0; i < p.members->count(); ++i) {
+                auto* m = p.members->item(i);
+                if (m->data(Qt::UserRole).toString() == want) {
+                    cldb = want;
+                    cid = m->data(Qt::UserRole + 1).toString();
+                    break;
+                }
+            }
+            if (cldb.isEmpty()) {
+                QMessageBox::information(
+                    this, tr("Mitglied"),
+                    tr("%1 ist kein Mitglied dieser Gruppe.").arg(at->text()));
+                return;
+            }
+        } else {
+            QMessageBox::information(this, tr("Mitglied"),
+                                     tr("Erst ein Mitglied in der "
+                                        "Mitglieder-Liste (oder einen "
+                                        "Client rechts) auswählen."));
+            return;
+        }
         if (server) {
             m_session->exec(
                 Command(QStringLiteral("servergroupdelclient"), sid())
@@ -244,18 +270,27 @@ QWidget* GroupsWidget::buildPane(GroupPane& p, bool server) {
                                                  .arg(r.code).arg(r.message));
                 });
         } else {
-            // Channel-Gruppen-Entfernung = auf "Default" zurücksetzen?
-            // TS kennt kein direktes del → setclientchannelgroup auf cgid
-            // der Default-Gruppe. Wir fragen die Ziel-cgid ab.
+            // Channel-Gruppen-Entfernung = auf die Default-Gruppe setzen
+            // (TS kennt kein direktes del). Vorschlag = die t1-Guest.
+            int defCgid = 0;
+            for (int i = 0; i < p.groups->count(); ++i) {
+                const auto row =
+                    p.groups->item(i)->data(Qt::UserRole).toMap();
+                if (row.value(QStringLiteral("type")).toString() ==
+                        QLatin1String("1") &&
+                    row.value(QStringLiteral("name")).toString() ==
+                        QLatin1String("Guest")) {
+                    defCgid = row.value(idKey).toInt();
+                    break;
+                }
+            }
             bool ok = false;
             const int cgid = QInputDialog::getInt(
                 this, tr("Mitglied entfernen"),
-                tr("Neue Channel-Gruppen-ID (Default-Gruppe):"), 1, 0, 1000000,
-                1, &ok);
+                tr("Neue Channel-Gruppen-ID (Default-Gruppe):"), defCgid, 0,
+                1000000, 1, &ok);
             if (!ok)
                 return;
-            const QString cid =
-                it->data(Qt::UserRole + 1).toString(); // cid gemerkt
             m_session->exec(
                 Command(QStringLiteral("setclientchannelgroup"), sid())
                     .param(QStringLiteral("cgid"), QString::number(cgid))
@@ -282,8 +317,14 @@ void GroupsWidget::loadGroups(GroupPane& p) {
                          : QStringLiteral("channelgrouplist"),
                 sid()),
         [this, &p, idKey](const QueryResult& r) {
-            if (!r.ok())
+            if (!r.ok()) {
+                p.groups->clear();
+                auto* e = new QListWidgetItem(
+                    tr("Fehler %1: %2").arg(r.code).arg(r.message),
+                    p.groups);
+                e->setFlags(Qt::NoItemFlags);
                 return;
+            }
             p.groups->clear();
             for (const auto& row : r.rows) {
                 const QString type = row.value(QStringLiteral("type")).toString();
@@ -311,8 +352,12 @@ void GroupsWidget::loadMembers(GroupPane& p) {
                     : Command(QStringLiteral("channelgroupclientlist"), sid())
                           .param(QStringLiteral("cgid"), g[idKey].toString());
     m_session->exec(c, [this, &p](const QueryResult& r) {
-        if (!r.ok())
+        if (!r.ok()) {
+            auto* e = new QListWidgetItem(
+                tr("Fehler %1: %2").arg(r.code).arg(r.message), p.members);
+            e->setFlags(Qt::NoItemFlags);
             return;
+        }
         for (const auto& row : r.rows) {
             const QString cldb =
                 row.value(QStringLiteral("cldbid")).toString();
