@@ -335,6 +335,14 @@ MainWindow::MainWindow(const CommandRegistry* reg, QWidget* parent)
             [this](const QString& m) {
                 m_console->appendLine(QStringLiteral("! ") + m);
             });
+    connect(m_session, &QuerySession::commandFailed, this,
+            [this](const QString& name, int code, const QString& msg) {
+                m_console->appendLine(
+                    QStringLiteral("! %1: error id=%2 %3")
+                        .arg(name)
+                        .arg(code)
+                        .arg(msg));
+            });
     connect(m_session, &QuerySession::closed, this, [this] {
         m_status->setText(tr("nicht verbunden"));
         m_serverBox->setEnabled(false);

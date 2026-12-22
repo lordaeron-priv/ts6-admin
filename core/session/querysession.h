@@ -42,6 +42,9 @@ signals:
     void serverInfoLoaded(int sid, const QVariantMap& row);
     void notifyEvent(const QString& line);
     void resultReady(qint64 id, const QueryResult& r); // Konsole
+    // Hintergrund-Befehl (reloadServerData & Co.) schlug fehl —
+    // UI zeigt ihn statt ihn still zu verschlucken.
+    void commandFailed(const QString& name, int code, const QString& msg);
     void linkError(const QString& msg);
     void closed();
 

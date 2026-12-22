@@ -110,6 +110,9 @@ void QuerySession::reloadServerData() {
          [this, sid](const QueryResult& r) {
              if (r.ok())
                  emit channelsLoaded(sid, r.rows);
+             else
+                 emit commandFailed(QStringLiteral("channellist"), r.code,
+                                    r.message);
          });
     exec(Command(QStringLiteral("clientlist"), sid)
              .flag(QStringLiteral("-uid"))
@@ -121,11 +124,17 @@ void QuerySession::reloadServerData() {
          [this, sid](const QueryResult& r) {
              if (r.ok())
                  emit clientsLoaded(sid, r.rows);
+             else
+                 emit commandFailed(QStringLiteral("clientlist"), r.code,
+                                    r.message);
          });
     exec(Command(QStringLiteral("serverinfo"), sid),
          [this, sid](const QueryResult& r) {
              if (r.ok() && !r.rows.isEmpty())
                  emit serverInfoLoaded(sid, r.rows.first());
+             else if (!r.ok())
+                 emit commandFailed(QStringLiteral("serverinfo"), r.code,
+                                    r.message);
          });
 }
 

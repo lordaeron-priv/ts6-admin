@@ -25,7 +25,17 @@ QUrl WebQueryTransport::requestUrl(const Command& cmd) const {
     if (cmd.sid > 0)
         path = QString("/%1").arg(cmd.sid) + path;
     url.setPath(path);
-    url.setQuery(cmd.params);
+    QUrlQuery q = cmd.params;
+    // Raw-Token (schon „k=v"-formatiert, z.B. Snapshot) in Query-Items
+    // umwandeln — Positionals ohne '=' sind hier nicht abbildbar.
+    for (const QString& tok : cmd.rawArgs)
+        for (const QString& kv : tok.split(QLatin1Char(' '),
+                                           Qt::SkipEmptyParts)) {
+            const int eq = kv.indexOf(QLatin1Char('='));
+            if (eq > 0)
+                q.addQueryItem(kv.left(eq), kv.mid(eq + 1));
+        }
+    url.setQuery(q);
     return url;
 }
 

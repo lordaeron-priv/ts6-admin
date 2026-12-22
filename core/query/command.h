@@ -28,4 +28,11 @@ struct Command {
         params.addQueryItem(QString(), value);
         return *this;
     }
+    // Roh-Token(s) werden unescapet angehängt — für schon
+    // server-formatierte Payloads wie „version=3 data=…" (Snapshot).
+    QStringList rawArgs;
+    Command& raw(const QString& token) {
+        rawArgs << token;
+        return *this;
+    }
 };

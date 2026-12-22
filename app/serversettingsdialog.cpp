@@ -59,7 +59,13 @@ ServerSettingsDialog::ServerSettingsDialog(QuerySession* session, int sid,
 void ServerSettingsDialog::load() {
     m_session->exec(Command(QStringLiteral("serverinfo"), m_sid),
                     [this](const QueryResult& r) {
-                        if (!r.ok() || r.rows.isEmpty())
+                        if (!r.ok()) {
+                            QMessageBox::warning(
+                                this, tr("serverinfo"),
+                                tr("Fehler %1: %2").arg(r.code).arg(r.message));
+                            return;
+                        }
+                        if (r.rows.isEmpty())
                             return;
                         const QVariantMap row = r.rows.first();
                         QStringList keys = row.keys();

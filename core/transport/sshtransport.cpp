@@ -151,6 +151,8 @@ QString SshTransport::serialize(const Command& cmd) const {
         if (!item.second.isEmpty())
             line += QLatin1Char('=') + escape(item.second);
     }
+    for (const QString& t : cmd.rawArgs)
+        line += QLatin1Char(' ') + t; // schon server-formatiert
     return line;
 }
 

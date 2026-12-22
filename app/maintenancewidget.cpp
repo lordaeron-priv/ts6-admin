@@ -246,12 +246,18 @@ void MaintenanceWidget::snapshotCreate() {
                                          .arg(r.code).arg(r.message));
                 return;
             }
-            QString data;
-            for (const auto& row : r.rows)
-                data += row.value(QStringLiteral("data")).toString();
-            if (data.isEmpty() && !r.rows.isEmpty())
-                data = r.rows.first().value(
-                    QStringLiteral("virtualserver_snapshot")).toString();
+            // TS6-Format: „version=N data=…" — ALLE Key/Value-Paare der
+            // Zeilen übernehmen, nicht nur den Blob (sonst fehlt dem
+            // Deploy später der version=-Parameter → error 1537).
+            QStringList rows;
+            for (const auto& row : r.rows) {
+                QStringList kv;
+                for (auto it = row.constBegin(); it != row.constEnd(); ++it)
+                    kv << it.key() + QLatin1Char('=')
+                          + it.value().toString();
+                rows << kv.join(QLatin1Char(' '));
+            }
+            const QString data = rows.join(QLatin1Char('|'));
             if (data.isEmpty()) {
                 QMessageBox::warning(this, tr("Snapshot"),
                                      tr("Keine Daten im Ergebnis "
@@ -293,9 +299,10 @@ void MaintenanceWidget::snapshotDeploy() {
                "Bestehende Konfiguration wird überschrieben!")
                 .arg(sid)) != QMessageBox::Yes)
         return;
-    // Snapshot-Daten = Positions-Argument (Command::arg → nur SSH sinnvoll)
+    // Snapshot-String ist schon server-formatiert (version=… data=…)
+    // → unescapet anhängen, sonst wird er zu einem einzigen Token.
     m_session->exec(Command(QStringLiteral("serversnapshotdeploy"), sid)
-                        .arg(data),
+                        .raw(data),
                     [this](const QueryResult& r) {
                         if (r.ok()) {
                             QMessageBox::information(this, tr("Deploy"),
