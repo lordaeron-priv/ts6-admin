@@ -59,6 +59,7 @@ private:
     QLabel* m_status;
     QAction* m_settingsAct;
     QAction* m_reloadAct;
+    QAction* m_newChanAct;
 
     QList<QVariantMap> m_channels, m_clients, m_servers;
     QVariantMap m_serverInfo;

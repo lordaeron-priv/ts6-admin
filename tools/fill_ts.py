@@ -106,6 +106,8 @@ T = {
 "nicht verbunden": ("not connected", "non connecté"),
 "Sprache": ("Language", "Langue"),
 "Sprache wird nach Neustart auf „%1“ umgestellt.": ("Language will switch to “%1” after restart.", "La langue passera à « %1 » après redémarrage."),
+"Sprache auf „%1“ umstellen?\nDie Anwendung startet dazu neu.": ("Switch language to “%1”?\nThe application will restart.", "Passer la langue à « %1 » ?\nL'application va redémarrer."),
+"Neuer Channel…": ("New channel…", "Nouveau salon…"),
 "ID": ("ID", "ID"),
 "Eigenschaft": ("Property", "Propriété"),
 "Wert": ("Value", "Valeur"),

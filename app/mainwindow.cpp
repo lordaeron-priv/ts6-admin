@@ -18,7 +18,9 @@
 #include <QLineEdit>
 #include <QMenu>
 #include <QMenuBar>
+#include <QCoreApplication>
 #include <QMessageBox>
+#include <QProcess>
 #include <QSettings>
 #include <QSpinBox>
 #include <QSplitter>
@@ -47,14 +49,24 @@ MainWindow::MainWindow(const CommandRegistry* reg, QWidget* parent)
     tb->addWidget(m_serverBox);
     m_reloadAct = tb->addAction(tr("Neu laden"));
     m_reloadAct->setEnabled(false);
+    m_newChanAct = tb->addAction(tr("Neuer Channel…"));
+    m_newChanAct->setEnabled(false);
+    connect(m_newChanAct, &QAction::triggered, this,
+            [this] { channelCreateDialog(QStringLiteral("0")); });
     m_settingsAct = tb->addAction(tr("Server-Einstellungen"));
     m_settingsAct->setEnabled(false);
     m_status = new QLabel(tr("nicht verbunden"), this);
     tb->addSeparator();
     tb->addWidget(m_status);
 
-    // --- Sprachmenü (Wahl persistiert, wirkt nach Neustart) ---
+    // --- Sprachmenü: Wahl persistiert + Auto-Relaunch auf Wunsch ---
     auto* langMenu = menuBar()->addMenu(tr("Sprache"));
+    QSettings langCfgNow(QStringLiteral("TS6Admin"),
+                         QStringLiteral("TS6Admin"));
+    const QString curLang =
+        langCfgNow.value(QStringLiteral("language"),
+                         QLocale::system().name().left(2))
+            .toString();
     const QPair<QString, QString> langs[] = {
         {QStringLiteral("de"), QStringLiteral("Deutsch")},
         {QStringLiteral("en"), QStringLiteral("English")},
@@ -65,12 +77,18 @@ MainWindow::MainWindow(const CommandRegistry* reg, QWidget* parent)
             QSettings cfg(QStringLiteral("TS6Admin"),
                           QStringLiteral("TS6Admin"));
             cfg.setValue(QStringLiteral("language"), l.first);
-            QMessageBox::information(
-                this, tr("Sprache"),
-                tr("Sprache wird nach Neustart auf „%1“ umgestellt.")
-                    .arg(l.second));
+            if (QMessageBox::question(
+                    this, tr("Sprache"),
+                    tr("Sprache auf „%1“ umstellen?\n"
+                       "Die Anwendung startet dazu neu.")
+                        .arg(l.second)) == QMessageBox::Yes) {
+                QProcess::startDetached(
+                    QCoreApplication::applicationFilePath(), {});
+                QCoreApplication::quit();
+            }
         });
         a->setCheckable(true);
+        a->setChecked(l.first == curLang);
     }
 
     // --- Channel-Tree ---
@@ -175,6 +193,7 @@ MainWindow::MainWindow(const CommandRegistry* reg, QWidget* parent)
                 m_serverBox->setEnabled(!rows.isEmpty());
                 m_reloadAct->setEnabled(!rows.isEmpty());
                 m_settingsAct->setEnabled(!rows.isEmpty());
+                m_newChanAct->setEnabled(!rows.isEmpty());
                 if (!rows.isEmpty())
                     m_session->selectServer(
                         m_serverBox->itemData(0).toInt());
@@ -215,6 +234,7 @@ MainWindow::MainWindow(const CommandRegistry* reg, QWidget* parent)
         m_serverBox->setEnabled(false);
         m_reloadAct->setEnabled(false);
         m_settingsAct->setEnabled(false);
+        m_newChanAct->setEnabled(false);
         m_console->appendLine(tr("== Verbindung geschlossen =="));
     });
     connect(m_console, &QueryConsole::commandSubmitted, this,
@@ -356,8 +376,16 @@ void MainWindow::rebuildTree() {
 
 void MainWindow::onTreeMenu(const QPoint& pos) {
     const QModelIndex idx = m_tree->indexAt(pos);
-    if (!idx.isValid() || !m_session->isOpen())
+    if (!m_session->isOpen())
         return;
+    if (!idx.isValid()) {
+        // Leerraum: Top-Level-Channel anbieten
+        QMenu menu(this);
+        auto* aNew = menu.addAction(tr("Neuer Channel…"));
+        if (menu.exec(m_tree->viewport()->mapToGlobal(pos)) == aNew)
+            channelCreateDialog(QStringLiteral("0"));
+        return;
+    }
     auto* item = m_model->itemFromIndex(idx.siblingAtColumn(0));
     const QString type = item->data(Qt::UserRole + 1).toString();
     const QVariantMap props = item->data(Qt::UserRole).toMap();
@@ -366,7 +394,9 @@ void MainWindow::onTreeMenu(const QPoint& pos) {
     QAction* chosen = nullptr;
 
     if (type == QStringLiteral("channel") || type == QStringLiteral("server")) {
-        auto* aNew = menu.addAction(tr("Neuer Sub-Channel…"));
+        auto* aNew = menu.addAction(
+            type == QStringLiteral("channel") ? tr("Neuer Sub-Channel…")
+                                              : tr("Neuer Channel…"));
         QAction* aEdit = nullptr;
         QAction* aMove = nullptr;
         QAction* aDel = nullptr;
