@@ -27,6 +27,7 @@
 #include <QMessageBox>
 #include <QMimeData>
 #include <QProcess>
+#include <QSet>
 #include <QSettings>
 #include <QSpinBox>
 #include <QSplitter>
@@ -246,6 +247,16 @@ MainWindow::MainWindow(const CommandRegistry* reg, QWidget* parent)
     connect(m_session, &QuerySession::serverInfoLoaded, this,
             [this](int, const QVariantMap& row) {
                 m_serverInfo = row;
+                // Root-Item kann vor serverinfo gebaut worden sein →
+                // Name/Props nachziehen, sonst leere Details am Root
+                if (auto* root = m_model->item(0)) {
+                    root->setText(row.value(QStringLiteral(
+                                      "virtualserver_name"))
+                                      .toString());
+                    root->setData(row, Qt::UserRole);
+                    root->setData(QStringLiteral("server"),
+                                  Qt::UserRole + 1);
+                }
                 // Serverwechsel → Admin-Tabs aktualisieren
                 m_perms->reload();
                 m_groups->reload();
@@ -322,8 +333,8 @@ void MainWindow::scheduleReload() {
 
 // Echte Sibling-Reihenfolge: channel_order enthält die cid des
 // vorherigen Geschwisters (0 = erstes). Kette auflösen.
-QList<QStandardItem*> MainWindow::orderSiblings(
-    const QList<QVariantMap>& chans, const QString& pid) {
+static QList<QVariantMap> orderByChain(const QList<QVariantMap>& chans,
+                                       const QString& pid) {
     QList<QVariantMap> sibs;
     for (const auto& c : chans)
         if (c.value(QStringLiteral("pid")).toString() == pid)
@@ -349,7 +360,16 @@ QList<QStandardItem*> MainWindow::orderSiblings(
             break;
         }
     }
+    return ordered;
+}
 
+QList<QVariantMap> MainWindow::orderedChannels(const QString& pid) const {
+    return orderByChain(m_channels, pid);
+}
+
+QList<QStandardItem*> MainWindow::orderSiblings(
+    const QList<QVariantMap>& chans, const QString& pid) {
+    const QList<QVariantMap> ordered = orderByChain(chans, pid);
     QList<QStandardItem*> items;
     for (const auto& c : ordered) {
         auto* name = new QStandardItem(
@@ -365,6 +385,19 @@ QList<QStandardItem*> MainWindow::orderSiblings(
 }
 
 void MainWindow::rebuildTree() {
+    // Selektion über den Rebuild retten (Typ + Schlüssel merken)
+    QString selType, selId;
+    if (const QModelIndex cur = m_tree->currentIndex(); cur.isValid()) {
+        if (auto* it = m_model->itemFromIndex(cur.siblingAtColumn(0))) {
+            selType = it->data(Qt::UserRole + 1).toString();
+            const auto p = it->data(Qt::UserRole).toMap();
+            selId = p.value(selType == QStringLiteral("client")
+                                ? QStringLiteral("client_database_id")
+                                : QStringLiteral("cid"))
+                        .toString();
+        }
+    }
+
     m_model->removeRows(0, m_model->rowCount());
     if (m_channels.isEmpty() && m_clients.isEmpty())
         return;
@@ -395,6 +428,7 @@ void MainWindow::rebuildTree() {
         };
     build(root, QStringLiteral("0"));
 
+    QHash<QString, QStandardItem*> byClid;
     for (const auto& cl : m_clients) {
         const QString cid = cl.value(QStringLiteral("cid")).toString();
         auto* parent = byCid.value(cid, root);
@@ -404,10 +438,18 @@ void MainWindow::rebuildTree() {
         name->setData(QStringLiteral("client"), Qt::UserRole + 1);
         auto* id = new QStandardItem(
             cl.value(QStringLiteral("clid")).toString());
+        byClid.insert(
+            cl.value(QStringLiteral("client_database_id")).toString(),
+            name);
         parent->appendRow({name, id});
     }
 
     m_tree->expandAll();
+    // Gemerkte Selektion wiederherstellen, sonst Root → Details nie leer
+    QStandardItem* sel = selType == QStringLiteral("client")
+                             ? byClid.value(selId)
+                             : byCid.value(selId, root);
+    m_tree->setCurrentIndex(sel->index().siblingAtColumn(0));
 }
 
 // ---------- Tree-Kontextmenü (Channel/Client-Aktionen) ----------
@@ -601,11 +643,21 @@ void MainWindow::channelCreateDialog(const QString& cpid) {
     maxc->setRange(-1, 1000);
     maxc->setValue(-1);
     maxc->setSpecialValueText(tr("unbegrenzt (-1)"));
+    auto* orderBox = new QComboBox(&dlg);
+    orderBox->addItem(tr("— ganz oben —"), QStringLiteral("0"));
+    for (const auto& s : orderedChannels(cpid))
+        orderBox->addItem(
+            tr("unterhalb von %1 (%2)")
+                .arg(s[QStringLiteral("channel_name")].toString(),
+                     s[QStringLiteral("cid")].toString()),
+            s[QStringLiteral("cid")].toString());
+    orderBox->setCurrentIndex(orderBox->count() - 1); // Default: ganz unten
     form->addRow(tr("Name"), name);
     form->addRow(tr("Topic"), topic);
     form->addRow(tr("Passwort"), pw);
     form->addRow(tr("Typ"), mode);
     form->addRow(tr("Max. Clients"), maxc);
+    form->addRow(tr("Einordnen"), orderBox);
     auto* btns = new QDialogButtonBox(
         QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &dlg);
     form->addRow(btns);
@@ -629,6 +681,8 @@ void MainWindow::channelCreateDialog(const QString& cpid) {
     if (maxc->value() != -1)
         c.param(QStringLiteral("channel_maxclients"),
                 QString::number(maxc->value()));
+    c.param(QStringLiteral("channel_order"),
+            orderBox->currentData().toString());
     m_session->exec(c, [this](const QueryResult& r) {
         if (r.ok())
             m_session->reloadServerData();
@@ -698,20 +752,70 @@ void MainWindow::channelEditDialog(const QVariantMap& props) {
 }
 
 void MainWindow::channelMoveDialog(const QString& cid) {
-    const QString target = pickChannel(tr("Channel verschieben"), cid);
-    if (target.isEmpty())
+    // Eigene Sub-Channel als Ziel ausschließen (sonst Zyklus)
+    QSet<QString> selfTree{cid};
+    int grown;
+    do {
+        grown = selfTree.size();
+        for (const auto& c : m_channels)
+            if (selfTree.contains(
+                    c.value(QStringLiteral("pid")).toString()))
+                selfTree.insert(c.value(QStringLiteral("cid")).toString());
+    } while (selfTree.size() > grown);
+
+    QDialog dlg(this);
+    dlg.setWindowTitle(tr("Channel verschieben"));
+    auto* form = new QFormLayout(&dlg);
+    auto* parent = new QComboBox(&dlg);
+    parent->addItem(tr("— Server-Root —"), QStringLiteral("0"));
+    for (const auto& c : m_channels) {
+        const QString ccid = c.value(QStringLiteral("cid")).toString();
+        if (selfTree.contains(ccid))
+            continue;
+        parent->addItem(
+            QStringLiteral("%1 (%2)")
+                .arg(c.value(QStringLiteral("channel_name")).toString(),
+                     ccid),
+            ccid);
+    }
+    auto* order = new QComboBox(&dlg);
+    auto fillOrder = [&] {
+        order->clear();
+        order->addItem(tr("— ganz oben —"), QStringLiteral("0"));
+        for (const auto& s :
+             orderedChannels(parent->currentData().toString())) {
+            const QString scid =
+                s.value(QStringLiteral("cid")).toString();
+            if (scid == cid)
+                continue;
+            order->addItem(
+                tr("unterhalb von %1 (%2)")
+                    .arg(s.value(QStringLiteral("channel_name"))
+                             .toString(),
+                         scid),
+                scid);
+        }
+        order->setCurrentIndex(order->count() - 1);
+    };
+    connect(parent, &QComboBox::currentIndexChanged, &dlg,
+            [fillOrder](int) { fillOrder(); });
+    fillOrder();
+    form->addRow(tr("Neuer Parent"), parent);
+    form->addRow(tr("Einordnen"), order);
+    auto* btns = new QDialogButtonBox(
+        QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &dlg);
+    form->addRow(btns);
+    connect(btns, &QDialogButtonBox::accepted, &dlg, &QDialog::accept);
+    connect(btns, &QDialogButtonBox::rejected, &dlg, &QDialog::reject);
+    if (dlg.exec() != QDialog::Accepted)
         return;
-    bool ok = false;
-    const int order = QInputDialog::getInt(
-        this, tr("Reihenfolge"), tr("Nach Channel-ID (0 = an erster Stelle):"),
-        0, 0, 100000, 1, &ok);
-    if (!ok)
-        return;
+
     m_session->exec(
         Command(QStringLiteral("channelmove"), m_session->currentSid())
             .param(QStringLiteral("cid"), cid)
-            .param(QStringLiteral("cpid"), target)
-            .param(QStringLiteral("order"), QString::number(order)),
+            .param(QStringLiteral("cpid"), parent->currentData().toString())
+            .param(QStringLiteral("order"),
+                   order->currentData().toString()),
         [this](const QueryResult& r) {
             if (r.ok())
                 m_session->reloadServerData();

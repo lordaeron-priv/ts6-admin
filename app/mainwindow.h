@@ -47,6 +47,7 @@ private:
     QString pickChannel(const QString& title, const QString& excludeCid = {});
     QList<QStandardItem*> orderSiblings(const QList<QVariantMap>& chans,
                                         const QString& pid);
+    QList<QVariantMap> orderedChannels(const QString& pid) const;
 
     const CommandRegistry* m_registry;
     ProfileStore m_store;

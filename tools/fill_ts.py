@@ -280,6 +280,13 @@ T = {
 "clientdbedit": ("clientdbedit", "clientdbedit"),
 "clientdbdelete": ("clientdbdelete", "clientdbdelete"),
 "DB-Eintrag %1 wirklich löschen?": ("Really delete DB entry %1?", "Vraiment supprimer l'entrée DB %1 ?"),
+"— ganz oben —": ("— at the very top —", "— tout en haut —"),
+"unterhalb von %1 (%2)": ("below %1 (%2)", "sous %1 (%2)"),
+"Einordnen": ("Position", "Position"),
+"— Server-Root —": ("— Server root —", "— Racine serveur —"),
+"Neuer Parent": ("New parent", "Nouveau parent"),
+"Max. Clients": ("Max. clients", "Clients max."),
+"Homebases": ("Homebases", "Homebases"),
 }
 
 for lang, idx in (("en", 0), ("fr", 1)):
