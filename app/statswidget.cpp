@@ -94,11 +94,19 @@ void StatsWidget::reload() {
                                                        .toString()},
                              {tr("Clients online"),
                               h[QStringLiteral(
-                                     "virtualservers_total_clientsonline")]
+                                     "virtualservers_total_clients_online")]
                                   .toString()},
                              {tr("Channels gesamt"),
                               h[QStringLiteral(
-                                     "virtualservers_total_channelsonline")]
+                                     "virtualservers_total_channels_online")]
+                                  .toString()},
+                             {tr("Max. Clients"),
+                              h[QStringLiteral(
+                                     "virtualservers_total_maxclients")]
+                                  .toString()},
+                             {tr("Homebases"),
+                              h[QStringLiteral(
+                                     "virtualservers_total_homebases")]
                                   .toString()}});
                     });
 
@@ -142,12 +150,20 @@ void StatsWidget::reload() {
                              QStringLiteral(
                                  "connection_packets_received_total"),
                              QStringLiteral(
+                                 "connection_filetransfer_bytes_sent_total"),
+                             QStringLiteral(
+                                 "connection_filetransfer_bytes_received_total"),
+                             QStringLiteral(
                                  "connection_bandwidth_sent_last_second_total"),
                              QStringLiteral(
                                  "connection_bandwidth_received_last_second_total")}) {
-                            if (s.contains(k))
-                                tkv.append({k, fmtBytes(
-                                                   s.value(k).toLongLong())});
+                            if (s.contains(k)) {
+                                const qint64 v = s.value(k).toLongLong();
+                                tkv.append({k, k.contains(
+                                                   QStringLiteral("packets"))
+                                                       ? QString::number(v)
+                                                       : fmtBytes(v)});
+                            }
                         }
                         if (!tkv.isEmpty())
                             addSection(tr("Traffic"), tkv);
