@@ -1,4 +1,4 @@
-add_executable(ts6admin
+qt_add_executable(ts6admin WIN32 MACOSX_BUNDLE
     main.cpp
     mainwindow.h
     mainwindow.cpp
