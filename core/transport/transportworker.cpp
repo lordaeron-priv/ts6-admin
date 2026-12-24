@@ -66,12 +66,14 @@ void TransportWorker::stop() {
         return;
     // Kein BlockingQueuedConnection: hängt der Worker in send()
     // (waitForReadyRead bis 15 s), fror die GUI ein. Stattdessen
-    // queue'n + kurz warten — danach hart terminieren.
+    // queue'n + kurz warten — danach hart terminieren. Budget so
+    // gewählt, dass der GUI-Thread insgesamt <5 s steht (sonst
+    // meldet Windows „keine Rückmeldung").
     QMetaObject::invokeMethod(m_runner, "shutdown", Qt::QueuedConnection);
     m_thread.quit();
-    if (!m_thread.wait(1500)) {
+    if (!m_thread.wait(500)) {
         m_thread.terminate();
-        m_thread.wait(2000);
+        m_thread.wait(1500);
     }
     delete m_runner; // ~Runner räumt den Transport ab
     m_runner = nullptr;

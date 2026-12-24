@@ -47,7 +47,7 @@ SshTransport::~SshTransport() {
     // waitForReadyRead blockieren → Fenster „keine Rueckmeldung".
     if (m_proc.state() != QProcess::NotRunning) {
         m_proc.kill();
-        m_proc.waitForFinished(3000);
+        m_proc.waitForFinished(500); // kurz genug fuer GUI-Kontext
     }
 }
 
@@ -190,6 +190,7 @@ QVariantMap SshTransport::parseRow(const QString& rowLine) {
 QueryResult SshTransport::send(const Command& cmd) {
     QueryResult r;
     if (m_proc.state() != QProcess::Running) {
+        m_open = false; // Link tot → close() skippt das „quit"
         r.code = -5;
         r.message = QStringLiteral("connection lost — reconnect");
         return r;
@@ -225,6 +226,7 @@ QueryResult SshTransport::send(const Command& cmd) {
         }
         if (!m_proc.waitForReadyRead(15000)) {
             r.code = -6;
+            m_open = false; // 15 s keine Antwort → Link als tot markieren
             // Diagnose aus stderr anhängen (Permission denied / Ban /
             // Prozess-Exit) — sonst bleibt nur ein nichtssagender Timeout.
             QString err =
