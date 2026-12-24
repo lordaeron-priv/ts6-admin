@@ -2,6 +2,7 @@
 
 #include <QHeaderView>
 #include <QLineEdit>
+#include <QPointer>
 #include <QTableWidget>
 #include <QVBoxLayout>
 #include <QHBoxLayout>
@@ -55,29 +56,36 @@ PermOverviewDialog::PermOverviewDialog(QuerySession* session, int cid,
 
 void PermOverviewDialog::load() {
     const int sid = m_session->currentSid();
+    // Modal-Dialog kann vor Antwort-Eingang geschlossen werden → Guard
+    const QPointer<PermOverviewDialog> self(this);
     // Erst permid→Name-Map (permoverview liefert nur numerische p=)
     m_session->exec(
         Command(QStringLiteral("permissionlist"), sid),
-        [this, sid](const QueryResult& r) {
+        [self, sid](const QueryResult& r) {
+            if (!self)
+                return;
             if (r.ok()) {
-                m_permNames.clear();
+                self->m_permNames.clear();
                 for (const auto& row : r.rows) {
                     const QString id =
                         row.value(QStringLiteral("permid")).toString();
                     const QString n =
                         row.value(QStringLiteral("permname")).toString();
                     if (!id.isEmpty() && !n.isEmpty())
-                        m_permNames.insert(id, n);
+                        self->m_permNames.insert(id, n);
                 }
             }
-            m_session->exec(
+            self->m_session->exec(
                 Command(QStringLiteral("permoverview"), sid)
-                    .param(QStringLiteral("cid"), QString::number(m_cid))
-                    .param(QStringLiteral("cldbid"), QString::number(m_cldbid))
+                    .param(QStringLiteral("cid"), QString::number(self->m_cid))
+                    .param(QStringLiteral("cldbid"),
+                           QString::number(self->m_cldbid))
                     .param(QStringLiteral("permid"), QStringLiteral("0")),
-                [this](const QueryResult& r2) {
+                [self](const QueryResult& r2) {
+                    if (!self)
+                        return;
                     if (r2.ok())
-                        fill(r2.rows);
+                        self->fill(r2.rows);
                 });
         });
 }

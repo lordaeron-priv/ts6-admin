@@ -4,6 +4,7 @@
 #include <QHeaderView>
 #include <QLabel>
 #include <QMessageBox>
+#include <QPointer>
 #include <QPushButton>
 #include <QTableWidget>
 #include <QVBoxLayout>
@@ -57,11 +58,15 @@ ServerSettingsDialog::ServerSettingsDialog(QuerySession* session, int sid,
 }
 
 void ServerSettingsDialog::load() {
+    // Modal-Dialog kann vor Antwort-Eingang geschlossen werden → Guard
+    const QPointer<ServerSettingsDialog> self(this);
     m_session->exec(Command(QStringLiteral("serverinfo"), m_sid),
-                    [this](const QueryResult& r) {
+                    [self](const QueryResult& r) {
+                        if (!self)
+                            return;
                         if (!r.ok()) {
                             QMessageBox::warning(
-                                this, tr("serverinfo"),
+                                self, tr("serverinfo"),
                                 tr("Fehler %1: %2").arg(r.code).arg(r.message));
                             return;
                         }
@@ -70,16 +75,16 @@ void ServerSettingsDialog::load() {
                         const QVariantMap row = r.rows.first();
                         QStringList keys = row.keys();
                         keys.sort();
-                        m_grid->setUpdatesEnabled(false);
-                        auto* hh = m_grid->horizontalHeader();
+                        self->m_grid->setUpdatesEnabled(false);
+                        auto* hh = self->m_grid->horizontalHeader();
                         const auto m0 = hh->sectionResizeMode(0);
                         hh->setSectionResizeMode(0, QHeaderView::Fixed);
-                        m_grid->setRowCount(keys.size());
-                        m_orig.clear();
+                        self->m_grid->setRowCount(keys.size());
+                        self->m_orig.clear();
                         for (int i = 0; i < keys.size(); ++i) {
                             const QString& k = keys[i];
                             const QString v = row.value(k).toString();
-                            m_orig.insert(k, v);
+                            self->m_orig.insert(k, v);
                             auto* ki = new QTableWidgetItem(k);
                             ki->setFlags(ki->flags() & ~Qt::ItemIsEditable);
                             auto* vi = new QTableWidgetItem(v);
@@ -90,11 +95,11 @@ void ServerSettingsDialog::load() {
                                 vi->setFlags(vi->flags() & ~Qt::ItemIsEditable);
                                 vi->setBackground(QColor(240, 240, 240));
                             }
-                            m_grid->setItem(i, 0, ki);
-                            m_grid->setItem(i, 1, vi);
+                            self->m_grid->setItem(i, 0, ki);
+                            self->m_grid->setItem(i, 1, vi);
                         }
                         hh->setSectionResizeMode(0, m0);
-                        m_grid->setUpdatesEnabled(true);
+                        self->m_grid->setUpdatesEnabled(true);
                     });
 }
 
@@ -116,11 +121,14 @@ void ServerSettingsDialog::apply() {
                                  tr("Keine Änderungen."));
         return;
     }
-    m_session->exec(c, [this](const QueryResult& r) {
+    const QPointer<ServerSettingsDialog> self(this);
+    m_session->exec(c, [self](const QueryResult& r) {
+        if (!self)
+            return;
         if (r.ok())
-            load();
+            self->load();
         else
-            QMessageBox::warning(this, tr("serveredit"),
+            QMessageBox::warning(self, tr("serveredit"),
                                  tr("Fehler %1: %2").arg(r.code).arg(r.message));
     });
 }

@@ -486,12 +486,9 @@ QList<QStandardItem*> MainWindow::orderSiblings(
     for (const auto& c : ordered) {
         auto* name = new QStandardItem(
             c.value(QStringLiteral("channel_name")).toString());
-        auto* id = new QStandardItem(c.value(QStringLiteral("cid")).toString());
         name->setData(c, Qt::UserRole);
         name->setData(QStringLiteral("channel"), Qt::UserRole + 1);
-        id->setFlags(id->flags() & ~Qt::ItemIsEditable);
         items.append(name);
-        (void)id; // ID-Spalte wird beim Einfügen befüllt (s. rebuildTree)
     }
     return items;
 }
@@ -564,6 +561,9 @@ void MainWindow::rebuildTree() {
     QStandardItem* sel = selType == QStringLiteral("client")
                              ? byClid.value(selId)
                              : byCid.value(selId, root);
+    // Markierter Client kann zwischenzeitlich offline sein → Root
+    if (!sel)
+        sel = root;
     m_tree->setCurrentIndex(sel->index().siblingAtColumn(0));
     m_tree->setUpdatesEnabled(true);
 }
