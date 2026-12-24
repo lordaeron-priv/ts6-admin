@@ -4,11 +4,11 @@
 ;   - serverquerydocs\ (Command-Registry fuer Konsole/Autocomplete)
 ; Voraussetzung: build.bat ausfuehren (windeployqt legt DLLs+Plugins neben exe)
 ; Kompilieren: ISCC.exe ts6admin_setup.iss -> output\ts6admin_setup_<v>.exe
-; TODO: VC++-Runtime — entweder vcredist-Check im Setup oder private Kopien
-;      
+; VC++-Runtime: private Kopien — build.bat kopiert %VCToolsRedistDir%x64\
+; Microsoft.VC*.CRT\*.dll neben die exe → hier via *.dll-Pattern enthalten
 
 #define SRC "..\build\app\Release"
-#define VER "0.1.32" ; Sync mit APP_VERSION in app/CMakeLists.txt halten!
+#define VER "0.2.0-rc1" ; Sync mit APP_VERSION in app/CMakeLists.txt halten!
 
 [Setup]
 AppId={{7E3A2F41-9B5C-4D8E-A2F1-6C4D8E5A9B02}

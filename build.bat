@@ -22,5 +22,11 @@ if exist "%~dp0build\app\%CFG%\ts6admin.exe" (
     xcopy /E /I /Y /Q "%~dp0resources\serverquerydocs" "%~dp0build\app\%CFG%\serverquerydocs" >nul
   )
   rem .qm-Dateien (i18n) liegen durch qt_add_translations bereits neben der exe
+  rem MSVC-CRT privat beilegen — Rechner ohne vcredist-2015+ kriegen sonst
+  rem "vcruntime140.dll nicht gefunden". VCToolsRedistDir kommt aus vcvars64.
+  rem Das .iss packt alle {SRC}\*.dll automatisch mit.
+  for /d %%D in ("%VCToolsRedistDir%x64\Microsoft.VC*.CRT") do (
+    xcopy /Y /Q "%%D\*.dll" "%~dp0build\app\%CFG%\" >nul
+  )
 )
 echo === %CFG% fertig: %~dp0build\app\%CFG%\ts6admin.exe ===
