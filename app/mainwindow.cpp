@@ -26,6 +26,7 @@
 #include <QMenuBar>
 #include <QCloseEvent>
 #include <QCoreApplication>
+#include <QDateTime>
 #include <QDropEvent>
 #include <QMessageBox>
 #include <QMimeData>
@@ -242,6 +243,23 @@ MainWindow::MainWindow(const CommandRegistry* reg, QWidget* parent)
     m_reloadTimer.setInterval(400);
     connect(&m_reloadTimer, &QTimer::timeout, this,
             [this] { m_session->reloadServerData(); });
+
+    // GUI-Loop-Watchdog: Timer-Verspaetung misst Eventloop-Blockierung.
+    // Meldet Stalls >1,5 s in der Konsole (NR-Freeze-Diagnose).
+    {
+        auto* wd = new QTimer(this);
+        auto* last = new qint64(QDateTime::currentMSecsSinceEpoch());
+        wd->setInterval(250);
+        connect(wd, &QTimer::timeout, this, [this, last, wd] {
+            const qint64 now = QDateTime::currentMSecsSinceEpoch();
+            const qint64 span = now - *last;
+            *last = now;
+            if (span - wd->interval() > 1500)
+                m_console->appendLine(
+                    tr("! GUI-Loop blockierte %1 ms").arg(span));
+        });
+        wd->start();
+    }
 
     // --- Signale ---
     connect(actConnect, &QAction::triggered, this, &MainWindow::connectDialog);
