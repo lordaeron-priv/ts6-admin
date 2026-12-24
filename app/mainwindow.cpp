@@ -306,6 +306,18 @@ MainWindow::MainWindow(const CommandRegistry* reg, QWidget* parent)
     connect(m_session, &QuerySession::serverInfoLoaded, this,
             [this](int, const QVariantMap& row) {
                 m_serverInfo = row;
+                // Server-Version in die Statuszeile
+                const QString ver =
+                    row.value(QStringLiteral("virtualserver_version"))
+                        .toString()
+                        .split(QLatin1Char('\n'))
+                        .first()
+                        .trimmed();
+                if (!ver.isEmpty())
+                    m_status->setText(
+                        (m_session->isSsh() ? tr("SSH verbunden")
+                                            : tr("WebQuery verbunden"))
+                        + QStringLiteral(" — ") + ver);
                 // Root-Item kann vor serverinfo gebaut worden sein →
                 // Name/Props nachziehen, sonst leere Details am Root
                 if (auto* root = m_model->item(0)) {
