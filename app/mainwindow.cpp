@@ -398,6 +398,10 @@ MainWindow::MainWindow(const CommandRegistry* reg, QWidget* parent)
                 m_console->appendLine(
                     tr("! Callback „%1“ dauerte %2 ms").arg(name).arg(ms));
             });
+    connect(m_perms, &PermissionsWidget::diagLine, this,
+            [this](const QString& m) {
+                m_console->appendLine(QStringLiteral("! ") + m);
+            });
     connect(m_session, &QuerySession::commandFailed, this,
             [this](const QString& name, int code, const QString& msg) {
                 m_console->appendLine(

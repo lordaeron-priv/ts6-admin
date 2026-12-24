@@ -18,6 +18,9 @@ public:
     explicit PermissionsWidget(QuerySession* session, QWidget* parent = nullptr);
     void reload();
 
+signals:
+    void diagLine(const QString& msg); // NR-Diagnose → Konsole
+
 private:
     enum Scope { ServerGroup = 0, ClientDb, Channel, ChannelGroup, ChannelClient };
 

@@ -4,6 +4,7 @@
 #include <QComboBox>
 #include <QDialog>
 #include <QDialogButtonBox>
+#include <QElapsedTimer>
 #include <QFormLayout>
 #include <QHeaderView>
 #include <QInputDialog>
@@ -355,6 +356,8 @@ void PermissionsWidget::fillGrid() {
     const auto vMode = vh->sectionResizeMode();
     hh->setSectionResizeMode(QHeaderView::Fixed);
     vh->setSectionResizeMode(QHeaderView::Fixed);
+    QElapsedTimer seg;
+    seg.start();
     // Perm-Namen-Quelle: permissionlist ∪ gefundene permsids (Homebase-Lücke)
     QStringList names = m_permNames;
     QSet<QString> seen(names.begin(), names.end());
@@ -372,6 +375,7 @@ void PermissionsWidget::fillGrid() {
                                    }),
                     names.end());
     names.sort();
+    const qint64 tNames = seg.elapsed();
 
     // Spaltentitel aus Entities-Liste rekonstruieren
     QStringList headers;
@@ -383,6 +387,7 @@ void PermissionsWidget::fillGrid() {
     m_grid->setRowCount(names.size());
     m_grid->setColumnCount(headers.size());
     m_grid->setHorizontalHeaderLabels(headers);
+    const qint64 tReset = seg.elapsed();
 
     for (int r = 0; r < names.size(); ++r) {
         auto* hi = new QTableWidgetItem(names[r]);
@@ -416,10 +421,22 @@ void PermissionsWidget::fillGrid() {
         }
     }
     (void)ci;
+    const qint64 tCells = seg.elapsed();
     // Header-Modi zurueck → eine einzige Resize-Pass am Ende
     hh->setSectionResizeMode(hMode);
     vh->setSectionResizeMode(vMode);
     m_grid->setUpdatesEnabled(true);
+    const qint64 tTotal = seg.elapsed();
+    if (tTotal > 200)
+        emit diagLine(QStringLiteral(
+                          "fillGrid: namen=%1ms reset=%2ms zellen=%3ms "
+                          "restore=%4ms (rows=%5 cols=%6)")
+                          .arg(tNames)
+                          .arg(tReset - tNames)
+                          .arg(tCells - tReset)
+                          .arg(tTotal - tCells)
+                          .arg(names.size())
+                          .arg(headers.size()));
 }
 
 void PermissionsWidget::editCell(int row, int col) {
