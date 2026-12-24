@@ -70,6 +70,10 @@ void ServerSettingsDialog::load() {
                         const QVariantMap row = r.rows.first();
                         QStringList keys = row.keys();
                         keys.sort();
+                        m_grid->setUpdatesEnabled(false);
+                        auto* hh = m_grid->horizontalHeader();
+                        const auto m0 = hh->sectionResizeMode(0);
+                        hh->setSectionResizeMode(0, QHeaderView::Fixed);
                         m_grid->setRowCount(keys.size());
                         m_orig.clear();
                         for (int i = 0; i < keys.size(); ++i) {
@@ -89,6 +93,8 @@ void ServerSettingsDialog::load() {
                             m_grid->setItem(i, 0, ki);
                             m_grid->setItem(i, 1, vi);
                         }
+                        hh->setSectionResizeMode(0, m0);
+                        m_grid->setUpdatesEnabled(true);
                     });
 }
 

@@ -52,6 +52,12 @@ QString StatsWidget::fmtBytes(qint64 b) {
 void StatsWidget::addSection(const QString& title,
                              const QList<QPair<QString, QString>>& kv) {
     const int r0 = m_grid->rowCount();
+    // ResizeToContents → Fixed waehrend Fuellung (O(n²)-Geometrie)
+    auto* hh = m_grid->horizontalHeader();
+    const auto m0 = hh->sectionResizeMode(0);
+    const auto m1 = hh->sectionResizeMode(1);
+    hh->setSectionResizeMode(0, QHeaderView::Fixed);
+    hh->setSectionResizeMode(1, QHeaderView::Fixed);
     m_grid->insertRow(r0);
     auto* hdr = new QTableWidgetItem(title);
     hdr->setBackground(QColor(40, 60, 100));
@@ -69,6 +75,8 @@ void StatsWidget::addSection(const QString& title,
         m_grid->setItem(r, 0, ki);
         m_grid->setItem(r, 1, vi);
     }
+    hh->setSectionResizeMode(0, m0);
+    hh->setSectionResizeMode(1, m1);
 }
 
 void StatsWidget::reload() {

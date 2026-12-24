@@ -158,6 +158,11 @@ void FilesWidget::loadFiles() {
                 return;
             }
             m_files->setUpdatesEnabled(false);
+            auto* fh = m_files->horizontalHeader();
+            const auto fm0 = fh->sectionResizeMode(0);
+            const auto fm2 = fh->sectionResizeMode(2);
+            const auto fm3 = fh->sectionResizeMode(3);
+            fh->setSectionResizeMode(QHeaderView::Fixed);
             m_files->setRowCount(r.rows.size());
             for (int i = 0; i < r.rows.size(); ++i) {
                 const auto& f = r.rows[i];
@@ -184,6 +189,9 @@ void FilesWidget::loadFiles() {
                                     QStringLiteral("dd.MM.yy HH:mm"))
                               : QString()));
             }
+            fh->setSectionResizeMode(0, fm0);
+            fh->setSectionResizeMode(2, fm2);
+            fh->setSectionResizeMode(3, fm3);
             m_files->setUpdatesEnabled(true);
             m_status->setText(tr("%1 Einträge").arg(r.rows.size()));
         });

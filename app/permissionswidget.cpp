@@ -345,8 +345,16 @@ void PermissionsWidget::loadPerms() {
 
 void PermissionsWidget::fillGrid() {
     // grosses Grid (Perms × Entities) — Updates aus, sonst triggert
-    // jede Zelle Layout/Paint -> spuerbarer GUI-Stall beim Fuellen
+    // jede Zelle Layout/Paint. Zusaetzlich Header-Modi temporaer auf
+    // Fixed: ResizeToContents loest pro setItem eine Geometrie-
+    // Neuberechnung aus → O(n²) → ~6 s Stall (gemessen!).
     m_grid->setUpdatesEnabled(false);
+    auto* hh = m_grid->horizontalHeader();
+    auto* vh = m_grid->verticalHeader();
+    const auto hMode = hh->sectionResizeMode();
+    const auto vMode = vh->sectionResizeMode();
+    hh->setSectionResizeMode(QHeaderView::Fixed);
+    vh->setSectionResizeMode(QHeaderView::Fixed);
     // Perm-Namen-Quelle: permissionlist ∪ gefundene permsids (Homebase-Lücke)
     QStringList names = m_permNames;
     QSet<QString> seen(names.begin(), names.end());
@@ -408,6 +416,9 @@ void PermissionsWidget::fillGrid() {
         }
     }
     (void)ci;
+    // Header-Modi zurueck → eine einzige Resize-Pass am Ende
+    hh->setSectionResizeMode(hMode);
+    vh->setSectionResizeMode(vMode);
     m_grid->setUpdatesEnabled(true);
 }
 

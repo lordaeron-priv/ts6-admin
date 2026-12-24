@@ -99,6 +99,9 @@ void PermOverviewDialog::fill(const QList<QVariantMap>& rows) {
               });
 
     m_grid->setUpdatesEnabled(false);
+    auto* hh = m_grid->horizontalHeader();
+    const auto m0 = hh->sectionResizeMode(0);
+    hh->setSectionResizeMode(0, QHeaderView::Fixed);
     m_grid->setRowCount(sorted.size());
     for (int i = 0; i < sorted.size(); ++i) {
         const auto& r = sorted[i];
@@ -128,5 +131,6 @@ void PermOverviewDialog::fill(const QList<QVariantMap>& rows) {
             m_grid->setItem(i, c, it);
         }
     }
+    hh->setSectionResizeMode(0, m0);
     m_grid->setUpdatesEnabled(true);
 }

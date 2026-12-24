@@ -1021,12 +1021,16 @@ void MainWindow::showDetail(const QVariantMap& props) {
     QStringList keys = props.keys();
     keys.sort();
     m_detail->setUpdatesEnabled(false);
+    auto* dh = m_detail->horizontalHeader();
+    const auto dm0 = dh->sectionResizeMode(0);
+    dh->setSectionResizeMode(0, QHeaderView::Fixed);
     m_detail->setRowCount(keys.size());
     for (int i = 0; i < keys.size(); ++i) {
         m_detail->setItem(i, 0, new QTableWidgetItem(keys[i]));
         m_detail->setItem(
             i, 1, new QTableWidgetItem(props.value(keys[i]).toString()));
     }
+    dh->setSectionResizeMode(0, dm0);
     m_detail->setUpdatesEnabled(true);
 }
 
