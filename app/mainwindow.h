@@ -5,6 +5,9 @@
 #include "query/commandregistry.h"
 #include <QMainWindow>
 #include <QTimer>
+#include <QHash>
+#include <QSet>
+#include <functional>
 
 class QTreeView;
 class QStandardItemModel;
@@ -51,6 +54,8 @@ private:
     QList<QStandardItem*> orderSiblings(const QList<QVariantMap>& chans,
                                         const QString& pid);
     QList<QVariantMap> orderedChannels(const QString& pid) const;
+    void activateCurrentTab();
+    void logIfSlow(const QString& what, qint64 ms) const;
 
     const CommandRegistry* m_registry;
     ProfileStore m_store;
@@ -81,4 +86,9 @@ private:
     QList<QVariantMap> m_channels, m_clients, m_servers;
     QVariantMap m_serverInfo;
     QTimer m_reloadTimer;
+
+    // Lazy-Tab-Loading: Widget→Loader; m_cleanTabs = seit letztem
+    // serverinfo bereits geladene Tabs (Rest laedt bei Aktivierung)
+    QHash<QWidget*, std::function<void()>> m_tabLoaders;
+    QSet<QWidget*> m_cleanTabs;
 };

@@ -3,6 +3,8 @@
 #include "../transport/sshtransport.h"
 #include "../transport/webquerytransport.h"
 
+#include <QElapsedTimer>
+
 QuerySession::QuerySession(QObject* parent) : QObject(parent) {}
 
 QuerySession::~QuerySession() { disconnect(); }
@@ -84,15 +86,26 @@ qint64 QuerySession::exec(const Command& c,
         return -1;
     }
     const qint64 id = m_worker->submit(c);
-    if (cb)
+    if (cb) {
         m_pending.insert(id, std::move(cb));
+        m_pendingName.insert(id, c.name);
+    }
     return id;
 }
 
 void QuerySession::onResult(qint64 id, const QueryResult& r) {
     const auto cb = m_pending.take(id);
-    if (cb)
+    const QString cname = m_pendingName.take(id);
+    if (cb) {
+        QElapsedTimer t;
+        t.start();
         cb(r);
+        const qint64 ms = t.elapsed();
+        if (ms > 100)
+            emit slowCallback(cname.isEmpty() ? QStringLiteral("?")
+                                              : cname,
+                              ms);
+    }
     emit resultReady(id, r);
     // error 1024 invalid serverID → vServer-Bindung weg (Snapshot-Deploy,
     // Neustart). Einmalig neu binden; Sperre via m_autoRebound, die erst

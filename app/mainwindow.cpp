@@ -28,6 +28,7 @@
 #include <QCoreApplication>
 #include <QDateTime>
 #include <QDropEvent>
+#include <QElapsedTimer>
 #include <QMessageBox>
 #include <QMimeData>
 #include <QProcess>
@@ -194,6 +195,23 @@ MainWindow::MainWindow(const CommandRegistry* reg, QWidget* parent)
     m_misc = new MiscWidget(m_session, this);
     m_tabs->addTab(m_misc, tr("Sonstiges"));
 
+    // Lazy-Tab-Loading: Tabs laden ihre Daten erst beim ersten
+    // Anzeigen (nach serverinfo markieren wir alle als „dirty" —
+    // activateCurrentTab laedt nur den sichtbaren neu).
+    m_tabLoaders = {
+        {m_stats, [this] { m_stats->reload(); }},
+        {m_server, [this] { m_server->reload(); }},
+        {m_perms, [this] { m_perms->reload(); }},
+        {m_groups, [this] { m_groups->reload(); }},
+        {m_bansTokens, [this] { m_bansTokens->reload(); }},
+        {m_maint, [this] { m_maint->reload(); }},
+        {m_files, [this] { m_files->reload(); }},
+        {m_userDb, [this] { m_userDb->reload(); }},
+        {m_misc, [this] { m_misc->reload(); }},
+    };
+    connect(m_tabs, &QTabWidget::currentChanged, this,
+            [this](int) { activateCurrentTab(); });
+
     // --- Konsole (mit sichtbarer Überschrift) ---
     m_console = new QueryConsole(m_registry, this);
     auto* consoleBox = new QWidget(this);
@@ -314,12 +332,18 @@ MainWindow::MainWindow(const CommandRegistry* reg, QWidget* parent)
     connect(m_session, &QuerySession::channelsLoaded, this,
             [this](int, const QList<QVariantMap>& rows) {
                 m_channels = rows;
+                QElapsedTimer t;
+                t.start();
                 rebuildTree();
+                logIfSlow(QStringLiteral("rebuildTree"), t.elapsed());
             });
     connect(m_session, &QuerySession::clientsLoaded, this,
             [this](int, const QList<QVariantMap>& rows) {
                 m_clients = rows;
+                QElapsedTimer t;
+                t.start();
                 rebuildTree();
+                logIfSlow(QStringLiteral("rebuildTree"), t.elapsed());
             });
     connect(m_session, &QuerySession::serverInfoLoaded, this,
             [this](int, const QVariantMap& row) {
@@ -353,16 +377,10 @@ MainWindow::MainWindow(const CommandRegistry* reg, QWidget* parent)
                             cur.siblingAtColumn(0)) == root)
                         showDetail(row);
                 }
-                // Serverwechsel → Admin-Tabs aktualisieren
-                m_perms->reload();
-                m_groups->reload();
-                m_bansTokens->reload();
-                m_maint->reload();
-                m_files->reload();
-                m_stats->reload();
-                m_server->reload();
-                m_userDb->reload();
-                m_misc->reload();
+                // Serverwechsel/neue serverinfo → alle Tabs dirty;
+                // nur der aktuell sichtbare laedt sofort (Lazy-Load)
+                m_cleanTabs.clear();
+                activateCurrentTab();
             });
     connect(m_session, &QuerySession::notifyEvent, this, [this](const QString& l) {
         m_console->appendLine(QStringLiteral("< ") + l);
@@ -374,6 +392,11 @@ MainWindow::MainWindow(const CommandRegistry* reg, QWidget* parent)
     connect(m_session, &QuerySession::linkError, this,
             [this](const QString& m) {
                 m_console->appendLine(QStringLiteral("! ") + m);
+            });
+    connect(m_session, &QuerySession::slowCallback, this,
+            [this](const QString& name, qint64 ms) {
+                m_console->appendLine(
+                    tr("! Callback „%1“ dauerte %2 ms").arg(name).arg(ms));
             });
     connect(m_session, &QuerySession::commandFailed, this,
             [this](const QString& name, int code, const QString& msg) {
@@ -434,6 +457,24 @@ void MainWindow::connectDialog() {
 
 void MainWindow::scheduleReload() {
     m_reloadTimer.start();
+}
+
+void MainWindow::logIfSlow(const QString& what, qint64 ms) const {
+    if (ms > 100)
+        m_console->appendLine(tr("! %1 dauerte %2 ms").arg(what).arg(ms));
+}
+
+// Laedt den aktuell sichtbaren Tab — aber nur, wenn er seit dem
+// letzten serverinfo noch „dirty" ist (Lazy-Loading: nicht-sichtbare
+// Tabs werden gar nicht erst geladen).
+void MainWindow::activateCurrentTab() {
+    QWidget* w = m_tabs->currentWidget();
+    const auto it = m_tabLoaders.constFind(w);
+    if (it == m_tabLoaders.constEnd())
+        return; // Details-Tab hat keinen Loader
+    if (!m_cleanTabs.remove(w))
+        return; // schon geladen
+    it.value()();
 }
 
 // Echte Sibling-Reihenfolge: channel_order enthält die cid des
