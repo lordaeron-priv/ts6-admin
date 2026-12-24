@@ -53,6 +53,9 @@ QWidget* GroupsWidget::buildPane(GroupPane& p, bool server) {
     // Spalte 3: Auswahl-Quelle (bei Channel-Gruppen + Channel-Wahl)
     p.channelLabel = new QLabel(tr("Channel:"), w);
     p.channel = new QComboBox(w);
+    // Breite am laengsten Eintrag ausrichten — sonst gequetscht
+    p.channel->setSizeAdjustPolicy(QComboBox::AdjustToContents);
+    p.channel->setMinimumWidth(200);
     p.channelLabel->setVisible(!server);
     p.channel->setVisible(!server);
     auto* pickBox = new QVBoxLayout;

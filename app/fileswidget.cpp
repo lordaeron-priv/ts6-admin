@@ -18,6 +18,9 @@
 FilesWidget::FilesWidget(QuerySession* session, QWidget* parent)
     : QWidget(parent), m_session(session) {
     m_chanBox = new QComboBox(this);
+    // Breite am laengsten Eintrag ausrichten — sonst gequetscht
+    m_chanBox->setSizeAdjustPolicy(QComboBox::AdjustToContents);
+    m_chanBox->setMinimumWidth(220);
     m_pathLabel = new QLabel(QStringLiteral("/"), this);
     m_status = new QLabel(this);
     m_status->setStyleSheet(QStringLiteral("color:#888;font-size:11px;"));
