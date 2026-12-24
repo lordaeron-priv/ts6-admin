@@ -55,7 +55,6 @@ private:
                                         const QString& pid);
     QList<QVariantMap> orderedChannels(const QString& pid) const;
     void activateCurrentTab();
-    void logIfSlow(const QString& what, qint64 ms) const;
 
     const CommandRegistry* m_registry;
     ProfileStore m_store;

@@ -26,9 +26,7 @@
 #include <QMenuBar>
 #include <QCloseEvent>
 #include <QCoreApplication>
-#include <QDateTime>
 #include <QDropEvent>
-#include <QElapsedTimer>
 #include <QMessageBox>
 #include <QMimeData>
 #include <QProcess>
@@ -262,23 +260,6 @@ MainWindow::MainWindow(const CommandRegistry* reg, QWidget* parent)
     connect(&m_reloadTimer, &QTimer::timeout, this,
             [this] { m_session->reloadServerData(); });
 
-    // GUI-Loop-Watchdog: Timer-Verspaetung misst Eventloop-Blockierung.
-    // Meldet Stalls >1,5 s in der Konsole (NR-Freeze-Diagnose).
-    {
-        auto* wd = new QTimer(this);
-        auto* last = new qint64(QDateTime::currentMSecsSinceEpoch());
-        wd->setInterval(250);
-        connect(wd, &QTimer::timeout, this, [this, last, wd] {
-            const qint64 now = QDateTime::currentMSecsSinceEpoch();
-            const qint64 span = now - *last;
-            *last = now;
-            if (span - wd->interval() > 1500)
-                m_console->appendLine(
-                    tr("! GUI-Loop blockierte %1 ms").arg(span));
-        });
-        wd->start();
-    }
-
     // --- Signale ---
     connect(actConnect, &QAction::triggered, this, &MainWindow::connectDialog);
     connect(m_reloadAct, &QAction::triggered, this,
@@ -332,18 +313,12 @@ MainWindow::MainWindow(const CommandRegistry* reg, QWidget* parent)
     connect(m_session, &QuerySession::channelsLoaded, this,
             [this](int, const QList<QVariantMap>& rows) {
                 m_channels = rows;
-                QElapsedTimer t;
-                t.start();
                 rebuildTree();
-                logIfSlow(QStringLiteral("rebuildTree"), t.elapsed());
             });
     connect(m_session, &QuerySession::clientsLoaded, this,
             [this](int, const QList<QVariantMap>& rows) {
                 m_clients = rows;
-                QElapsedTimer t;
-                t.start();
                 rebuildTree();
-                logIfSlow(QStringLiteral("rebuildTree"), t.elapsed());
             });
     connect(m_session, &QuerySession::serverInfoLoaded, this,
             [this](int, const QVariantMap& row) {
@@ -390,15 +365,6 @@ MainWindow::MainWindow(const CommandRegistry* reg, QWidget* parent)
             scheduleReload();
     });
     connect(m_session, &QuerySession::linkError, this,
-            [this](const QString& m) {
-                m_console->appendLine(QStringLiteral("! ") + m);
-            });
-    connect(m_session, &QuerySession::slowCallback, this,
-            [this](const QString& name, qint64 ms) {
-                m_console->appendLine(
-                    tr("! Callback „%1“ dauerte %2 ms").arg(name).arg(ms));
-            });
-    connect(m_perms, &PermissionsWidget::diagLine, this,
             [this](const QString& m) {
                 m_console->appendLine(QStringLiteral("! ") + m);
             });
@@ -461,11 +427,6 @@ void MainWindow::connectDialog() {
 
 void MainWindow::scheduleReload() {
     m_reloadTimer.start();
-}
-
-void MainWindow::logIfSlow(const QString& what, qint64 ms) const {
-    if (ms > 100)
-        m_console->appendLine(tr("! %1 dauerte %2 ms").arg(what).arg(ms));
 }
 
 // Laedt den aktuell sichtbaren Tab — aber nur, wenn er seit dem

@@ -4,7 +4,6 @@
 #include <QComboBox>
 #include <QDialog>
 #include <QDialogButtonBox>
-#include <QElapsedTimer>
 #include <QFormLayout>
 #include <QHeaderView>
 #include <QInputDialog>
@@ -325,8 +324,6 @@ void PermissionsWidget::loadPerms() {
     for (int col = 0; col < m_colCtx.size(); ++col) {
         m_session->exec(listPermCmd(m_colCtx[col]),
                         [this, col, remaining](const QueryResult& r) {
-                            QElapsedTimer t;
-                            t.start();
                             if (r.ok())
                                 for (const auto& row : r.rows) {
                                     QString n = row
@@ -338,20 +335,10 @@ void PermissionsWidget::loadPerms() {
                                                 .toString();
                                     m_colPerms[col].insert(n, row);
                                 }
-                            const qint64 tIns = t.elapsed();
                             if (--(*remaining) == 0) {
                                 m_loading = false;
                                 fillGrid();
                             }
-                            const qint64 tAll = t.elapsed();
-                            if (tAll > 200)
-                                emit diagLine(QStringLiteral(
-                                    "permcb col=%1: ins=%2ms fill=%3ms "
-                                    "rows=%4")
-                                    .arg(col)
-                                    .arg(tIns)
-                                    .arg(tAll - tIns)
-                                    .arg(r.rows.size()));
                         });
     }
 }
@@ -366,8 +353,6 @@ void PermissionsWidget::fillGrid() {
     auto* vh = m_grid->verticalHeader();
     hh->setSectionResizeMode(QHeaderView::Fixed);
     vh->setSectionResizeMode(QHeaderView::Fixed);
-    QElapsedTimer seg;
-    seg.start();
     // Perm-Namen-Quelle: permissionlist ∪ gefundene permsids (Homebase-Lücke)
     QStringList names = m_permNames;
     QSet<QString> seen(names.begin(), names.end());
@@ -385,7 +370,6 @@ void PermissionsWidget::fillGrid() {
                                    }),
                     names.end());
     names.sort();
-    const qint64 tNames = seg.elapsed();
 
     // Spaltentitel aus Entities-Liste rekonstruieren
     QStringList headers;
@@ -397,7 +381,6 @@ void PermissionsWidget::fillGrid() {
     m_grid->setRowCount(names.size());
     m_grid->setColumnCount(headers.size());
     m_grid->setHorizontalHeaderLabels(headers);
-    const qint64 tReset = seg.elapsed();
 
     for (int r = 0; r < names.size(); ++r) {
         auto* hi = new QTableWidgetItem(names[r]);
@@ -431,22 +414,10 @@ void PermissionsWidget::fillGrid() {
         }
     }
     (void)ci;
-    const qint64 tCells = seg.elapsed();
     // Header-Modi zurueck → eine einzige Resize-Pass am Ende
     hh->setSectionResizeMode(QHeaderView::ResizeToContents);
     vh->setSectionResizeMode(QHeaderView::ResizeToContents);
     m_grid->setUpdatesEnabled(true);
-    const qint64 tTotal = seg.elapsed();
-    if (tTotal > 200)
-        emit diagLine(QStringLiteral(
-                          "fillGrid: namen=%1ms reset=%2ms zellen=%3ms "
-                          "restore=%4ms (rows=%5 cols=%6)")
-                          .arg(tNames)
-                          .arg(tReset - tNames)
-                          .arg(tCells - tReset)
-                          .arg(tTotal - tCells)
-                          .arg(names.size())
-                          .arg(headers.size()));
 }
 
 void PermissionsWidget::editCell(int row, int col) {
