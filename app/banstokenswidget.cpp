@@ -21,7 +21,6 @@ static void fillTable(QTableWidget* t, const QList<QVariantMap>& rows,
                       const QStringList& cols) {
     t->setUpdatesEnabled(false); // Batch-Fuellung ohne Paint-Storm
     auto* hh = t->horizontalHeader();
-    const auto mode = hh->sectionResizeMode();
     hh->setSectionResizeMode(QHeaderView::Fixed);
     t->setRowCount(rows.size());
     for (int i = 0; i < rows.size(); ++i)
@@ -38,7 +37,7 @@ static void fillTable(QTableWidget* t, const QList<QVariantMap>& rows,
             it->setFlags(it->flags() & ~Qt::ItemIsEditable);
             t->setItem(i, c, it);
         }
-    hh->setSectionResizeMode(mode);
+    hh->setSectionResizeMode(QHeaderView::ResizeToContents);
     t->setUpdatesEnabled(true);
 }
 
