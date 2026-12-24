@@ -56,10 +56,26 @@ QString SshTransport::askpassPath(const QString& password) {
     // sofort wieder geloescht (Inhalt = Klartext-Passwort -> kurzlebig halten).
 #ifdef Q_OS_WIN
     const QString name = QStringLiteral("ts6admin_askpass.cmd");
-    const QString body = QStringLiteral("@echo %1\n").arg(password);
+    // cmd.exe-Escaping: erst ^ (eigene Escapes wuerden sonst verdoppelt),
+    // dann %, dann Metazeichen — sonst zerbricht das echo oder & haengt
+    // gar ein zweites Kommando an.
+    QString esc = password;
+    esc.replace(QLatin1Char('^'), QStringLiteral("^^"))
+        .replace(QLatin1Char('%'), QStringLiteral("%%"))
+        .replace(QLatin1Char('&'), QStringLiteral("^&"))
+        .replace(QLatin1Char('|'), QStringLiteral("^|"))
+        .replace(QLatin1Char('<'), QStringLiteral("^<"))
+        .replace(QLatin1Char('>'), QStringLiteral("^>"))
+        .replace(QLatin1Char('('), QStringLiteral("^("))
+        .replace(QLatin1Char(')'), QStringLiteral("^)"))
+        .replace(QLatin1Char('"'), QStringLiteral("^\""));
+    const QString body = QStringLiteral("@echo(%1\r\n").arg(esc);
 #else
     const QString name = QStringLiteral("ts6admin_askpass.sh");
-    const QString body = QStringLiteral("#!/bin/sh\necho '%1'\n").arg(password);
+    QString esc = password;
+    esc.replace(QLatin1Char('\''), QStringLiteral("'\\''"));
+    const QString body =
+        QStringLiteral("#!/bin/sh\necho '%1'\n").arg(esc);
 #endif
     const QString dir =
         QStandardPaths::writableLocation(QStandardPaths::TempLocation);
@@ -91,6 +107,10 @@ bool SshTransport::open() {
     m_proc.start();
     if (!m_proc.waitForStarted(10000)) {
         emit linkError(QStringLiteral("ssh process failed to start"));
+        if (!m_askpassFile.isEmpty()) { // Klartext-Pw nicht liegen lassen
+            QFile::remove(m_askpassFile);
+            m_askpassFile.clear();
+        }
         return false;
     }
 

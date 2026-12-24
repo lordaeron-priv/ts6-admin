@@ -373,7 +373,6 @@ void PermissionsWidget::fillGrid() {
 
     // Spaltentitel aus Entities-Liste rekonstruieren
     QStringList headers;
-    int ci = 0;
     for (int i = 0; i < m_entities->count(); ++i)
         if (m_entities->item(i)->checkState() == Qt::Checked)
             headers << m_entities->item(i)->text();
@@ -413,7 +412,6 @@ void PermissionsWidget::fillGrid() {
             m_grid->setItem(r, c, cell);
         }
     }
-    (void)ci;
     // Header-Modi zurueck → eine einzige Resize-Pass am Ende
     hh->setSectionResizeMode(QHeaderView::ResizeToContents);
     vh->setSectionResizeMode(QHeaderView::ResizeToContents);

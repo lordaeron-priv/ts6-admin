@@ -82,6 +82,8 @@ void TransportWorker::stop() {
 }
 
 qint64 TransportWorker::submit(const Command& cmd) {
+    if (!m_runner)
+        return -1; // Worker stoppt gerade → Anfrage geht sonst verloren
     const qint64 id = m_next++;
     QMetaObject::invokeMethod(m_runner,
                               [this, id, cmd] { m_runner->run(id, cmd); },

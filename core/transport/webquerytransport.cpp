@@ -49,6 +49,9 @@ QueryResult WebQueryTransport::send(const Command& cmd) {
 
     QNetworkRequest req(requestUrl(cmd));
     req.setRawHeader("x-api-key", m_apiKey.toUtf8());
+    // Ohne Limit hing ein toter Request den Worker dauerhaft — alle
+    // folgenden Befehle kamen nie dran (App sah „verbunden" aus).
+    req.setTransferTimeout(15000);
 
     QNetworkReply* reply = m_nam.post(req, QByteArray{});
     QEventLoop loop;

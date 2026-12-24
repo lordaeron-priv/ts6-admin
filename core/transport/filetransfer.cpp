@@ -89,13 +89,22 @@ void FileTransfer::download(const QString& host, quint16 port,
             s->disconnectFromHost();
         }
     });
-    QObject::connect(s, &QTcpSocket::disconnected, s, [s, buf, fired, done] {
-        if (*fired)
-            return;
-        *fired = true;
-        if (done)
-            done(true, *buf, {});
-        delete buf;
-        s->deleteLater();
-    });
+    QObject::connect(s, &QTcpSocket::disconnected, s,
+                     [s, buf, fired, done, size] {
+                         if (*fired)
+                             return;
+                         *fired = true;
+                         // Kurze Antwort = abgebrochener Transfer — nicht
+                         // als Erfolg melden (sonst stille Datenkorruption)
+                         const bool ok = buf->size() >= size;
+                         if (done)
+                             done(ok, ok ? *buf : QByteArray{},
+                                  ok ? QString()
+                                     : QStringLiteral(
+                                           "transfer truncated (%1/%2 bytes)")
+                                           .arg(buf->size())
+                                           .arg(size));
+                         delete buf;
+                         s->deleteLater();
+                     });
 }

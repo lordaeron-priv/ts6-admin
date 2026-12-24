@@ -68,7 +68,17 @@ void QuerySession::disconnect() {
     m_worker->stop();
     m_worker->deleteLater();
     m_worker = nullptr;
+    // Pending-Callbacks nicht still verwerfen: Fehler-Result je offenem
+    // Request, sonst kleben „remaining"-Zaehler in Widgets — z.B. war
+    // der Perms-Tab nach Reconnect mitten im Load dauerhaft tot.
+    const auto pending = m_pending;
     m_pending.clear();
+    QueryResult dead;
+    dead.code = -9;
+    dead.message = QStringLiteral("connection closed");
+    for (const auto& cb : pending)
+        if (cb)
+            cb(dead);
     m_sid = 0;
     emit closed();
 }
@@ -84,6 +94,14 @@ qint64 QuerySession::exec(const Command& c,
         return -1;
     }
     const qint64 id = m_worker->submit(c);
+    if (id < 0) { // Worker im Stop → Callback sofort mit Fehler bedienen
+        QueryResult r;
+        r.code = -10;
+        r.message = QStringLiteral("not connected");
+        if (cb)
+            cb(r);
+        return -1;
+    }
     if (cb)
         m_pending.insert(id, std::move(cb));
     return id;
