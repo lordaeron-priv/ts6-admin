@@ -472,8 +472,9 @@ void MainWindow::activateCurrentTab() {
     const auto it = m_tabLoaders.constFind(w);
     if (it == m_tabLoaders.constEnd())
         return; // Details-Tab hat keinen Loader
-    if (!m_cleanTabs.remove(w))
-        return; // schon geladen
+    if (m_cleanTabs.contains(w))
+        return; // schon geladen seit letztem serverinfo
+    m_cleanTabs.insert(w);
     it.value()();
 }
 
