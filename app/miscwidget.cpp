@@ -21,6 +21,7 @@
 
 static void fillT(QTableWidget* t, const QList<QVariantMap>& rows,
                   const QStringList& cols) {
+    t->setUpdatesEnabled(false);
     t->setRowCount(rows.size());
     for (int i = 0; i < rows.size(); ++i)
         for (int c = 0; c < cols.size(); ++c) {
@@ -36,6 +37,7 @@ static void fillT(QTableWidget* t, const QList<QVariantMap>& rows,
             it->setFlags(it->flags() & ~Qt::ItemIsEditable);
             t->setItem(i, c, it);
         }
+    t->setUpdatesEnabled(true);
 }
 
 static QTableWidget* mkTable(QWidget* p, const QStringList& cols) {

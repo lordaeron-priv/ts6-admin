@@ -157,6 +157,7 @@ void FilesWidget::loadFiles() {
                 m_files->setRowCount(0);
                 return;
             }
+            m_files->setUpdatesEnabled(false);
             m_files->setRowCount(r.rows.size());
             for (int i = 0; i < r.rows.size(); ++i) {
                 const auto& f = r.rows[i];
@@ -183,6 +184,7 @@ void FilesWidget::loadFiles() {
                                     QStringLiteral("dd.MM.yy HH:mm"))
                               : QString()));
             }
+            m_files->setUpdatesEnabled(true);
             m_status->setText(tr("%1 Einträge").arg(r.rows.size()));
         });
 }

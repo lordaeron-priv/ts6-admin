@@ -503,9 +503,12 @@ void MainWindow::rebuildTree() {
         }
     }
 
+    m_tree->setUpdatesEnabled(false);
     m_model->removeRows(0, m_model->rowCount());
-    if (m_channels.isEmpty() && m_clients.isEmpty())
+    if (m_channels.isEmpty() && m_clients.isEmpty()) {
+        m_tree->setUpdatesEnabled(true);
         return;
+    }
 
     auto* root = new QStandardItem(
         m_serverInfo.value(QStringLiteral("virtualserver_name"))
@@ -555,6 +558,7 @@ void MainWindow::rebuildTree() {
                              ? byClid.value(selId)
                              : byCid.value(selId, root);
     m_tree->setCurrentIndex(sel->index().siblingAtColumn(0));
+    m_tree->setUpdatesEnabled(true);
 }
 
 // ---------- Tree-Kontextmenü (Channel/Client-Aktionen) ----------
@@ -974,12 +978,14 @@ void MainWindow::moveChannel(const QString& cid, const QString& newPid,
 void MainWindow::showDetail(const QVariantMap& props) {
     QStringList keys = props.keys();
     keys.sort();
+    m_detail->setUpdatesEnabled(false);
     m_detail->setRowCount(keys.size());
     for (int i = 0; i < keys.size(); ++i) {
         m_detail->setItem(i, 0, new QTableWidgetItem(keys[i]));
         m_detail->setItem(
             i, 1, new QTableWidgetItem(props.value(keys[i]).toString()));
     }
+    m_detail->setUpdatesEnabled(true);
 }
 
 // ---------- Drag&Drop + Geometrie ----------

@@ -344,6 +344,9 @@ void PermissionsWidget::loadPerms() {
 }
 
 void PermissionsWidget::fillGrid() {
+    // grosses Grid (Perms × Entities) — Updates aus, sonst triggert
+    // jede Zelle Layout/Paint -> spuerbarer GUI-Stall beim Fuellen
+    m_grid->setUpdatesEnabled(false);
     // Perm-Namen-Quelle: permissionlist ∪ gefundene permsids (Homebase-Lücke)
     QStringList names = m_permNames;
     QSet<QString> seen(names.begin(), names.end());
@@ -405,6 +408,7 @@ void PermissionsWidget::fillGrid() {
         }
     }
     (void)ci;
+    m_grid->setUpdatesEnabled(true);
 }
 
 void PermissionsWidget::editCell(int row, int col) {

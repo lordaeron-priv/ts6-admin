@@ -19,6 +19,7 @@
 
 static void fillTable(QTableWidget* t, const QList<QVariantMap>& rows,
                       const QStringList& cols) {
+    t->setUpdatesEnabled(false); // Batch-Fuellung ohne Paint-Storm
     t->setRowCount(rows.size());
     for (int i = 0; i < rows.size(); ++i)
         for (int c = 0; c < cols.size(); ++c) {
@@ -34,6 +35,7 @@ static void fillTable(QTableWidget* t, const QList<QVariantMap>& rows,
             it->setFlags(it->flags() & ~Qt::ItemIsEditable);
             t->setItem(i, c, it);
         }
+    t->setUpdatesEnabled(true);
 }
 
 BansTokensWidget::BansTokensWidget(QuerySession* session, QWidget* parent)

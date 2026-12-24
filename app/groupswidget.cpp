@@ -423,8 +423,10 @@ void GroupsWidget::loadClients() {
                         if (!r.ok())
                             return;
                         m_clientNames.clear();
-                        for (auto* p : {&m_sg, &m_cg})
+                        for (auto* p : {&m_sg, &m_cg}) {
                             p->allClients->clear();
+                            p->allClients->setUpdatesEnabled(false);
+                        }
                         for (const auto& row : r.rows) {
                             const QString cldb =
                                 row.value(QStringLiteral("cldbid")).toString();
@@ -440,6 +442,8 @@ void GroupsWidget::loadClients() {
                                 it->setData(Qt::UserRole, cldb);
                             }
                         }
+                        for (auto* p : {&m_sg, &m_cg})
+                            p->allClients->setUpdatesEnabled(true);
                         // Namen sind jetzt da → Mitglieder hübsch neu zeichnen
                         if (!currentGroup(m_sg).isEmpty())
                             loadMembers(m_sg);

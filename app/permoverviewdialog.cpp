@@ -98,6 +98,7 @@ void PermOverviewDialog::fill(const QList<QVariantMap>& rows) {
                                            b[QStringLiteral("p")].toString());
               });
 
+    m_grid->setUpdatesEnabled(false);
     m_grid->setRowCount(sorted.size());
     for (int i = 0; i < sorted.size(); ++i) {
         const auto& r = sorted[i];
@@ -127,4 +128,5 @@ void PermOverviewDialog::fill(const QList<QVariantMap>& rows) {
             m_grid->setItem(i, c, it);
         }
     }
+    m_grid->setUpdatesEnabled(true);
 }
