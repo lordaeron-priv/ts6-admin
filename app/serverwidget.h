@@ -8,9 +8,9 @@
 class QLabel;
 class QFormLayout;
 
-// Gruppierte Server-Einstellungen (YaTQA-"Miscellaneous"-Parität):
-// Darstellung / Erweitert / Sicherheit / Datei-Limits / Logging / Zähler.
-// Felder werden zentral registriert — Apply sendet nur Diffs via serveredit.
+// Grouped server settings (YaTQA "Miscellaneous" parity):
+// appearance / advanced / security / file limits / logging / counters.
+// Fields are centrally registered — Apply sends only diffs via serveredit.
 class ServerWidget : public QWidget {
     Q_OBJECT
 public:

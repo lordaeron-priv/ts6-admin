@@ -71,7 +71,7 @@ void MiscWidget::reload() {
     loadTempPw();
 }
 
-// ---------- Beschwerden ----------
+// ---------- Complaints ----------
 QWidget* MiscWidget::buildComplaints() {
     auto* w = new QWidget(this);
     m_complaints = mkTable(w, {QStringLiteral("tcldbid"),
@@ -153,7 +153,7 @@ void MiscWidget::loadComplaints() {
                     });
 }
 
-// ---------- Offline-Nachrichten ----------
+// ---------- Offline messages ----------
 QWidget* MiscWidget::buildMessages() {
     auto* w = new QWidget(this);
     m_msgs = mkTable(w, {QStringLiteral("msgid"), QStringLiteral("subject"),
@@ -358,7 +358,7 @@ void MiscWidget::loadApiKeys() {
                     });
 }
 
-// ---------- Temp-Passwörter ----------
+// ---------- Temp passwords ----------
 QWidget* MiscWidget::buildTempPw() {
     auto* w = new QWidget(this);
     m_tpw = mkTable(w, {QStringLiteral("pw_clear"),

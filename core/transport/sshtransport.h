@@ -3,11 +3,11 @@
 #include "itransport.h"
 #include <QProcess>
 
-// SSH-Query-Transport via OpenSSH-Client (ssh.exe / ssh).
-// Persistenter Prozess = echte Session: login, use, servernotifyregister,
-// ft*, batched Befehle (| -Listen) — alles, was WebQuery nicht kann.
-// Passwort-Auth via SSH_ASKPASS_REQUIRE=force + temporaerem Askpass-Helfer.
-// Spaeter austauschbar gegen libssh-Impl (ITransport bleibt gleich).
+// SSH query transport via OpenSSH client (ssh.exe / ssh).
+// Persistent process = real session: login, use, servernotifyregister,
+// ft*, batched commands (| lists) — everything WebQuery cannot do.
+// Password auth via SSH_ASKPASS_REQUIRE=force + temporary askpass helper.
+// Later swappable for a libssh impl (ITransport stays the same).
 class SshTransport : public ITransport {
     Q_OBJECT
 public:
@@ -39,5 +39,5 @@ private:
 
     QProcess m_proc;
     QString m_buf;              // Lese-Puffer bis Frame-Ende
-    QString m_askpassFile;      // temp Askpass-Datei (wird nach open() geloescht)
+    QString m_askpassFile;      // temp askpass file (deleted after open())
 };

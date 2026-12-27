@@ -15,9 +15,9 @@
 
 static void fillGrid(QTableWidget* t, const QList<QVariantMap>& rows,
                      const QStringList& cols) {
-    // Updates aus: sonst loest jedes setItem Layout/Paint aus —
-    // bei grossen clientdblist-Ergebnissen (= tausende Items) friert
-    // die GUI sonst spuerbar ein.
+    // Updates off: otherwise every setItem triggers layout/paint —
+    // with large clientdblist results (= thousands of items) the
+    // GUI would freeze noticeably.
     t->setUpdatesEnabled(false);
     t->setRowCount(rows.size());
     for (int i = 0; i < rows.size(); ++i)

@@ -3,9 +3,9 @@
 #include <QString>
 #include <QList>
 
-// Verbindungsprofil (Favorit), persistiert in %APPDATA%/TS6Admin/profiles.ini.
-// Geheimnisse (apiKey/sshPassword) Phase 1 Klartext im User-Scope;
-// TODO: DPAPI (Win) / Secret-Store (Linux)
+// Connection profile (favorite), persisted in %APPDATA%/TS6Admin/profiles.ini.
+// Secrets (apiKey/sshPassword) were plaintext in phase 1;
+// DPAPI (Win) / secret-store backends exist since phase 4.
 struct ConnectionProfile {
     QString name;
     QString host;
@@ -15,7 +15,7 @@ struct ConnectionProfile {
     bool useWebQuery = true;
     bool useSsh = false;
     QString apiKey;      // WebQuery x-api-key
-    QString sshUser;     // z.B. "serveradmin" oder "guest"
+    QString sshUser;     // e.g. "serveradmin" or "guest"
     QString sshPassword; // Klartext Phase 1 (TODO DPAPI)
 };
 

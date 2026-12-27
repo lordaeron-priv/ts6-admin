@@ -19,7 +19,7 @@
 
 static void fillTable(QTableWidget* t, const QList<QVariantMap>& rows,
                       const QStringList& cols) {
-    t->setUpdatesEnabled(false); // Batch-Fuellung ohne Paint-Storm
+    t->setUpdatesEnabled(false); // batch fill without paint storm
     auto* hh = t->horizontalHeader();
     hh->setSectionResizeMode(QHeaderView::Fixed);
     t->setRowCount(rows.size());
@@ -283,7 +283,7 @@ void BansTokensWidget::addTokenDialog() {
     connect(btns, &QDialogButtonBox::accepted, &dlg, &QDialog::accept);
     connect(btns, &QDialogButtonBox::rejected, &dlg, &QDialog::reject);
 
-    // Gruppen + Channels async füllen
+    // Fill groups + channels async
     auto fillGroups = [this, group, channel](int t) {
         m_session->exec(
             Command(t == 0 ? QStringLiteral("servergrouplist")

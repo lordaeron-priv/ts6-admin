@@ -56,9 +56,9 @@ PermOverviewDialog::PermOverviewDialog(QuerySession* session, int cid,
 
 void PermOverviewDialog::load() {
     const int sid = m_session->currentSid();
-    // Modal-Dialog kann vor Antwort-Eingang geschlossen werden → Guard
+    // Modal dialog may be closed before the reply arrives -> guard
     const QPointer<PermOverviewDialog> self(this);
-    // Erst permid→Name-Map (permoverview liefert nur numerische p=)
+    // First permid->name map (permoverview only returns numeric p=)
     m_session->exec(
         Command(QStringLiteral("permissionlist"), sid),
         [self, sid](const QueryResult& r) {
@@ -91,7 +91,7 @@ void PermOverviewDialog::load() {
 }
 
 void PermOverviewDialog::fill(const QList<QVariantMap>& rows) {
-    // Sortieren: erst Ebene (t), dann Name
+    // Sort: level (t) first, then name
     QList<QVariantMap> sorted = rows;
     std::sort(sorted.begin(), sorted.end(),
               [this](const QVariantMap& a, const QVariantMap& b) {

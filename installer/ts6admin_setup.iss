@@ -1,14 +1,14 @@
-; Inno-Setup-Skript: TS6-Admin — nativer Admin-Client fuer TeamSpeak 6
-; Baut ts6admin_setup_<version>.exe mit:
-;   - ts6admin.exe + Qt-Runtime (aus windeployqt-Output in build\app\Debug)
-;   - serverquerydocs\ (Command-Registry fuer Konsole/Autocomplete)
-; Voraussetzung: build.bat ausfuehren (windeployqt legt DLLs+Plugins neben exe)
-; Kompilieren: ISCC.exe ts6admin_setup.iss -> output\ts6admin_setup_<v>.exe
-; VC++-Runtime: private Kopien — build.bat kopiert %VCToolsRedistDir%x64\
-; Microsoft.VC*.CRT\*.dll neben die exe → hier via *.dll-Pattern enthalten
+; Inno Setup script: TS6-Admin — native admin client for TeamSpeak 6
+; Builds ts6admin_setup_<version>.exe with:
+;   - ts6admin.exe + Qt runtime (from windeployqt output in build\app\Debug)
+;   - serverquerydocs\ (command registry for console/autocomplete)
+; Prerequisite: run build.bat (windeployqt puts DLLs+plugins next to exe)
+; Compile: ISCC.exe ts6admin_setup.iss -> output\ts6admin_setup_<v>.exe
+; VC++ runtime: private copies — build.bat copies %VCToolsRedistDir%x64\
+; Microsoft.VC*.CRT\*.dll next to the exe -> included here via *.dll pattern
 
 #define SRC "..\build\app\Release"
-#define VER "0.2.0-rc1" ; Sync mit APP_VERSION in app/CMakeLists.txt halten!
+#define VER "0.2.0-rc1" ; keep in sync with APP_VERSION in app/CMakeLists.txt!
 
 [Setup]
 AppId={{7E3A2F41-9B5C-4D8E-A2F1-6C4D8E5A9B02}
@@ -29,12 +29,12 @@ PrivilegesRequired=admin
 UninstallDisplayIcon={app}\ts6admin.exe
 SetupIconFile=..\app\icon.ico
 DisableProgramGroupPage=yes
-; Bei laufender App: Setup/Uninstaller bitten um Schliessen (gelockte
-; Dateien waren eine Ursache fuer Reste bei Deinstallation)
+; While the app is running: setup/uninstaller ask to close it (locked
+; files were a cause of leftovers on uninstall)
 CloseApplications=yes
 RestartApplications=no
-; Update-Modus (gleiche AppId): Zielordner-Seite ueberspringen,
-; frueheres Verzeichnis wird ohnehin wiederverwendet
+; Update mode (same AppId): skip destination-dir page,
+; earlier directory is reused anyway
 DisableDirPage=auto
 UsePreviousAppDir=yes
 
@@ -45,7 +45,7 @@ Name: "french"; MessagesFile: "compiler:Languages\French.isl"
 
 [Files]
 Source: "{#SRC}\ts6admin.exe"; DestDir: "{app}"; Flags: ignoreversion
-; Qt-Runtime (von windeployqt deponiert)
+; Qt runtime (deposited by windeployqt)
 Source: "{#SRC}\*.dll"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#SRC}\generic\*"; DestDir: "{app}\generic"; Flags: ignoreversion recursesubdirs
 Source: "{#SRC}\iconengines\*"; DestDir: "{app}\iconengines"; Flags: ignoreversion recursesubdirs
@@ -54,7 +54,7 @@ Source: "{#SRC}\networkinformation\*"; DestDir: "{app}\networkinformation"; Flag
 Source: "{#SRC}\platforms\*"; DestDir: "{app}\platforms"; Flags: ignoreversion recursesubdirs
 Source: "{#SRC}\styles\*"; DestDir: "{app}\styles"; Flags: ignoreversion recursesubdirs
 Source: "{#SRC}\tls\*"; DestDir: "{app}\tls"; Flags: ignoreversion recursesubdirs
-; Command-Registry (Console-Autocomplete + Befehls-Metadaten)
+; Command registry (console autocomplete + command metadata)
 Source: "..\resources\serverquerydocs\*"; DestDir: "{app}\serverquerydocs"; Flags: ignoreversion recursesubdirs
 
 [Icons]
@@ -62,14 +62,14 @@ Name: "{group}\TS6-Admin"; Filename: "{app}\ts6admin.exe"
 Name: "{autodesktop}\TS6-Admin"; Filename: "{app}\ts6admin.exe"; Tasks: desktopicon
 
 [Tasks]
-Name: "desktopicon"; Description: "Desktop-Verknüpfung erstellen"; GroupDescription: "Zusätzliche Symbole:"
+Name: "desktopicon"; Description: "Create a desktop shortcut"; GroupDescription: "Additional icons:"
 
 [Run]
 Filename: "{app}\ts6admin.exe"; Description: "TS6-Admin starten"; Flags: postinstall nowait skipifsilent
 
 [UninstallDelete]
-; Alles, was Inno nicht selbst installiert hat (z.B. spaeter angelegte
-; Dateien im Install-Verzeichnis), geht mit weg → sauberes {app}
+; Everything Inno did not install itself (e.g. files later created
+; in the install dir) is removed too -> clean {app}
 Type: filesandordirs; Name: "{app}"
 
 [Code]
@@ -78,7 +78,7 @@ var
   OldVer: String;
   ModePage: TInputOptionWizardPage;
 
-// Vorhandene Installation erkennen (Uninstall-Registry-Key der AppId)
+// Detect existing installation (uninstall registry key of the AppId)
 function InitializeSetup(): Boolean;
 var v: String;
 begin
@@ -104,8 +104,8 @@ begin
   end;
 end;
 
-// "Neuinstallation" gewaehlt → User-Daten mit entfernen
-// (profiles.ini liegt in %APPDATA%\TS6Admin, ausserhalb von {app})
+// "fresh install" chosen -> remove user data too
+// (profiles.ini lives in %APPDATA%\TS6Admin, outside {app})
 procedure CurStepChanged(CurStep: TSetupStep);
 begin
   if CurStep = ssPostInstall then
@@ -114,7 +114,7 @@ begin
         DelTree(ExpandConstant('{userappdata}\TS6Admin'), True, True, True);
 end;
 
-// Deinstall: Profile nur auf Nachfrage loeschen (enthalten Secrets)
+// Uninstall: delete profiles only on request (they contain secrets)
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
 begin
   if CurUninstallStep = usPostUninstall then

@@ -7,8 +7,8 @@ class QTableWidget;
 class QTabWidget;
 class QPlainTextEdit;
 
-// Kleinfeatures-Sammeltab: Beschwerden, Offline-Nachrichten,
-// API-Keys, Temporäre Passwörter (je ein Unter-Tab).
+// Small-features tab: complaints, offline messages,
+// API keys, temporary passwords (one sub-tab each).
 class MiscWidget : public QWidget {
     Q_OBJECT
 public:

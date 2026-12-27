@@ -4,7 +4,7 @@
 #include <QRegularExpression>
 #include <QStandardPaths>
 
-// Frame-Ende im ServerQuery-Protokoll: "error id=<n> msg=<text> [...]"
+// Frame end in the ServerQuery protocol: "error id=<n> msg=<text> [...]"
 static const QRegularExpression kErrorLine(
     QStringLiteral("^error id=(\\d+) msg=([^\\s]+)(?:\\s+(.*))?$"));
 
@@ -15,8 +15,8 @@ SshTransport::SshTransport(QString host, quint16 port, QString user,
     m_proc.setProgram(QStringLiteral("ssh"));
     m_proc.setArguments({
         QStringLiteral("-o"), QStringLiteral("StrictHostKeyChecking=accept-new"),
-        // kein LogLevel=ERROR: „Permission denied"/„retry in …s" landen
-        // sonst nie auf stderr — genau die brauchen wir fürs Fehlerbild.
+        // no LogLevel=ERROR: "Permission denied"/"retry in …s" would
+        // never reach stderr — exactly what we need for the error picture.
         QStringLiteral("-o"), QStringLiteral("NumberOfPasswordPrompts=1"),
         QStringLiteral("-o"), QStringLiteral("BatchMode=no"),
         QStringLiteral("-p"), QString::number(m_port),
@@ -30,8 +30,8 @@ SshTransport::SshTransport(QString host, quint16 port, QString user,
     }
     m_proc.setProcessEnvironment(env);
 
-    // Unerwarteter Prozess-Tod (Idle-Timeout, Server-Kick, Netz weg):
-    // sonst merkt es keiner bis zum naechsten send() (-5).
+    // Unexpected process death (idle timeout, server kick, net down):
+    // otherwise nobody notices until the next send() (-5).
     QObject::connect(&m_proc, &QProcess::finished, this, [this] {
         if (m_open) {
             m_open = false;
@@ -42,23 +42,23 @@ SshTransport::SshTransport(QString host, quint16 port, QString user,
 }
 
 SshTransport::~SshTransport() {
-    // Kein close()/send("quit") hier: laeuft der Dtor im GUI-Thread
-    // (nach Thread-Terminate), wuerde send() bis zu 15 s in
-    // waitForReadyRead blockieren → Fenster „keine Rueckmeldung".
+    // No close()/send("quit") here: if the dtor runs on the GUI thread
+    // (after thread terminate), send() would block up to 15 s in
+    // waitForReadyRead -> window "not responding".
     if (m_proc.state() != QProcess::NotRunning) {
         m_proc.kill();
-        m_proc.waitForFinished(500); // kurz genug fuer GUI-Kontext
+        m_proc.waitForFinished(500); // short enough for GUI context
     }
 }
 
 QString SshTransport::askpassPath(const QString& password) {
-    // Minimal-Helfer, der das Passwort auf stdout schreibt. Wird nach open()
-    // sofort wieder geloescht (Inhalt = Klartext-Passwort -> kurzlebig halten).
+    // Minimal helper that writes the password to stdout. Deleted right
+    // after open() (content = plaintext password -> keep it short-lived).
 #ifdef Q_OS_WIN
     const QString name = QStringLiteral("ts6admin_askpass.cmd");
-    // cmd.exe-Escaping: erst ^ (eigene Escapes wuerden sonst verdoppelt),
-    // dann %, dann Metazeichen — sonst zerbricht das echo oder & haengt
-    // gar ein zweites Kommando an.
+    // cmd.exe escaping: first ^ (own escapes would otherwise be doubled),
+    // then %, then metachars — otherwise the echo breaks or & appends
+    // a second command.
     QString esc = password;
     esc.replace(QLatin1Char('^'), QStringLiteral("^^"))
         .replace(QLatin1Char('%'), QStringLiteral("%%"))
@@ -107,15 +107,15 @@ bool SshTransport::open() {
     m_proc.start();
     if (!m_proc.waitForStarted(10000)) {
         emit linkError(QStringLiteral("ssh process failed to start"));
-        if (!m_askpassFile.isEmpty()) { // Klartext-Pw nicht liegen lassen
+        if (!m_askpassFile.isEmpty()) { // don't leave plaintext pw lying around
             QFile::remove(m_askpassFile);
             m_askpassFile.clear();
         }
         return false;
     }
 
-    // Banner + Handshake: "version" als erster Frame — beweist, dass
-    // Auth+Channel stehen (Passwort via askpass schon verbraucht).
+    // Banner + handshake: "version" as first frame — proves that
+    // auth+channel stand (password already consumed via askpass).
     QueryResult r = send(Command("version"));
     m_open = r.ok();
     if (!m_open)
@@ -130,7 +130,7 @@ bool SshTransport::open() {
 
 void SshTransport::close() {
     const bool wasOpen = m_open;
-    m_open = false; // vor Kill: sonst meldet finished() einen Verbindungsverlust
+    m_open = false; // before kill: else finished() reports a connection loss
     if (m_proc.state() != QProcess::NotRunning) {
         if (wasOpen)
             send(Command("quit"));
@@ -143,7 +143,7 @@ bool SshTransport::isOpen() const {
     return m_open && m_proc.state() == QProcess::Running;
 }
 
-// ServerQuery-Escaping (Spec-Query §3)
+// ServerQuery escaping (Spec-Query §3)
 QString SshTransport::escape(const QString& raw) {
     QString s = raw;
     s.replace('\\', "\\\\").replace('/', "\\/").replace(' ', "\\s")
@@ -169,7 +169,7 @@ QString SshTransport::unescape(const QString& esc) {
             else if (c == 'a') out += QChar(7);
             else if (c == 'b') out += QChar(8);
             else if (c == 'f') out += QChar(12);
-            else out += c; // \\, \/ und unbekannte -> wörtlich
+            else out += c; // \\, \/ and unknowns -> literal
         } else {
             out += esc[i];
         }
@@ -182,11 +182,11 @@ QString SshTransport::serialize(const Command& cmd) const {
     for (const auto& item : cmd.params.queryItems()) {
         line += QLatin1Char(' ');
         if (item.first.isEmpty()) {
-            // Positions-Argument (z.B. serversnapshotdeploy <data>)
+            // Positional argument (e.g. serversnapshotdeploy <data>)
             line += escape(item.second);
             continue;
         }
-        line += item.first; // Optionen kommen mit führendem '-'
+        line += item.first; // options come with a leading '-'
         if (!item.second.isEmpty())
             line += QLatin1Char('=') + escape(item.second);
     }
@@ -210,7 +210,7 @@ QVariantMap SshTransport::parseRow(const QString& rowLine) {
 QueryResult SshTransport::send(const Command& cmd) {
     QueryResult r;
     if (m_proc.state() != QProcess::Running) {
-        m_open = false; // Link tot → close() skippt das „quit"
+        m_open = false; // link dead -> close() skips the "quit"
         r.code = -5;
         r.message = QStringLiteral("connection lost — reconnect");
         return r;
@@ -219,8 +219,8 @@ QueryResult SshTransport::send(const Command& cmd) {
     const QString line = serialize(cmd);
     m_proc.write(line.toUtf8() + '\n');
 
-    // Antwort einlesen bis "error id="; "notify*"-Zeilen = Server-Events,
-    // werden als Signal durchgereicht statt als Rows.
+    // Read reply until "error id="; "notify*" lines = server events,
+    // passed through as signals instead of rows.
     while (true) {
         if (m_buf.contains(QLatin1Char('\n'))) {
             int nl = m_buf.indexOf(QLatin1Char('\n'));
@@ -246,9 +246,9 @@ QueryResult SshTransport::send(const Command& cmd) {
         }
         if (!m_proc.waitForReadyRead(15000)) {
             r.code = -6;
-            m_open = false; // 15 s keine Antwort → Link als tot markieren
-            // Diagnose aus stderr anhängen (Permission denied / Ban /
-            // Prozess-Exit) — sonst bleibt nur ein nichtssagender Timeout.
+            m_open = false; // 15 s no reply -> mark link dead
+            // Append diagnostics from stderr (permission denied / ban /
+            // process exit) — otherwise only an uninformative timeout remains.
             QString err =
                 QString::fromUtf8(m_proc.readAllStandardError()).trimmed();
             if (const int nl = err.lastIndexOf(QLatin1Char('\n')); nl >= 0)

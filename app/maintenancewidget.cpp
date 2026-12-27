@@ -23,7 +23,7 @@ MaintenanceWidget::MaintenanceWidget(QuerySession* session, QWidget* parent)
     : QWidget(parent), m_session(session) {
     auto* tabs = new QTabWidget(this);
 
-    // --- Tab: Virtuelle Server ---
+    // --- Tab: Virtual Servers ---
     {
         auto* w = new QWidget(this);
         static const QStringList cols = {
@@ -251,9 +251,9 @@ void MaintenanceWidget::snapshotCreate() {
                                          .arg(r.code).arg(r.message));
                 return;
             }
-            // TS6-Format: „version=N data=…" — ALLE Key/Value-Paare der
-            // Zeilen übernehmen, nicht nur den Blob (sonst fehlt dem
-            // Deploy später der version=-Parameter → error 1537).
+            // TS6 format: "version=N data=…" — keep ALL key/value pairs
+            // of the lines, not just the blob (otherwise the deploy later
+            // lacks the version= parameter -> error 1537).
             QStringList rows;
             for (const auto& row : r.rows) {
                 QStringList kv;
@@ -301,8 +301,8 @@ void MaintenanceWidget::snapshotDeploy(bool migration) {
     if (!f.open(QIODevice::ReadOnly | QIODevice::Text))
         return;
     QString data = QString::fromUtf8(f.readAll()).trimmed();
-    // Alt-Dateien (nur Blob, ohne version=) → als data=<blob> mit
-    // Format-Version 3 interpretieren, sonst error 1537.
+    // Legacy files (blob only, no version=) -> interpret as data=<blob>
+    // with format version 3, otherwise error 1537.
     if (!data.contains(QLatin1Char('=')))
         data.prepend(QStringLiteral("data="));
     if (!data.contains(QStringLiteral("version=")))
@@ -318,8 +318,8 @@ void MaintenanceWidget::snapshotDeploy(bool migration) {
     if (QMessageBox::question(this, tr("Deploy"), confirm)
             != QMessageBox::Yes)
         return;
-    // Snapshot-String ist schon server-formatiert (version=… data=…)
-    // → unescapet anhängen, sonst wird er zu einem einzigen Token.
+    // Snapshot string is already server-formatted (version=… data=…)
+    // -> append unescaped, otherwise it becomes a single token.
     m_session->exec(Command(QStringLiteral("serversnapshotdeploy"), sid)
                         .raw(data),
                     [this, sid, migration](const QueryResult& r) {
@@ -329,9 +329,9 @@ void MaintenanceWidget::snapshotDeploy(bool migration) {
                                 migration ? tr("TS3-Snapshot eingespielt — "
                                                "Migration abgeschlossen.")
                                           : tr("Snapshot deployed."));
-                            // Deploy baut den vServer intern neu auf → die
-                            // Query-Bindung (use) geht verloren, danach liefert
-                            // jeder Befehl error 1024 → erneut binden+laden.
+                            // Deploy rebuilds the vserver internally -> the
+                            // query binding (use) is lost, afterwards every
+                            // command returns error 1024 -> rebind + reload.
                             m_session->selectServer(sid);
                             loadServers();
                         } else {

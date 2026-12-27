@@ -44,7 +44,9 @@ of TeamSpeak Systems GmbH.
   from the bundled `serverquerydocs` — no need to remember syntax
 - **Help system**: built-in command reference + localized
   "Overview & Usage" guide
-- **i18n**: German, English, French (switchable, auto-restart)
+- **i18n**: English, German, French — auto-detects the system language
+  on first start (English fallback), switchable in the menu
+  (auto-restart)
 - **Credential safety**: passwords stored via Windows DPAPI /
   Linux & macOS keyring CLI — never plaintext
 

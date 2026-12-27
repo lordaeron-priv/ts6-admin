@@ -43,7 +43,7 @@
 #include <QToolBar>
 #include <QTreeView>
 
-// Zugriffsbrücke: dropIndicatorPosition() samt Enum ist protected.
+// Access bridge: dropIndicatorPosition() + enum are protected.
 class ChanTree : public QTreeView {
 public:
     using QTreeView::QTreeView;
@@ -89,7 +89,7 @@ MainWindow::MainWindow(const CommandRegistry* reg, QWidget* parent)
     tb->addSeparator();
     tb->addWidget(m_status);
 
-    // --- Sprachmenü: Wahl persistiert + Auto-Relaunch auf Wunsch ---
+    // --- Language menu: choice persists + auto-relaunch on request ---
     auto* langMenu = menuBar()->addMenu(tr("Sprache"));
     QSettings langCfgNow(QStringLiteral("TS6Admin"),
                          QStringLiteral("TS6Admin"));
@@ -121,7 +121,7 @@ MainWindow::MainWindow(const CommandRegistry* reg, QWidget* parent)
         a->setChecked(l.first == curLang);
     }
 
-    // --- Hilfe-Menü: Befehlsreferenz + Über-Dialog ---
+    // --- Help menu: command reference + About dialog ---
     auto* helpMenu = menuBar()->addMenu(tr("Hilfe"));
     helpMenu->addAction(tr("Überblick & Bedienung…"), this, [this] {
         HelpDialog::overview(this);
@@ -171,7 +171,7 @@ MainWindow::MainWindow(const CommandRegistry* reg, QWidget* parent)
     m_detail->verticalHeader()->setVisible(false);
     m_detail->setEditTriggers(QAbstractItemView::NoEditTriggers);
 
-    // --- Admin-Tabs (rechts): Details + Phase-3-Widgets ---
+    // --- Admin tabs (right): details + phase-3 widgets ---
     m_tabs = new QTabWidget(this);
     m_stats = new StatsWidget(m_session, this);
     m_tabs->addTab(m_stats, tr("Statistik"));
@@ -193,9 +193,9 @@ MainWindow::MainWindow(const CommandRegistry* reg, QWidget* parent)
     m_misc = new MiscWidget(m_session, this);
     m_tabs->addTab(m_misc, tr("Sonstiges"));
 
-    // Lazy-Tab-Loading: Tabs laden ihre Daten erst beim ersten
-    // Anzeigen (nach serverinfo markieren wir alle als „dirty" —
-    // activateCurrentTab laedt nur den sichtbaren neu).
+    // Lazy tab loading: tabs load their data on first display
+    // (after serverinfo we mark all as "dirty" — activateCurrentTab
+    // reloads only the visible one).
     m_tabLoaders = {
         {m_stats, [this] { m_stats->reload(); }},
         {m_server, [this] { m_server->reload(); }},
@@ -210,7 +210,7 @@ MainWindow::MainWindow(const CommandRegistry* reg, QWidget* parent)
     connect(m_tabs, &QTabWidget::currentChanged, this,
             [this](int) { activateCurrentTab(); });
 
-    // --- Konsole (mit sichtbarer Überschrift) ---
+    // --- Console (with visible heading) ---
     m_console = new QueryConsole(m_registry, this);
     auto* consoleBox = new QWidget(this);
     auto* consoleLay = new QVBoxLayout(consoleBox);
@@ -238,7 +238,7 @@ MainWindow::MainWindow(const CommandRegistry* reg, QWidget* parent)
     m_topSplit = topSplit;
     m_vSplit = vSplit;
 
-    // Fenster-Geometrie/Splitter wiederherstellen
+    // Restore window geometry/splitter
     {
         QSettings ui(QStringLiteral("TS6Admin"), QStringLiteral("TS6Admin"));
         if (ui.contains(QStringLiteral("geometry")))
@@ -254,13 +254,13 @@ MainWindow::MainWindow(const CommandRegistry* reg, QWidget* parent)
                 ui.value(QStringLiteral("splitV")).toByteArray());
     }
 
-    // --- Reload-Coalescing für Events ---
+    // --- Reload coalescing for events ---
     m_reloadTimer.setSingleShot(true);
     m_reloadTimer.setInterval(400);
     connect(&m_reloadTimer, &QTimer::timeout, this,
             [this] { m_session->reloadServerData(); });
 
-    // --- Signale ---
+    // --- Signals ---
     connect(actConnect, &QAction::triggered, this, &MainWindow::connectDialog);
     connect(m_reloadAct, &QAction::triggered, this,
             [this] { m_session->reloadServerData(); });
@@ -323,7 +323,7 @@ MainWindow::MainWindow(const CommandRegistry* reg, QWidget* parent)
     connect(m_session, &QuerySession::serverInfoLoaded, this,
             [this](int, const QVariantMap& row) {
                 m_serverInfo = row;
-                // Server-Version in die Statuszeile
+                // Server version into the status bar
                 const QString ver =
                     row.value(QStringLiteral("virtualserver_version"))
                         .toString()
@@ -335,8 +335,8 @@ MainWindow::MainWindow(const CommandRegistry* reg, QWidget* parent)
                         (m_session->isSsh() ? tr("SSH verbunden")
                                             : tr("WebQuery verbunden"))
                         + QStringLiteral(" — ") + ver);
-                // Root-Item kann vor serverinfo gebaut worden sein →
-                // Name/Props nachziehen, sonst leere Details am Root
+                // Root item may have been built before serverinfo ->
+                // refresh name/props, else empty details on root
                 if (auto* root = m_model->item(0)) {
                     root->setText(row.value(QStringLiteral(
                                       "virtualserver_name"))
@@ -344,16 +344,16 @@ MainWindow::MainWindow(const CommandRegistry* reg, QWidget* parent)
                     root->setData(row, Qt::UserRole);
                     root->setData(QStringLiteral("server"),
                                   Qt::UserRole + 1);
-                    // Root aktuell selektiert → Grid mit echten Daten
-                    // nachziehen (war mit leerer Map befüllt worden)
+                    // Root currently selected -> refresh grid with real
+                    // data (was filled with an empty map)
                     const QModelIndex cur = m_tree->currentIndex();
                     if (!cur.isValid() ||
                         m_model->itemFromIndex(
                             cur.siblingAtColumn(0)) == root)
                         showDetail(row);
                 }
-                // Serverwechsel/neue serverinfo → alle Tabs dirty;
-                // nur der aktuell sichtbare laedt sofort (Lazy-Load)
+                // Server switch/new serverinfo -> all tabs dirty;
+                // only the currently visible one loads immediately (lazy load)
                 m_cleanTabs.clear();
                 activateCurrentTab();
             });
@@ -387,9 +387,9 @@ MainWindow::MainWindow(const CommandRegistry* reg, QWidget* parent)
     connect(m_console, &QueryConsole::commandSubmitted, this,
             [this](const Command& c, const QString& raw) {
                 Command cc = c;
-                // sid automatisch setzen, wenn Server gewählt und Befehl
-                // kein Instanz-Befehl ist (Heuristik: alles außer bekannten
-                // Instance-Commands läuft im Server-Kontext).
+                // set sid automatically when a server is selected and the
+                // command is not an instance command (heuristic: everything
+                // except known instance commands runs in server context).
                 static const QSet<QString> instanceCmds = {
                     QStringLiteral("version"), QStringLiteral("hostinfo"),
                     QStringLiteral("instanceinfo"), QStringLiteral("serverlist"),
@@ -429,9 +429,9 @@ void MainWindow::scheduleReload() {
     m_reloadTimer.start();
 }
 
-// Laedt den aktuell sichtbaren Tab — aber nur, wenn er seit dem
-// letzten serverinfo noch „dirty" ist (Lazy-Loading: nicht-sichtbare
-// Tabs werden gar nicht erst geladen).
+// Loads the currently visible tab — but only if it is still
+// "dirty" since the last serverinfo (lazy loading: non-visible
+// tabs are never loaded at all).
 void MainWindow::activateCurrentTab() {
     QWidget* w = m_tabs->currentWidget();
     const auto it = m_tabLoaders.constFind(w);
@@ -443,8 +443,8 @@ void MainWindow::activateCurrentTab() {
     it.value()();
 }
 
-// Echte Sibling-Reihenfolge: channel_order enthält die cid des
-// vorherigen Geschwisters (0 = erstes). Kette auflösen.
+// Real sibling order: channel_order contains the cid of the
+// previous sibling (0 = first). Resolve the chain.
 static QList<QVariantMap> orderByChain(const QList<QVariantMap>& chans,
                                        const QString& pid) {
     QList<QVariantMap> sibs;
@@ -465,7 +465,7 @@ static QList<QVariantMap> orderByChain(const QList<QVariantMap>& chans,
                 break;
             }
         }
-        if (!found) { // Rest anhängen (Kette unvollständig)
+        if (!found) { // append rest (chain incomplete)
             for (const auto& c : sibs)
                 if (!ordered.contains(c))
                     ordered.append(c);
@@ -494,7 +494,7 @@ QList<QStandardItem*> MainWindow::orderSiblings(
 }
 
 void MainWindow::rebuildTree() {
-    // Selektion über den Rebuild retten (Typ + Schlüssel merken)
+    // Preserve selection across the rebuild (remember type + key)
     QString selType, selId;
     if (const QModelIndex cur = m_tree->currentIndex(); cur.isValid()) {
         if (auto* it = m_model->itemFromIndex(cur.siblingAtColumn(0))) {
@@ -524,7 +524,7 @@ void MainWindow::rebuildTree() {
         m_serverInfo.value(QStringLiteral("virtualserver_id")).toString());
     m_model->setItem(0, 1, rootId);
 
-    // Kanal-Items rekursiv (pid-Kette); Clients als Blätter darunter.
+    // Channel items recursively (pid chain); clients as leaves below.
     QHash<QString, QStandardItem*> byCid;
     std::function<void(QStandardItem*, const QString&)> build =
         [&](QStandardItem* parent, const QString& pid) {
@@ -557,25 +557,25 @@ void MainWindow::rebuildTree() {
     }
 
     m_tree->expandAll();
-    // Gemerkte Selektion wiederherstellen, sonst Root → Details nie leer
+    // Restore remembered selection, else root -> details never empty
     QStandardItem* sel = selType == QStringLiteral("client")
                              ? byClid.value(selId)
                              : byCid.value(selId, root);
-    // Markierter Client kann zwischenzeitlich offline sein → Root
+    // Selected client may have gone offline meanwhile -> root
     if (!sel)
         sel = root;
     m_tree->setCurrentIndex(sel->index().siblingAtColumn(0));
     m_tree->setUpdatesEnabled(true);
 }
 
-// ---------- Tree-Kontextmenü (Channel/Client-Aktionen) ----------
+// ---------- Tree context menu (channel/client actions) ----------
 
 void MainWindow::onTreeMenu(const QPoint& pos) {
     const QModelIndex idx = m_tree->indexAt(pos);
     if (!m_session->isOpen())
         return;
     if (!idx.isValid()) {
-        // Leerraum: Top-Level-Channel anbieten
+        // Empty area: offer top-level channel
         QMenu menu(this);
         auto* aNew = menu.addAction(tr("Neuer Channel…"));
         if (menu.exec(m_tree->viewport()->mapToGlobal(pos)) == aNew)
@@ -718,7 +718,7 @@ void MainWindow::onTreeMenu(const QPoint& pos) {
     (void)sid;
 }
 
-// Channel-Auswahl-Dialog (für move-Aktionen)
+// Channel picker dialog (for move actions)
 QString MainWindow::pickChannel(const QString& title,
                                 const QString& excludeCid) {
     QDialog dlg(this);
@@ -838,7 +838,7 @@ void MainWindow::channelEditDialog(const QVariantMap& props) {
     if (dlg.exec() != QDialog::Accepted)
         return;
 
-    // Nur geänderte Felder senden
+    // Send only changed fields
     Command c(QStringLiteral("channeledit"), m_session->currentSid());
     c.param(QStringLiteral("cid"), cid);
     int changed = 0;
@@ -867,7 +867,7 @@ void MainWindow::channelEditDialog(const QVariantMap& props) {
     });
 }
 
-// Alle cids im Subtree von rootCid (inkl. rootCid) — Zyklus-Schutz.
+// All cids in the subtree of rootCid (incl. rootCid) — cycle guard.
 static QSet<QString> subtreeIds(const QList<QVariantMap>& chans,
                                 const QString& rootCid) {
     QSet<QString> ids{rootCid};
@@ -926,7 +926,7 @@ void MainWindow::channelMoveDialog(const QString& cid) {
                          scid),
                 scid);
         }
-        // Aktuelle Position vorselektieren (oder ganz unten)
+        // Preselect current position (or very bottom)
         const int idx = order->findData(curOrder);
         order->setCurrentIndex(idx >= 0 ? idx : order->count() - 1);
     };
@@ -946,8 +946,8 @@ void MainWindow::channelMoveDialog(const QString& cid) {
                 order->currentData().toString());
 }
 
-// channelmove = Parent-Wechsel; gleicher Parent → TS6 lehnt ab (770),
-// Reorder dort via channeledit channel_order (live verifiziert beta15.1).
+// channelmove = parent change; same parent -> TS6 refuses (770),
+// reorder there via channeledit channel_order (live-verified beta15.1).
 void MainWindow::moveChannel(const QString& cid, const QString& newPid,
                              const QString& orderCid) {
     const auto cur = std::find_if(
@@ -960,7 +960,7 @@ void MainWindow::moveChannel(const QString& cid, const QString& newPid,
         cur->value(QStringLiteral("pid")).toString() == newPid;
     if (sameParent &&
         cur->value(QStringLiteral("channel_order")).toString() == orderCid)
-        return; // keine Änderung
+        return; // no change
 
     Command c(sameParent ? QStringLiteral("channeledit")
                          : QStringLiteral("channelmove"),
@@ -999,7 +999,7 @@ void MainWindow::showDetail(const QVariantMap& props) {
     m_detail->setUpdatesEnabled(true);
 }
 
-// ---------- Drag&Drop + Geometrie ----------
+// ---------- Drag&Drop + geometry ----------
 
 bool MainWindow::eventFilter(QObject* o, QEvent* e) {
     if (o != m_tree->viewport() || !m_session->isOpen())
@@ -1008,14 +1008,14 @@ bool MainWindow::eventFilter(QObject* o, QEvent* e) {
     switch (e->type()) {
     case QEvent::DragEnter:
     case QEvent::DragMove:
-        // durchlassen → View zeigt Drop-Indikator
+        // pass through -> view shows drop indicator
         return QMainWindow::eventFilter(o, e);
     case QEvent::Drop: {
         const QModelIndex dst =
             m_tree->indexAt(de->position().toPoint());
         const QModelIndex src = m_tree->currentIndex();
         de->setDropAction(Qt::IgnoreAction);
-        de->accept(); // Modell nicht anfassen — Server ist die Wahrheit
+        de->accept(); // don't touch the model — server is the truth
         if (src.isValid() && dst.isValid())
             handleTreeDrop(src, dst);
         return true;
@@ -1041,7 +1041,7 @@ void MainWindow::handleTreeDrop(const QModelIndex& src,
     if (st == QStringLiteral("client") &&
         (dt == QStringLiteral("channel") ||
          dt == QStringLiteral("server"))) {
-        // Client in Channel ziehen → clientmove (cpw leer)
+        // Drag client into channel -> clientmove (cpw empty)
         const QString cid = dt == QStringLiteral("channel")
                                 ? dp[QStringLiteral("cid")].toString()
                                 : QStringLiteral("0");
@@ -1064,7 +1064,7 @@ void MainWindow::handleTreeDrop(const QModelIndex& src,
         const QString cid = sp[QStringLiteral("cid")].toString();
         QString newPid, orderCid;
         if (dt == QStringLiteral("server")) {
-            // Auf Server-Root → ganz unten auf Top-Level
+            // Onto server root -> bottom of top level
             const auto top = orderedChannels(QStringLiteral("0"));
             newPid = QStringLiteral("0");
             orderCid = top.isEmpty()
@@ -1077,7 +1077,7 @@ void MainWindow::handleTreeDrop(const QModelIndex& src,
                 newPid = dp[QStringLiteral("pid")].toString();
                 orderCid = dp[QStringLiteral("channel_order")].toString();
                 break;
-            case ChanTree::DropAt::Below: // direkt unter dst
+            case ChanTree::DropAt::Below: // directly below dst
                 newPid = dp[QStringLiteral("pid")].toString();
                 orderCid = dp[QStringLiteral("cid")].toString();
                 break;
@@ -1097,7 +1097,7 @@ void MainWindow::handleTreeDrop(const QModelIndex& src,
             return; // in eigenen Subtree → Zyklus
         moveChannel(cid, newPid, orderCid);
     }
-    // andere Kombinationen: ignorieren
+    // other combinations: ignore
 }
 
 void MainWindow::closeEvent(QCloseEvent* e) {

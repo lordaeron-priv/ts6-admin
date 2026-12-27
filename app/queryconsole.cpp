@@ -94,8 +94,8 @@ void QueryConsole::logResult(const QString& input, const QueryResult& r) {
     (void)input;
 }
 
-// "cmd k=v k2=\"v mit leerzeichen\" -flag" → Command.
-// Tokenizer respektiert "…"-Quoting auch mitten im Token (k="a b").
+// "cmd k=v k2=\"v with spaces\" -flag" -> Command.
+// Tokenizer respects "…" quoting even mid-token (k="a b").
 Command QueryConsole::parseLine(const QString& line) {
     QStringList toks;
     QString cur;

@@ -2,15 +2,15 @@
 
 #include <QString>
 
-// Schutz gespeicherter Geheimnisse (apiKey/sshPassword in profiles.ini).
-// NIEMALS Klartext-Neuschreiben — Backend-Matrix:
-//   Windows: DPAPI CryptProtectData → "dpapi:<b64>" je Wert
-//   Linux:   secret-tool (freedesktop Secret Service: GNOME-Keyring/KWallet)
-//            haelt 256-Bit-Master-Key K → Werte "k1:<b64>" (SHA256-CTR+HMAC)
-//            Fallback ohne Daemon: K' = SHA256(machineId|user|salt) → "k0:<b64>"
-//   macOS:   security-CLI → Login-Keychain haelt K → "k1:<b64>"
-// unprotect() ist abwärtskompatibel: Strings ohne Prefix = Klartext
-// (alte Einträge), werden beim nächsten save() migriert.
+// Protection of stored secrets (apiKey/sshPassword in profiles.ini).
+// NEVER rewrite plaintext — backend matrix:
+//   Windows: DPAPI CryptProtectData -> "dpapi:<b64>" per value
+//   Linux:   secret-tool (freedesktop Secret Service: GNOME Keyring/KWallet)
+//            holds 256-bit master key K -> values "k1:<b64>" (SHA256-CTR+HMAC)
+//            fallback without daemon: K' = SHA256(machineId|user|salt) -> "k0:<b64>"
+//   macOS:   security CLI -> login keychain holds K -> "k1:<b64>"
+// unprotect() is backward compatible: strings without prefix = plaintext
+// (old entries), migrated on next save().
 namespace SecretProtect {
 QString protect(const QString& plain);
 QString unprotect(const QString& stored);

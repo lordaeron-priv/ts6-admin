@@ -11,7 +11,7 @@ WebQueryTransport::WebQueryTransport(QUrl baseUrl, QString apiKey, QObject* pare
     : ITransport(parent), m_baseUrl(std::move(baseUrl)), m_apiKey(std::move(apiKey)) {}
 
 bool WebQueryTransport::open() {
-    // Stateless: nur Format prüfen, Erreichbarkeit zeigt der erste send().
+    // Stateless: check format only, reachability shows on first send().
     m_open = m_baseUrl.isValid() && !m_apiKey.isEmpty();
     return m_open;
 }
@@ -26,8 +26,8 @@ QUrl WebQueryTransport::requestUrl(const Command& cmd) const {
         path = QString("/%1").arg(cmd.sid) + path;
     url.setPath(path);
     QUrlQuery q = cmd.params;
-    // Raw-Token (schon „k=v"-formatiert, z.B. Snapshot) in Query-Items
-    // umwandeln — Positionals ohne '=' sind hier nicht abbildbar.
+    // Convert raw token (already "k=v"-formatted, e.g. snapshot) into
+    // query items — positionals without '=' are not expressible here.
     for (const QString& tok : cmd.rawArgs)
         for (const QString& kv : tok.split(QLatin1Char(' '),
                                            Qt::SkipEmptyParts)) {
@@ -49,8 +49,8 @@ QueryResult WebQueryTransport::send(const Command& cmd) {
 
     QNetworkRequest req(requestUrl(cmd));
     req.setRawHeader("x-api-key", m_apiKey.toUtf8());
-    // Ohne Limit hing ein toter Request den Worker dauerhaft — alle
-    // folgenden Befehle kamen nie dran (App sah „verbunden" aus).
+    // Without a limit a dead request stalled the worker forever — all
+    // following commands never ran (app looked "connected").
     req.setTransferTimeout(15000);
 
     QNetworkReply* reply = m_nam.post(req, QByteArray{});

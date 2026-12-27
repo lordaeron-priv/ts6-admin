@@ -35,9 +35,9 @@ void QuerySession::connectProfile(const ConnectionProfile& p) {
         emit opened(ok);
         if (ok) {
             loadServerList();
-            // Keepalive: TS kickt idle Query-Clients, NATs verlieren
-            // die Route — ein billiges „version" alle 60 s haelt die
-            // SSH-Session offen und erkennt den Tod frueh.
+            // Keepalive: TS kicks idle query clients, NATs lose
+            // the route — a cheap "version" every 60 s keeps the
+            // SSH session open and detects death early.
             if (m_isSsh && !m_keepAlive) {
                 m_keepAlive = new QTimer(this);
                 m_keepAlive->setInterval(60000);
@@ -68,9 +68,9 @@ void QuerySession::disconnect() {
     m_worker->stop();
     m_worker->deleteLater();
     m_worker = nullptr;
-    // Pending-Callbacks nicht still verwerfen: Fehler-Result je offenem
-    // Request, sonst kleben „remaining"-Zaehler in Widgets — z.B. war
-    // der Perms-Tab nach Reconnect mitten im Load dauerhaft tot.
+    // Don't silently drop pending callbacks: error result per open
+    // request, otherwise "remaining" counters stick in widgets — e.g. the
+    // perms tab stayed dead mid-load after a reconnect.
     const auto pending = m_pending;
     m_pending.clear();
     QueryResult dead;
@@ -94,7 +94,7 @@ qint64 QuerySession::exec(const Command& c,
         return -1;
     }
     const qint64 id = m_worker->submit(c);
-    if (id < 0) { // Worker im Stop → Callback sofort mit Fehler bedienen
+    if (id < 0) { // worker stopping -> serve callback with error immediately
         QueryResult r;
         r.code = -10;
         r.message = QStringLiteral("not connected");
@@ -112,9 +112,9 @@ void QuerySession::onResult(qint64 id, const QueryResult& r) {
     if (cb)
         cb(r);
     emit resultReady(id, r);
-    // error 1024 invalid serverID → vServer-Bindung weg (Snapshot-Deploy,
-    // Neustart). Einmalig neu binden; Sperre via m_autoRebound, die erst
-    // bei wieder fließenden Daten zurückgesetzt wird → kein Rebind-Loop.
+    // error 1024 invalid serverID -> vserver binding gone (snapshot deploy,
+    // restart). Rebind once; guard via m_autoRebound, which is only
+    // reset once data flows again -> no rebind loop.
     if (r.code == 1024 && m_isSsh && m_sid > 0 && !m_autoRebound) {
         m_autoRebound = true;
         selectServer(m_sid);

@@ -2,14 +2,14 @@
 
 #include <QMetaObject>
 
-// Lebt im Worker-Thread; besitzt den Transport.
+// Lives in the worker thread; owns the transport.
 class TransportWorker::Runner : public QObject {
     Q_OBJECT
 public:
     ITransport* t = nullptr;
     ~Runner() override {
-        // Fallback, wenn shutdown() nie lief (Thread terminier): nur
-        // delete, kein close() — ~QProcess killt den Child-Prozess.
+        // Fallback when shutdown() never ran (thread terminated): only
+        // delete, no close() — ~QProcess kills the child process.
         delete t;
     }
 
@@ -64,18 +64,18 @@ void TransportWorker::start() {
 void TransportWorker::stop() {
     if (!m_runner)
         return;
-    // Kein BlockingQueuedConnection: hängt der Worker in send()
-    // (waitForReadyRead bis 15 s), fror die GUI ein. Stattdessen
-    // queue'n + kurz warten — danach hart terminieren. Budget so
-    // gewählt, dass der GUI-Thread insgesamt <5 s steht (sonst
-    // meldet Windows „keine Rückmeldung").
+    // No BlockingQueuedConnection: if the worker hangs in send()
+    // (waitForReadyRead up to 15 s), the GUI froze. Instead
+    // queue + brief wait — then terminate hard. Budget chosen
+    // so the GUI thread stalls <5 s total (otherwise
+    // Windows reports "not responding").
     QMetaObject::invokeMethod(m_runner, "shutdown", Qt::QueuedConnection);
     m_thread.quit();
     if (!m_thread.wait(500)) {
         m_thread.terminate();
         m_thread.wait(1500);
     }
-    delete m_runner; // ~Runner räumt den Transport ab
+    delete m_runner; // ~Runner disposes the transport
     m_runner = nullptr;
     m_open = false;
     emit closed();
@@ -83,7 +83,7 @@ void TransportWorker::stop() {
 
 qint64 TransportWorker::submit(const Command& cmd) {
     if (!m_runner)
-        return -1; // Worker stoppt gerade → Anfrage geht sonst verloren
+        return -1; // worker stopping -> request would be lost
     const qint64 id = m_next++;
     QMetaObject::invokeMethod(m_runner,
                               [this, id, cmd] { m_runner->run(id, cmd); },

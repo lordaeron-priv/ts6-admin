@@ -28,8 +28,8 @@ class ServerWidget;
 class UserDbWidget;
 class MiscWidget;
 
-// Hauptfenster: Toolbar (Connect/Server-Wahl/Reload/Settings),
-// links Channel-Tree mit Clients, rechts Detail-Grid, unten Konsole.
+// Main window: toolbar (connect/server picker/reload/settings),
+// left channel tree with clients, right details grid, bottom console.
 class MainWindow : public QMainWindow {
     Q_OBJECT
 public:
@@ -86,8 +86,8 @@ private:
     QVariantMap m_serverInfo;
     QTimer m_reloadTimer;
 
-    // Lazy-Tab-Loading: Widget→Loader; m_cleanTabs = seit letztem
-    // serverinfo bereits geladene Tabs (Rest laedt bei Aktivierung)
+    // Lazy tab loading: widget->loader; m_cleanTabs = tabs already
+    // loaded since last serverinfo (rest loads on activation)
     QHash<QWidget*, std::function<void()>> m_tabLoaders;
     QSet<QWidget*> m_cleanTabs;
 };

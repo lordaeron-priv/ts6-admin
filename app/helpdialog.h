@@ -7,16 +7,16 @@ class QListWidget;
 class QLineEdit;
 class QTextBrowser;
 
-// Befehlsreferenz: alle ServerQuery-Kommandos aus der Registry mit
-// Usage/Beschreibung/Parametern/Rechten/Beispiel — wie YaTQAs Hilfe,
-// nur direkt aus den mitgelieferten serverquerydocs.
+// Command reference: all ServerQuery commands from the registry with
+// usage/description/params/permissions/example — like YaTQA's help,
+// but straight from the bundled serverquerydocs.
 class HelpDialog : public QDialog {
     Q_OBJECT
 public:
     explicit HelpDialog(const CommandRegistry* registry,
                         QWidget* parent = nullptr);
 
-    // Lokalisierte Bedienungsanleitung (tr() → alle 3 Sprachen).
+    // Localized usage guide (tr() -> all 3 languages).
     static void overview(QWidget* parent);
 
 private:

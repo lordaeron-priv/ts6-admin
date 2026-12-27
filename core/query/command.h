@@ -3,9 +3,9 @@
 #include <QString>
 #include <QUrlQuery>
 
-// Ein ServerQuery-Befehl: Name + optionale Virtual-Server-Id + Parameter.
-// Parameter werden transport-seitig serialisiert — WebQuery URL-encoded
-// (Spec-Query §2: JSON-Body auf beta15.1 defekt), SSH escaped (§3).
+// A ServerQuery command: name + optional virtual-server id + parameters.
+// Parameters are serialized transport-side — WebQuery URL-encoded
+// (Spec-Query §2: JSON body broken on beta15.1), SSH escaped (§3).
 struct Command {
     QString name;
     int sid = 0;                 // 0 = Instance-Scope
@@ -22,14 +22,14 @@ struct Command {
         params.addQueryItem(opt.startsWith('-') ? opt : QString('-' + opt), {});
         return *this;
     }
-    // Positions-Argument ohne key= (z.B. serversnapshotdeploy <data>) —
-    // nur SSH sinnvoll; WebQuery kann keine Positionals abbilden.
+    // Positional argument without key= (e.g. serversnapshotdeploy <data>) —
+    // only sensible via SSH; WebQuery cannot express positionals.
     Command& arg(const QString& value) {
         params.addQueryItem(QString(), value);
         return *this;
     }
-    // Roh-Token(s) werden unescapet angehängt — für schon
-    // server-formatierte Payloads wie „version=3 data=…" (Snapshot).
+    // Raw token(s) are appended unescaped — for already
+    // server-formatted payloads like "version=3 data=…" (snapshot).
     QStringList rawArgs;
     Command& raw(const QString& token) {
         rawArgs << token;

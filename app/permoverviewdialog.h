@@ -6,9 +6,9 @@
 class QTableWidget;
 class QLineEdit;
 
-// Effektive Rechte eines Clients in einem Channel (permoverview):
-// alle Layer t=0..4 (Servergrp/Client/Channel/Channelgrp/Channelclient),
-// permid→Name via permissionlist aufgelöst.
+// Effective permissions of a client in a channel (permoverview):
+// all layers t=0..4 (servergrp/client/channel/channelgrp/channelclient),
+// permid->name resolved via permissionlist.
 class PermOverviewDialog : public QDialog {
     Q_OBJECT
 public:

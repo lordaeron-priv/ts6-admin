@@ -67,7 +67,7 @@ int CommandRegistry::loadFromDir(const QString& dirPath) {
             case Section::Usage:
                 info.usage += QLatin1Char('\n') + t; break;
             case Section::Perms:
-                // "b_foo" oder "b_foo when using..." -> nur den Namen
+                // "b_foo" or "b_foo when using..." -> only the name
                 info.permissions.append(t.split(' ').first());
                 break;
             case Section::Desc:

@@ -1,2 +1,2 @@
-// Icon + Versionsinfos für die exe (Explorer/Taskleiste)
+// Icon + version info for the exe (Explorer/taskbar)
 IDI_ICON1   ICON   "icon.ico"

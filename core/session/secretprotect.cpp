@@ -19,9 +19,9 @@ static const QString kK1Prefix = QStringLiteral("k1:");       // Keyring-Master-
 static const QString kK0Prefix = QStringLiteral("k0:");       // maschinengebundener Key
 
 // ---------------- Cipher: SHA256-CTR + HMAC-SHA256 (EtM) ----------------
-// Qt hat kein AES in QtCore; SHA256 im CTR-Modus + HMAC ist ein
-// auditierbarer EtM-Aufbau fuer At-Rest-Protection mit plattform-
-// gebundenem Schluessel. Format: b64(nonce16 || ct || mac32).
+// Qt has no AES in QtCore; SHA256 in CTR mode + HMAC is an
+// auditable EtM construction for at-rest protection with a
+// platform-bound key. Format: b64(nonce16 || ct || mac32).
 static QByteArray streamXor(const QByteArray& key, const QByteArray& nonce,
                             const QByteArray& in) {
     QByteArray out = in;
@@ -77,10 +77,10 @@ static QString open(const QByteArray& key, const QByteArray& blob) {
     return QString::fromUtf8(streamXor(ke, nonce, ct));
 }
 
-// ---------------- Master-Key-Beschaffung ----------------
+// ---------------- Master key acquisition ----------------
 #ifndef Q_OS_WIN
 
-// CLI-Helper (ssh.exe-Pattern): Keyring-Tools spawnen, keine Link-Deps.
+// CLI helper (ssh.exe pattern): spawn keyring tools, no link deps.
 static bool runCli(const QString& prog, const QStringList& args,
                    const QByteArray& stdinData, QByteArray* out) {
     QProcess p;
@@ -137,9 +137,9 @@ static bool keyringPut(const QByteArray& k64) {
 #endif
 }
 
-// K' = SHA256(machineId | user | "ts6admin") — schwaecher als Keyring
-// (Datei allein entschluesselbar nur mit dieser Maschine), aber kein
-// Klartext im File. DPAPI-aehnliches Niveau gegen Datei-Exfiltration.
+// K' = SHA256(machineId | user | "ts6admin") — weaker than keyring
+// (file alone decryptable only on this machine), but no
+// plaintext in the file. DPAPI-like level against file exfiltration.
 static QByteArray machineKey() {
     const QByteArray mid = QSysInfo::machineUniqueId();
     const QByteArray user = qgetenv("USER") + qgetenv("USERNAME");
@@ -147,7 +147,7 @@ static QByteArray machineKey() {
                                     QCryptographicHash::Sha256);
 }
 
-// Liefert {key, prefix} — einmal pro Prozess aufgeloest/gecacht.
+// Returns {key, prefix} — resolved/cached once per process.
 struct KeyInfo { QByteArray key; QString prefix; };
 static KeyInfo currentKey() {
     static KeyInfo cached = [] {
@@ -170,7 +170,7 @@ static KeyInfo currentKey() {
 }
 #endif
 
-// ---------------- Windows: DPAPI je Wert (Bestand) ----------------
+// ---------------- Windows: DPAPI per value (existing) ----------------
 QString SecretProtect::protect(const QString& plain) {
     if (plain.isEmpty())
         return plain;
@@ -200,7 +200,7 @@ QString SecretProtect::protect(const QString& plain) {
 QString SecretProtect::unprotect(const QString& stored) {
 #ifdef Q_OS_WIN
     if (!stored.startsWith(kDpapiPrefix))
-        return stored; // Klartext (ältere Einträge) passt durch
+        return stored; // plaintext (older entries) passes through
     DATA_BLOB in{}, out{};
     const QByteArray blob =
         QByteArray::fromBase64(stored.mid(kDpapiPrefix.size()).toLatin1());
@@ -226,6 +226,6 @@ QString SecretProtect::unprotect(const QString& stored) {
         return open(machineKey(),
                     QByteArray::fromBase64(
                         stored.mid(kK0Prefix.size()).toLatin1()));
-    return stored; // Klartext-Legacy passt durch (Migration beim save)
+    return stored; // legacy plaintext passes through (migrated on save)
 #endif
 }

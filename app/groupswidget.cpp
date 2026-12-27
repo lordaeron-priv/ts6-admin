@@ -50,10 +50,10 @@ QWidget* GroupsWidget::buildPane(GroupPane& p, bool server) {
     memberBox->addWidget(p.members);
     memberBox->addWidget(btnDelM);
 
-    // Spalte 3: Auswahl-Quelle (bei Channel-Gruppen + Channel-Wahl)
+    // Column 3: selection source (channel groups + channel pick)
     p.channelLabel = new QLabel(tr("Channel:"), w);
     p.channel = new QComboBox(w);
-    // Breite am laengsten Eintrag ausrichten — sonst gequetscht
+    // Size width to the longest entry — otherwise cramped
     p.channel->setSizeAdjustPolicy(QComboBox::AdjustToContents);
     p.channel->setMinimumWidth(200);
     p.channelLabel->setVisible(!server);
@@ -207,7 +207,7 @@ QWidget* GroupsWidget::buildPane(GroupPane& p, bool server) {
         const QString cldb = it->data(Qt::UserRole).toString();
         if (!server && p.channel->currentData().toString() ==
                            QLatin1String("ALL")) {
-            // Für ALLE Channels setzen: je cid ein setclientchannelgroup
+            // Set for ALL channels: one setclientchannelgroup per cid
             const auto cids = m_channelNames.keys();
             if (cids.isEmpty()) {
                 QMessageBox::warning(this, tr("Mitglied"),
@@ -271,7 +271,7 @@ QWidget* GroupsWidget::buildPane(GroupPane& p, bool server) {
             cldb = it->data(Qt::UserRole).toString();
             cid = it->data(Qt::UserRole + 1).toString();
         } else if (auto* at = p.allClients->currentItem()) {
-            // Komfort: Client rechts markiert → dessen Mitgliedschaft suchen
+            // Convenience: client selected on the right -> look up its membership
             const QString want = at->data(Qt::UserRole).toString();
             for (int i = 0; i < p.members->count(); ++i) {
                 auto* m = p.members->item(i);
@@ -308,8 +308,8 @@ QWidget* GroupsWidget::buildPane(GroupPane& p, bool server) {
                                                  .arg(r.code).arg(r.message));
                 });
         } else {
-            // Channel-Gruppen-Entfernung = auf die Default-Gruppe setzen
-            // (TS kennt kein direktes del). Vorschlag = die t1-Guest.
+            // Removing a channel group = set to the default group
+            // (TS has no direct del). Suggestion = the t1 Guest.
             int defCgid = 0;
             for (int i = 0; i < p.groups->count(); ++i) {
                 const auto row =
@@ -447,7 +447,7 @@ void GroupsWidget::loadClients() {
                         }
                         for (auto* p : {&m_sg, &m_cg})
                             p->allClients->setUpdatesEnabled(true);
-                        // Namen sind jetzt da → Mitglieder hübsch neu zeichnen
+                        // Names arrived -> repaint members nicely
                         if (!currentGroup(m_sg).isEmpty())
                             loadMembers(m_sg);
                         if (!currentGroup(m_cg).isEmpty())

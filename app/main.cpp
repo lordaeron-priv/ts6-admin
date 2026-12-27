@@ -7,7 +7,7 @@
 #include <QSettings>
 #include <QTranslator>
 
-// serverquerydocs-Verzeichnis suchen (liefert die CommandRegistry).
+// Locate the serverquerydocs dir (feeds the CommandRegistry).
 static QString findDocsDir() {
     const QString appDir = QCoreApplication::applicationDirPath();
     const QStringList cands = {
@@ -32,17 +32,17 @@ int main(int argc, char* argv[]) {
     QCoreApplication::setApplicationName(QStringLiteral("TS6Admin"));
     app.setWindowIcon(QIcon(QStringLiteral(":/icons/app.png")));
 
-    // Sprache: de = Quellstrings (kein Katalog nötig); en/fr via .qm.
-    // Wirkt ab Start — Umschalten im Menü verlangt Neustart.
+    // Language: de = source strings (no catalog needed); en/fr via .qm.
+    // Applies at startup — switching in the menu requires a restart.
     QSettings langCfg(QStringLiteral("TS6Admin"), QStringLiteral("TS6Admin"));
     QString lang = langCfg.value(QStringLiteral("language")).toString();
     if (lang.isEmpty()) {
         const QString sys = QLocale::system().name().left(2);
-        lang = (sys == QStringLiteral("en") || sys == QStringLiteral("fr"))
+        lang = (sys == QStringLiteral("de") || sys == QStringLiteral("fr"))
                    ? sys
-                   : QStringLiteral("de");
+                   : QStringLiteral("en");
     }
-    // qt_add_translations embeddet die .qm unter :/i18n
+    // qt_add_translations embeds the .qm under :/i18n
     QTranslator translator;
     if (lang != QStringLiteral("de") &&
         translator.load(QStringLiteral("ts6admin_%1").arg(lang),

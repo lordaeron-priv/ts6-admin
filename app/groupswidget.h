@@ -9,9 +9,9 @@ class QLabel;
 class QListWidget;
 class QTabWidget;
 
-// Server- und Channel-Gruppen verwalten: Liste, Mitglieder,
-// Neu/Umbenennen/Kopieren/Löschen, Mitgliedschaft setzen/entfernen
-// (Shuttle-Prinzip: Mitglieder ↔ alle Clients).
+// Manage server and channel groups: list, members,
+// create/rename/copy/delete, assign/remove membership
+// (shuttle principle: members <-> all clients).
 class GroupsWidget : public QWidget {
     Q_OBJECT
 public:
@@ -23,7 +23,7 @@ private:
         QListWidget* groups = nullptr;
         QListWidget* members = nullptr;
         QListWidget* allClients = nullptr;
-        QComboBox* channel = nullptr;   // nur Channel-Gruppen
+        QComboBox* channel = nullptr;   // channel groups only
         QLabel* channelLabel = nullptr; //
         bool server = true; // true=Servergruppe, false=Channelgruppe
     };

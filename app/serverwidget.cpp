@@ -27,7 +27,7 @@ ServerWidget::ServerWidget(QuerySession* session, QWidget* parent)
     scroll->setWidget(body);
     outer->addWidget(scroll, 1);
 
-    // --- Feld-Registrat: get/set pro Widget-Typ ---
+    // --- Field registry: get/set per widget type ---
     const auto addEdit = [this](QFormLayout* f, const QString& label,
                                 const QString& key, bool ro = false) {
         auto* w = new QLineEdit;
@@ -70,7 +70,7 @@ ServerWidget::ServerWidget(QuerySession* session, QWidget* parent)
     };
     QFormLayout* f;
 
-    // === Darstellung ===
+    // === Appearance ===
     group(tr("Darstellung"), &f);
     addEdit(f, tr("Server-Name"), QStringLiteral("virtualserver_name"));
     addMulti(f, tr("Willkommensnachricht"),
@@ -100,7 +100,7 @@ ServerWidget::ServerWidget(QuerySession* session, QWidget* parent)
             QStringLiteral("virtualserver_hostbutton_gfx_url"));
     addEdit(f, tr("Icon-ID"), QStringLiteral("virtualserver_icon_id"));
 
-    // === Erweitert ===
+    // === Advanced ===
     group(tr("Erweitert"), &f);
     addSpin(f, tr("Default Servergruppe"),
             QStringLiteral("virtualserver_default_server_group"));
@@ -136,7 +136,7 @@ ServerWidget::ServerWidget(QuerySession* session, QWidget* parent)
     addEdit(f, tr("Min. Client-Version (iOS)"),
             QStringLiteral("virtualserver_min_ios_version"));
 
-    // === Sicherheit ===
+    // === Security ===
     group(tr("Sicherheit"), &f);
     {
         auto* pwEdit = new QLineEdit(this);
@@ -186,7 +186,7 @@ ServerWidget::ServerWidget(QuerySession* session, QWidget* parent)
     addSpin(f, tr("Reservierte Slots"),
             QStringLiteral("virtualserver_reserved_slots"));
 
-    // === Datei-Limits ===
+    // === File limits ===
     group(tr("Datei-Limits"), &f);
     addEdit(f, tr("Download-Quota (MB)"),
             QStringLiteral("virtualserver_download_quota"));
@@ -216,7 +216,7 @@ ServerWidget::ServerWidget(QuerySession* session, QWidget* parent)
     addCheck(f, tr("Filetransfer-Events"),
             QStringLiteral("virtualserver_log_filetransfer"));
 
-    // === Zähler (readonly) ===
+    // === Counters (readonly) ===
     group(tr("Zähler (nur lesend)"), &f);
     addEdit(f, tr("Download diesen Monat (B)"),
             QStringLiteral("virtualserver_month_bytes_downloaded"), true);
@@ -229,7 +229,7 @@ ServerWidget::ServerWidget(QuerySession* session, QWidget* parent)
 
     lay->addStretch();
 
-    // --- Leiste ---
+    // --- Button bar ---
     auto* bar = new QHBoxLayout;
     auto* bApply = new QPushButton(tr("Übernehmen"), this);
     auto* bRel = new QPushButton(tr("Neu laden"), this);

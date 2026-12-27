@@ -4,8 +4,8 @@
 #include "../query/queryresult.h"
 #include <QObject>
 
-// Abstraktion über WebQuery (HTTP) und SSH-Query (Spec-Query §6.1).
-// UI und Commands kennen nur dieses Interface.
+// Abstraction over WebQuery (HTTP) and SSH query (Spec-Query §6.1).
+// UI and commands know only this interface.
 class ITransport : public QObject {
     Q_OBJECT
 public:
@@ -15,12 +15,12 @@ public:
     virtual void close() = 0;
     virtual bool isOpen() const = 0;
 
-    // Synchroner Basisfall. Non-blocking Bedienung erfolgt über
-    // TransportWorker (eigener QThread), siehe transportworker.h.
+    // Synchronous base case. Non-blocking operation via
+    // TransportWorker (own QThread), see transportworker.h.
     virtual QueryResult send(const Command& cmd) = 0;
 
 signals:
-    // Unaufgeforderte Server-Meldungen (nur SshTransport: notify*-Events).
+    // Unsolicited server messages (SshTransport only: notify* events).
     void notifyLine(const QString& line);
     void linkError(const QString& msg);
 };

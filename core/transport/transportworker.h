@@ -5,10 +5,10 @@
 #include <atomic>
 #include <functional>
 
-// Führt einen ITransport synchron in einem eigenen QThread aus —
-// UI bleibt non-blocking: submit() queued, Ergebnisse kommen als Signals.
-// Transport-Objekt wird IM Worker-Thread erzeugt (Factory), damit
-// QProcess/QNAM-Thread-Affinität eingehalten wird.
+// Runs an ITransport synchronously in its own QThread —
+// UI stays non-blocking: submit() queues, results arrive as signals.
+// Transport object is created IN the worker thread (factory), so
+// QProcess/QNAM thread affinity is honored.
 class TransportWorker : public QObject {
     Q_OBJECT
 public:
@@ -19,7 +19,7 @@ public:
     void start();   // Thread hochfahren + Transport open() → opened(ok)
     void stop();    // close() + Thread beenden
 
-    // Befehl asynchron einreihen; Ergebnis via resultReady(id, …).
+    // Queue command async; result via resultReady(id, …).
     qint64 submit(const Command& cmd);
     bool isOpen() const { return m_open; }
 

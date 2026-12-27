@@ -5,7 +5,7 @@
 
 namespace {
 
-// Socket mit ftkey-Handshake + Abschluss-Guards (done genau einmal).
+// Socket with ftkey handshake + completion guards (done exactly once).
 QTcpSocket* dial(QObject* parent, const QString& host, quint16 port,
                  const QString& ftkey, std::shared_ptr<bool> fired,
                  std::function<void(bool, const QString&)> done) {
@@ -52,12 +52,12 @@ void FileTransfer::upload(const QString& host, quint16 port,
                        if (!ok && done)
                            done(ok, err);
                    });
-    // Nach ftkey die Daten hinterherschieben (dial() schreibt zuerst den Key
-    // — connect-Reihenfolge sichert Puffer-Reihenfolge im Socket).
+    // Push data after ftkey (dial() writes the key first
+    // — connect order secures buffer order in the socket).
     QObject::connect(s, &QTcpSocket::connected, s,
                      [s, data] {
                          s->write(data);
-                         s->disconnectFromHost(); // flusht, dann FIN
+                         s->disconnectFromHost(); // flushes, then FIN
                      });
     QObject::connect(s, &QTcpSocket::disconnected, s, [s, fired, done] {
         if (*fired)
@@ -94,8 +94,8 @@ void FileTransfer::download(const QString& host, quint16 port,
                          if (*fired)
                              return;
                          *fired = true;
-                         // Kurze Antwort = abgebrochener Transfer — nicht
-                         // als Erfolg melden (sonst stille Datenkorruption)
+                         // Short reply = aborted transfer — do not
+                         // report as success (else silent data corruption)
                          const bool ok = buf->size() >= size;
                          if (done)
                              done(ok, ok ? *buf : QByteArray{},

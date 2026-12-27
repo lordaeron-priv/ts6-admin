@@ -159,9 +159,9 @@ ConnectionProfile ConnectionDialog::fromForm() const {
     ConnectionProfile p;
     p.name = m_name->text().trimmed();
     QString host = m_host->text().trimmed();
-    // „host:port"-Eingabe (YaTQA-Gewohnheit) → Port abschneiden,
-    // die Port-Felder sind separat; ein Voice-Port würde sonst
-    // als Hostname aufgelöst und schlägt in DNS fehl.
+    // "host:port" input (YaTQA habit) -> strip the port,
+    // the port fields are separate; a voice port would otherwise
+    // resolve as a hostname and fail DNS.
     if (const int ci = host.lastIndexOf(QLatin1Char(':')); ci > 0) {
         bool ok = false;
         host.mid(ci + 1).toUShort(&ok);

@@ -5,19 +5,19 @@
 #include <QByteArray>
 #include <functional>
 
-// Klassisches TS-Dateitransfer-Protokoll (TCP :30033):
-// ftkey senden → Bytes streamen (Upload) bzw. genau size Bytes lesen
-// (Download). Der ftkey ist an die lebende Query-Session gebunden —
-// FT muss solange die Session offen ist laufen.
-// Verifiziert gegen TS6 beta15.1 (21.12.).
+// Classic TS file transfer protocol (TCP :30033):
+// send ftkey -> stream bytes (upload) or read exactly size bytes
+// (download). The ftkey is bound to the live query session —
+// FT must run while the session is open.
+// Verified against TS6 beta15.1 (Dec 21).
 namespace FileTransfer {
 
-// Upload: ftkey + data → server. done(ok, fehlertext)
+// Upload: ftkey + data -> server. done(ok, error text)
 void upload(const QString& host, quint16 port, const QString& ftkey,
             const QByteArray& data, QObject* parent,
             std::function<void(bool, const QString&)> done);
 
-// Download: ftkey senden, exakt size Bytes lesen. done(ok, daten, fehlertext)
+// Download: send ftkey, read exactly size bytes. done(ok, data, error text)
 void download(const QString& host, quint16 port, const QString& ftkey,
               qint64 size, QObject* parent,
               std::function<void(bool, const QByteArray&, const QString&)> done);

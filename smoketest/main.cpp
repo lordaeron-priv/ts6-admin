@@ -1,6 +1,6 @@
-// Smoke-Test gegen laufenden Dev-Server (dev\server, :10080 / :10022).
-// Aufruf: smoketest <apikey> [sshpass] [serverquerydocs-dir]
-//         Env: TS6_APIKEY / TS6_SSHPASS / TS6_DOCDIR
+// Smoke test against a running dev server (dev\server, :10080 / :10022).
+// Usage: smoketest <apikey> [sshpass] [serverquerydocs-dir]
+//        Env: TS6_APIKEY / TS6_SSHPASS / TS6_DOCDIR
 #include "transport/webquerytransport.h"
 #include "transport/sshtransport.h"
 #include "transport/transportworker.h"
@@ -86,7 +86,7 @@ int main(int argc, char* argv[]) {
         const CommandInfo* cl = reg.find(QStringLiteral("channellist"));
         ok &= (cl && !cl->permissions.isEmpty());
         const CommandInfo* ft = reg.find(QStringLiteral("ftgetfilelist"));
-        ok &= (ft && !ft->webquery);           // ft* muss SSH-only markiert sein
+        ok &= (ft && !ft->webquery);           // ft* must be marked SSH-only
         ok &= (reg.find(QStringLiteral("help"))->webquery == false);
     }
 

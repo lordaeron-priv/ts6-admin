@@ -9,7 +9,7 @@
 #include <QTableWidget>
 #include <QVBoxLayout>
 
-// Whitelist: nur diese Felder sind in Phase 2 editierbar.
+// Whitelist: only these fields are editable in phase 2.
 const QSet<QString>& ServerSettingsDialog::editableKeys() {
     static const QSet<QString> k = {
         QStringLiteral("virtualserver_name"),
@@ -58,7 +58,7 @@ ServerSettingsDialog::ServerSettingsDialog(QuerySession* session, int sid,
 }
 
 void ServerSettingsDialog::load() {
-    // Modal-Dialog kann vor Antwort-Eingang geschlossen werden → Guard
+    // Modal dialog may be closed before the reply arrives -> guard
     const QPointer<ServerSettingsDialog> self(this);
     m_session->exec(Command(QStringLiteral("serverinfo"), m_sid),
                     [self](const QueryResult& r) {

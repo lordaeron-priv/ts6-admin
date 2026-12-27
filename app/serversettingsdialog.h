@@ -7,8 +7,8 @@
 class QTableWidget;
 class QTableWidgetItem;
 
-// Server-Eigenschaften (serverinfo) als Grid; eine kleine Whitelist
-// editierbarer Felder wird per serveredit zurückgeschrieben.
+// Server properties (serverinfo) as a grid; a small whitelist
+// of editable fields is written back via serveredit.
 class ServerSettingsDialog : public QDialog {
     Q_OBJECT
 public:

@@ -168,13 +168,13 @@ void PermissionsWidget::loadEntities() {
             it->setCheckState(Qt::Unchecked);
             it->setData(Qt::UserRole, row.value(idKey).toString());
         }
-        // Bis zu 8 Entitäten vorselektieren → sinnvoller Vergleich
+        // Preselect up to 8 entities -> sensible comparison
         for (int i = 0; i < m_entities->count() && i < 8; ++i)
             m_entities->item(i)->setCheckState(Qt::Checked);
         loadPerms();
     });
 
-    // Für ChannelClient-Ebene zusätzlich Clientliste füllen
+    // Also fill the client list for the ChannelClient level
     if (sc == ChannelClient) {
         m_ccClient->clear();
         Command cc(QStringLiteral("clientdblist"), sid);
@@ -344,16 +344,16 @@ void PermissionsWidget::loadPerms() {
 }
 
 void PermissionsWidget::fillGrid() {
-    // grosses Grid (Perms × Entities) — Updates aus, sonst triggert
-    // jede Zelle Layout/Paint. Zusaetzlich Header-Modi temporaer auf
-    // Fixed: ResizeToContents loest pro setItem eine Geometrie-
-    // Neuberechnung aus → O(n²) → ~6 s Stall (gemessen!).
+    // large grid (perms x entities) — updates off, otherwise each
+    // cell triggers layout/paint. Also temporarily set header modes
+    // to Fixed: ResizeToContents triggers a geometry recalculation
+    // per setItem -> O(n²) -> ~6 s stall (measured!).
     m_grid->setUpdatesEnabled(false);
     auto* hh = m_grid->horizontalHeader();
     auto* vh = m_grid->verticalHeader();
     hh->setSectionResizeMode(QHeaderView::Fixed);
     vh->setSectionResizeMode(QHeaderView::Fixed);
-    // Perm-Namen-Quelle: permissionlist ∪ gefundene permsids (Homebase-Lücke)
+    // Perm name source: permissionlist + found permsids (homebase gap)
     QStringList names = m_permNames;
     QSet<QString> seen(names.begin(), names.end());
     for (const auto& m : m_colPerms)
@@ -371,7 +371,7 @@ void PermissionsWidget::fillGrid() {
                     names.end());
     names.sort();
 
-    // Spaltentitel aus Entities-Liste rekonstruieren
+    // Reconstruct column titles from the entities list
     QStringList headers;
     for (int i = 0; i < m_entities->count(); ++i)
         if (m_entities->item(i)->checkState() == Qt::Checked)
@@ -412,7 +412,7 @@ void PermissionsWidget::fillGrid() {
             m_grid->setItem(r, c, cell);
         }
     }
-    // Header-Modi zurueck → eine einzige Resize-Pass am Ende
+    // Header modes back -> a single resize pass at the end
     hh->setSectionResizeMode(QHeaderView::ResizeToContents);
     vh->setSectionResizeMode(QHeaderView::ResizeToContents);
     m_grid->setUpdatesEnabled(true);
@@ -423,11 +423,11 @@ void PermissionsWidget::editCell(int row, int col) {
         return;
     const QString psid = m_grid->verticalHeaderItem(row)->text();
     const QVariantMap cur =
-        m_colPerms[col].value(psid); // leer = bisher nicht gesetzt
+        m_colPerms[col].value(psid); // empty = not set yet
     const Scope sc = static_cast<Scope>(m_scope->currentIndex());
     const bool hasFlags = (sc == ServerGroup || sc == ClientDb);
 
-    // Kleiner Edit-Dialog: Wert (+ negated/skip wo unterstützt)
+    // Small edit dialog: value (+ negated/skip where supported)
     QDialog dlg(this);
     dlg.setWindowTitle(psid);
     auto* form = new QFormLayout(&dlg);

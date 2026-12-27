@@ -52,7 +52,7 @@ QString StatsWidget::fmtBytes(qint64 b) {
 void StatsWidget::addSection(const QString& title,
                              const QList<QPair<QString, QString>>& kv) {
     const int r0 = m_grid->rowCount();
-    // ResizeToContents → Fixed waehrend Fuellung (O(n²)-Geometrie)
+    // ResizeToContents -> Fixed during fill (O(n²) geometry)
     auto* hh = m_grid->horizontalHeader();
     const auto m0 = hh->sectionResizeMode(0);
     const auto m1 = hh->sectionResizeMode(1);
@@ -85,7 +85,7 @@ void StatsWidget::reload() {
         return;
     m_grid->setRowCount(0);
 
-    // Instanz-Ebene: hostinfo
+    // Instance level: hostinfo
     m_session->exec(Command(QStringLiteral("hostinfo"), 0),
                     [this](const QueryResult& r) {
                         if (!r.ok() || r.rows.isEmpty())
@@ -118,7 +118,7 @@ void StatsWidget::reload() {
                                   .toString()}});
                     });
 
-    // V-Server-Ebene: serverinfo
+    // Vserver level: serverinfo
     m_session->exec(Command(QStringLiteral("serverinfo"), sid),
                     [this](const QueryResult& r) {
                         if (!r.ok() || r.rows.isEmpty())
@@ -148,7 +148,7 @@ void StatsWidget::reload() {
                         };
                         addSection(tr("Virtueller Server"), kv);
 
-                        // Traffic-Counter (paarweise vorhanden)
+                        // Traffic counters (present in pairs)
                         QList<QPair<QString, QString>> tkv;
                         for (const QString& k : {QStringLiteral(
                                  "connection_bytes_sent_total"),

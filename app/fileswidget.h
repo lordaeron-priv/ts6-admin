@@ -8,8 +8,8 @@ class QTableWidget;
 class QLabel;
 class QPushButton;
 
-// Datei-Browser pro Channel (ft*-Befehle, nur SSH-Transport).
-// Upload/Download laufen über TCP :30033 mit ftkey (FileTransfer).
+// Per-channel file browser (ft* commands, SSH transport only).
+// Upload/download run over TCP :30033 with ftkey (FileTransfer).
 class FilesWidget : public QWidget {
     Q_OBJECT
 public:

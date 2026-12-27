@@ -4,9 +4,9 @@
 #include <QVariantMap>
 #include <QList>
 
-// Einheitliches Ergebnis beider Transporte (Spec-Query §6.3).
-// code==0 oder code==1281 (database_empty_result) gelten als Erfolg;
-// bei 1281 ist rows leer — kein Fehlerzustand.
+// Unified result of both transports (Spec-Query §6.3).
+// code==0 or code==1281 (database_empty_result) count as success;
+// with 1281 rows is empty — not an error state.
 struct QueryResult {
     int code = -1;
     QString message;
@@ -17,7 +17,7 @@ struct QueryResult {
     bool empty() const { return rows.isEmpty(); }
 };
 
-// Fehlercodes, die wir im UI explizit behandeln (Teilmenge).
+// Error codes we handle explicitly in the UI (subset).
 namespace QueryError {
 constexpr int Ok = 0;
 constexpr int EmptyResult = 1281;

@@ -9,9 +9,9 @@ class QLineEdit;
 class QTableWidget;
 class QPushButton;
 
-// Kernfeature: Permission-Editor über alle 5 TS-Ebenen.
-// Reihen = Permission-Namen (permissionlist), Spalten = gewählte
-// Entitäten (Gruppen/Clients/Channels) → Gruppenvergleich wie YaTQA.
+// Core feature: permission editor across all 5 TS levels.
+// Rows = permission names (permissionlist), columns = selected
+// entities (groups/clients/channels) -> group comparison like YaTQA.
 class PermissionsWidget : public QWidget {
     Q_OBJECT
 public:
@@ -27,7 +27,7 @@ private:
     void fillGrid();
     void editCell(int row, int col);
 
-    // Scope-spezifische Befehle
+    // Scope-specific commands
     Command listPermCmd(const QVariantMap& ctx) const;
     Command addPermCmd(const QVariantMap& ctx, const QString& permsid,
                        const QString& value, bool negated, bool skip) const;
@@ -35,7 +35,7 @@ private:
 
     QuerySession* m_session;
     QComboBox* m_scope;
-    QComboBox* m_ccClient;       // nur Scope ChannelClient
+    QComboBox* m_ccClient;       // ChannelClient scope only
     QListWidget* m_entities;     // checkable; UserRole = id (sgid/cldbid/cid/cgid)
     QLineEdit* m_filter;
     QTableWidget* m_grid;
