@@ -1,6 +1,6 @@
 # Spec-Features — YaTQA feature scope → TS6 mapping
 
-Status: 2026-12-21. Basis: official YaTQA feature list (yat.qa/features) +
+Status: 2026-12-27. Basis: official YaTQA feature list (yat.qa/features) +
 **live verification against dev server beta15.1** (real requests, not just docs).
 
 ---
@@ -13,6 +13,7 @@ Status: 2026-12-21. Basis: official YaTQA feature list (yat.qa/features) +
 |---|---|
 | **POST with JSON body = broken** (`1538 invalid json`) — affects *all* parameterized commands, regardless of `{"k":"v"}`, `[{…}]`, with/without Content-Type header | Send parameters **URL-encoded in the query string** (GET or POST with params in URL both work). Deviates from `webquery.md` — probably a beta15 regression ("hardened parsing") |
 | **Multi-object syntax does not work** on WebQuery: `k=a|b` → interpreted literally (2562), `k[]=a` → invalid path, `k=a&k=b` → only first value | **Batched ops (multi-select edit!) only via SSH** — YaTQA's killer features need the SSH transport, not just events |
+| **Classic ftkey/TCP file transfer works** on Linux: `ftinitupload`/`ftinitdownload` return a key+port, upload/download content roundtrip succeeds, `ftdeletefile` works | File browser can use `ft*` despite TS6's future/internal S3 hints; re-verify on newer betas |
 | `permissionlist` = **510 permissions** (TS3: ~130) | Permission editor needs grouping/search — 4× as many perms |
 | `b_virtualserver_homebase_*` missing from `permissionlist` although `homebaseset` docs require it | Perm editor must not rely on `permissionlist` alone → plan `permfind`/`permidgetbyname` fallback; possibly report beta bug |
 | `serverinfo` = 109 properties; `instanceinfo` = 15 keys (new: `serverinstance_max_homebases`, `guest_serverquery_group`; `permissions_version 26`, `database_version 67`) | Settings dialog: property list grows |
@@ -66,10 +67,10 @@ Legend: ✅ direct · 🔶 adapted/SSH-only/limited · ❌ not sensible on TS6
 | Feature | TS6 command | Status |
 |---|---|---|
 | Create/deploy snapshots | `serversnapshotcreate/deploy` — **new: `password=` (encryption)**, deploy validates before stop (beta15.1) | ✅ |
-| Snapshots incl. files | TS6 snapshot format + `ft*` SSH-only; S3 model unclear | 🔶 research |
+| Snapshots incl. files | TS6 snapshot format + `ft*` SSH-only; whether snapshots include files remains unclear | 🔶 research |
 | Copy server via snapshot | `servercreate` + `serversnapshotdeploy` | ✅ |
 | Reset permissions to template | `permreset` | ✅ |
-| **Channel file backups (incremental)** | `ftgetfilelist`/`ftinitdownload` — **SSH only**; clarify S3 transfer model | 🔶 research |
+| **Channel file backups (incremental)** | `ftgetfilelist`/`ftinitdownload` — **SSH only**; classic transfer verified | 🔶 SSH |
 
 ### 1.5 Virtual-server features (daily-driver core)
 
@@ -85,7 +86,7 @@ Legend: ✅ direct · 🔶 adapted/SSH-only/limited · ❌ not sensible on TS6
 | Messages to users/channels | `sendtextmessage targetmode=`, `clientpoke` | ✅ |
 | **Permissions of multiple users/channels at once** | `*addperm/delperm` — multi → **SSH** | 🔶 SSH |
 | Move files between channels | `ftrenamefile` — **SSH only** | 🔶 SSH |
-| Image preview without download | icons/avatars — clarify ft/S3 mechanism | 🔶 research |
+| Image preview without download | icons/avatars — `ft*` transfer is verified; UI/preview integration still open | 🔶 research |
 | Upload/download folder structures | `ft*` — SSH only | 🔶 SSH |
 | User by name into groups/perms | `clientdbfind` → `servergroupaddclient`/`clientaddperm` | ✅ |
 | **Permission overview with realtime edit** | `permissionlist`(510!)/`permoverview`/`permfind`/`permlist` family/`permget` | ✅ core feature |
@@ -106,7 +107,7 @@ Legend: ✅ direct · 🔶 adapted/SSH-only/limited · ❌ not sensible on TS6
 | Instance log | `logview instance=1` | ✅ |
 | Write lines to log | `logadd` | ✅ |
 | Export log | tool-side | ✅ |
-| Load icons/avatars | `ft*` path (SSH) or S3 — clarify | 🔶 research |
+| Load icons/avatars | `ft*` path (SSH) — transfer verified; icon/avatar conventions still open | 🔶 research |
 | Identify avatar owner | `ftgetfileinfo` + clientdb | 🔶 SSH |
 | Manage server templates | `instanceedit` (template_*_group) | ✅ |
 | Monitor transfers | `ftlist` — SSH only | 🔶 SSH |
@@ -134,11 +135,11 @@ Legend: ✅ direct · 🔶 adapted/SSH-only/limited · ❌ not sensible on TS6
 server list/lifecycle · channel tree (CRUD+move) · client list (kick/ban/move/poke/
 msg) · **permission editor (5 levels, grid, search across 510 perms, compare)** ·
 group manager · bans · tokens/privilege keys · snapshots · log viewer ·
-**query console (with command DB from serverquerydocs)** · API key manager
+**query console (with command DB from serverquerydocs)** · API key manager ·
+file browser (`ft*` over the verified classic TCP transfer)
 
-**Later:** file browser (ft*/S3 clarified) · bulk multi-edit (SSH batch) ·
-client DB export · icon/avatar handling · homebase page · temp passwords ·
-`servergroupauto*` · live event view (SSH notify)
+**Later:** bulk multi-edit (SSH batch) · client DB export · icon/avatar handling ·
+homebase page · `servergroupauto*` · live event view (SSH notify)
 
 **Dropped:** blacklist/PlanetTS checks, client cache (TS3 artifacts),
 "invisible" (bug feature), YaTQA SSH tunnel (obsolete).

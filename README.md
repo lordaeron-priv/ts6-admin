@@ -3,7 +3,8 @@
 A native desktop admin client for **TeamSpeak 6** servers — the
 YaTQA-style toolbox that TS6 does not ship. Written in C++/Qt6 for
 Windows and Linux, built purely on the **documented ServerQuery
-interfaces** (SSH :10022 and WebQuery :10080/:10443). No plugin, no
+interfaces** (SSH :10022 and WebQuery HTTP :10080; TS6 also offers
+HTTPS :10443, which this client does not use yet). No plugin, no
 client patching, no server modification.
 
 Not affiliated with TeamSpeak Systems GmbH. TeamSpeak is a trademark
@@ -47,8 +48,10 @@ of TeamSpeak Systems GmbH.
 - **i18n**: English, German, French — auto-detects the system language
   on first start (English fallback), switchable in the menu
   (auto-restart)
-- **Credential safety**: passwords stored via Windows DPAPI /
-  Linux & macOS keyring CLI — never plaintext
+- **Credential safety**: passwords/API keys are encrypted at rest via
+  Windows DPAPI, macOS keychain or freedesktop Secret Service. Systems
+  without a Secret Service use a machine-bound fallback key — never
+  plaintext — and the profile file is owner-only on Linux/Unix.
 
 ## Requirements
 
@@ -57,8 +60,10 @@ of TeamSpeak Systems GmbH.
   in TS6:
   - `--query-ssh-enable=1` (SSH :10022 — needed for live events,
     files, batch ops)
-  - `--query-http-enable=1` (WebQuery :10080) and/or
-    `--query-https-enable=1` (:10443)
+  - `--query-http-enable=1` (WebQuery :10080). TS6 also supports
+    `--query-https-enable=1` (:10443), but this client currently uses
+    HTTP WebQuery only; prefer SSH for remote administration or keep
+    HTTP restricted to localhost/trusted networks.
 - Query credentials: `serveradmin` password or a `querylogin` account /
   `x-api-key`; the app's host must be covered by
   `query_ip_allowlist.txt` if you use flood protection
@@ -69,23 +74,37 @@ See [Releases](https://github.com/lordaeron-priv/ts6-admin/releases):
 
 - **Windows**: `ts6admin_setup_<ver>.exe` — Inno Setup installer
   (bundles Qt runtime + VC++ redistributable, per-user or all-users)
-- **Linux**: `ts6admin-<ver>-x86_64.AppImage` — built by CI,
-  chmod +x and run. SSH-Query/file transfer use the host's
-  `openssh-client`; for keyring-backed secret storage install a Secret
-  Service implementation with `secret-tool` (otherwise a machine-bound
-  fallback key is used).
+- **Linux**: `ts6admin-<ver>-x86_64.AppImage` — built by CI on an
+  Ubuntu 24.04 baseline, chmod +x and run. SSH-Query/file transfer use
+  the host's `openssh-client`; for keyring-backed secret storage install
+  a freedesktop Secret Service plus `secret-tool`/`libsecret` (otherwise
+  a machine-bound fallback key is used). A normal desktop graphics/font
+  stack (X11 or Wayland, Mesa OpenGL/EGL and fontconfig) must be present.
+
+On Linux, SSH host keys use trust-on-first-use in
+`$XDG_CONFIG_HOME/ts6admin/ssh_known_hosts` (normally
+`~/.config/ts6admin/ssh_known_hosts`) instead of modifying the user's
+global `~/.ssh/known_hosts`. If a server key was regenerated
+intentionally, remove its stale entry from that file.
 
 ## Build from source
 
+Qt 6.8+ (Widgets, Network, LinguistTools), CMake, a C++20 compiler and
+OpenSSH are required. On current Kubuntu/Ubuntu the development packages
+can be installed for example with:
+
 ```bash
-cmake -B build -DCMAKE_BUILD_TYPE=Release   # needs Qt 6.8+ (Widgets, LinguistTools)
+sudo apt install build-essential cmake ninja-build \
+  qt6-base-dev qt6-tools-dev libgl1-mesa-dev libxkbcommon-dev openssh-client
+cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
 cmake --build build -j
 ```
 
-Windows: `build.bat` drives the full pipeline (configure → build →
-windeployqt → Inno Setup installer). Linux: the
-[AppImage workflow](.github/workflows/appimage.yml) shows the exact
-recipe (aqtinstall + linuxdeploy).
+On distributions whose Qt is older than 6.8, install Qt through
+aqtinstall instead; the [AppImage workflow](.github/workflows/appimage.yml)
+shows the exact CI recipe on the Ubuntu 24.04 compatibility baseline
+(aqtinstall + linuxdeploy). Windows: `build.bat` drives the full pipeline
+(configure → build → windeployqt → Inno Setup installer).
 
 ## Docs for TS6 tool builders
 

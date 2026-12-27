@@ -1,6 +1,6 @@
 # Spec-Query — TS6 ServerQuery interface
 
-Status: 2026-12-21, verified against **beta15.1** (dev server `dev\server`,
+Status: 2026-12-27, verified against **beta15.1** (dev server `dev\server`,
 WebQuery :10080 + SSH :10022 live-tested). Sources: `serverquerydocs\` (148
 commands, shipped with the release), `doc\server\webquery.md`,
 `doc\server\server_quickstart.md`.
@@ -150,7 +150,8 @@ WebQuery "—" = not available (SSH only).
 - **New flags**: `clientdblist -homebaseonly`, `channellist -banners`
 - **`permget`**: new `forauthenticationtoken` param (perm dumps as signed proof?)
 - Still unclear: which TS3 commands were removed entirely → diff `help` on
-  both versions when needed (ft* probably moved into the S3 model — see §6)
+  both versions when needed (`ft*` is still present and functional in
+  beta15.1, with a possible future S3 migration — see §6)
 
 ## 6. Implications for tool design
 
@@ -165,6 +166,9 @@ WebQuery "—" = not available (SSH only).
    preview" per guest group; diagnostically useful.
 5. **`help` built in**: only reachable via SSH → bundle the command docs
    (`serverquerydocs\`) as a resource instead of querying live.
-6. **Open (next research)**: file/icon handling — `ft*` stays documented on
-   the SSH side, but TS6 uses S3/HTTP for transfer data (`s3ft` config group);
-   clarify what a file browser actually needs.
+6. **File transfer**: `ft*` control commands are SSH-only, but the classic
+   ftkey/TCP data transfer works on beta15.1. Upload, download and delete
+   were live-verified end-to-end on Linux through `ftinitupload` /
+   `ftinitdownload` / `ftdeletefile`; the transfer port defaults to 30033.
+   TS6 may evolve toward the S3/HTTP model (`s3ft` config group), so keep
+   this behind the transfer abstraction and re-verify on newer betas.

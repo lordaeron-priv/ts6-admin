@@ -2,7 +2,7 @@
 
 #include <QString>
 
-// Protection of stored secrets (apiKey/sshPassword in profiles.ini).
+// Protection of stored secrets (apiKey/sshPassword in the profile store).
 // NEVER rewrite plaintext — backend matrix:
 //   Windows: DPAPI CryptProtectData -> "dpapi:<b64>" per value
 //   Linux:   secret-tool (freedesktop Secret Service: GNOME Keyring/KWallet)

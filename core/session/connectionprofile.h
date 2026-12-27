@@ -3,9 +3,10 @@
 #include <QString>
 #include <QList>
 
-// Connection profile (favorite), persisted in %APPDATA%/TS6Admin/profiles.ini.
-// Secrets (apiKey/sshPassword) were plaintext in phase 1;
-// DPAPI (Win) / secret-store backends exist since phase 4.
+// Connection profile (favorite), persisted through QSettings in the user
+// config location (~/.config/TS6Admin/profiles.conf on Linux).
+// Secrets are encrypted at rest through SecretProtect; legacy plaintext
+// entries are migrated on the next save.
 struct ConnectionProfile {
     QString name;
     QString host;
@@ -16,12 +17,12 @@ struct ConnectionProfile {
     bool useSsh = false;
     QString apiKey;      // WebQuery x-api-key
     QString sshUser;     // e.g. "serveradmin" or "guest"
-    QString sshPassword; // Klartext Phase 1 (TODO DPAPI)
+    QString sshPassword; // encrypted at rest via SecretProtect
 };
 
 class ProfileStore {
 public:
-    ProfileStore(); // liest %APPDATA%/TS6Admin/profiles.ini (UserScope)
+    ProfileStore(); // uses the QSettings UserScope profile file
 
     QList<ConnectionProfile> load() const;
     bool save(const QList<ConnectionProfile>& profiles) const;
