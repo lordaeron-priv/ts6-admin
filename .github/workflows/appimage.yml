@@ -4,9 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: Release-Version (z.B. 0.2.0-rc2)
+        description: Release-Version (z.B. 0.2.0-rc3)
         required: true
-        default: "0.2.0-rc2"
+        default: "0.2.0-rc3"
   push:
     tags: ["v*"]
 
@@ -141,6 +141,8 @@ jobs:
     needs: appimage
     runs-on: ubuntu-24.04
     steps:
+      - uses: actions/checkout@v7
+
       - name: Version bestimmen
         id: ver
         run: |
