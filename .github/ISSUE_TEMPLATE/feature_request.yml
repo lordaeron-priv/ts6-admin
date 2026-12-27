@@ -1,0 +1,17 @@
+name: Feature request
+description: Suggest an idea for ts6admin
+title: "[feat]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What should ts6admin do?
+      description: Describe the feature and the problem it solves for you.
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Context / alternatives
+      description: How do you work around this today? Examples from other tools?

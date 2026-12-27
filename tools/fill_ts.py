@@ -1,8 +1,8 @@
-# Fuellt app/translations/ts6admin_{en,fr}.ts mit Uebersetzungen.
-# Aufruf: python tools/fill_ts.py  (aus Repo-Root)
+# Fills app/translations/ts6admin_{en,fr}.ts with translations.
+# Usage: python tools/fill_ts.py  (from repo root)
 import xml.etree.ElementTree as ET
 
-# source (deutsch) -> (english, francais)
+# source (german) -> (english, french)
 T = {
 # BansTokensWidget
 "Bans": ("Bans", "Bannissements"),

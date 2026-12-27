@@ -1,161 +1,160 @@
-# Spec-Features — YaTQA-Funktionsumfang → TS6-Mapping
+# Spec-Features — YaTQA feature scope → TS6 mapping
 
-Stand: 21.12.2026. Basis: offizielle YaTQA-Featureliste (yat.qa/features) +
-**Live-Verifikation gegen Dev-Server beta15.1** (echte Requests, nicht nur Doku).
+Status: 2026-12-21. Basis: official YaTQA feature list (yat.qa/features) +
+**live verification against dev server beta15.1** (real requests, not just docs).
 
 ---
 
-## 0. Verifizierte Befunde beta15.1 (wichtig fürs Design!)
+## 0. Verified beta15.1 findings (design-relevant!)
 
-**Diese Beobachtungen stammen aus echten Requests an den laufenden Dev-Server:**
+**These observations come from real requests against a running dev server:**
 
-| Befund | Bedeutung fürs Tool |
+| Finding | Consequence for the tool |
 |---|---|
-| **POST mit JSON-Body = kaputt** (`1538 invalid json`) — betrifft *alle* parametrisierten Befehle, egal ob `{"k":"v"}`, `[{…}]`, mit/ohne Content-Type-Header | Parameter **URL-encoded im Query-String** senden (GET oder POST mit Params in URL funktioniert). Abweichung von `webquery.md` — vermutlich beta15-Regression („hardened parsing") |
-| **Multi-Objekt-Syntax funktioniert nicht** auf WebQuery: `k=a|b` → literal interpretiert (2562), `k[]=a` → invalid path, `k=a&k=b` → nur erster Wert | **Batched Ops (Multi-Select-Edit!) nur via SSH** — YaTQAs Killer-Features brauchen den SSH-Transport, nicht nur Events |
-| `permissionlist` = **510 Permissions** (TS3: ~130) | Permission-Editor braucht Gruppierung/Suche — 4× so viele Perms |
-| `b_virtualserver_homebase_*` fehlt in `permissionlist`, obwohl `homebaseset`-Doku sie verlangt | Perm-Editor darf sich nicht nur auf `permissionlist` stützen → `permfind`/`permidgetbyname`-Fallback einplanen; ggf. Beta-Bug melden |
-| `serverinfo` = 109 Properties; `instanceinfo` = 15 Keys (neu: `serverinstance_max_homebases`, `guest_serverquery_group`; `permissions_version 26`, `database_version 67`) | Settings-Dialog: Property-Liste wächst |
-| `clientinfo` = 67 Props, **neue TS6-Felder**: `client_integrations`, `client_public_key_raw`, `client_signed_badges`, `client_transport`, `client_is_streaming` | Client-Detail-Ansicht erweitern |
-| Query-Client: `client_type=1`, `client_platform=ServerQuery`, eigener `clid` (2) | Query-Clients in Listen markieren/filtern |
-| SSH-Banner sagt „TS3" | Kosmetik-Altlast, ignorieren |
+| **POST with JSON body = broken** (`1538 invalid json`) — affects *all* parameterized commands, regardless of `{"k":"v"}`, `[{…}]`, with/without Content-Type header | Send parameters **URL-encoded in the query string** (GET or POST with params in URL both work). Deviates from `webquery.md` — probably a beta15 regression ("hardened parsing") |
+| **Multi-object syntax does not work** on WebQuery: `k=a|b` → interpreted literally (2562), `k[]=a` → invalid path, `k=a&k=b` → only first value | **Batched ops (multi-select edit!) only via SSH** — YaTQA's killer features need the SSH transport, not just events |
+| `permissionlist` = **510 permissions** (TS3: ~130) | Permission editor needs grouping/search — 4× as many perms |
+| `b_virtualserver_homebase_*` missing from `permissionlist` although `homebaseset` docs require it | Perm editor must not rely on `permissionlist` alone → plan `permfind`/`permidgetbyname` fallback; possibly report beta bug |
+| `serverinfo` = 109 properties; `instanceinfo` = 15 keys (new: `serverinstance_max_homebases`, `guest_serverquery_group`; `permissions_version 26`, `database_version 67`) | Settings dialog: property list grows |
+| `clientinfo` = 67 props, **new TS6 fields**: `client_integrations`, `client_public_key_raw`, `client_signed_badges`, `client_transport`, `client_is_streaming` | Extend client detail view |
+| Query client: `client_type=1`, `client_platform=ServerQuery`, own `clid` (2) | Mark/filter query clients in lists |
+| SSH banner still says "TS3" | Cosmetic legacy, ignore |
 
 ---
 
-## 1. Mapping — YaTQA-Features → TS6
+## 1. Mapping — YaTQA features → TS6
 
-Legende: ✅ direkt · 🔶 angepasst/nur SSH/eingeschränkt · ❌ auf TS6 nicht sinnvoll
+Legend: ✅ direct · 🔶 adapted/SSH-only/limited · ❌ not sensible on TS6
 
-### 1.1 Allgemeine Tools (kein Server-Login nötig)
+### 1.1 General tools (no server login needed)
 
-| YaTQA-Feature | TS6-Umsetzung | Status |
+| YaTQA feature | TS6 approach | Status |
 |---|---|---|
-| DNS-Resolver-Visualisierung | lokal (SRV/TS-Naming löst TS6 anders?) | 🔶 eigenes Modul |
-| Blacklist-Check (IP) | TS3-Service-Anbindung; TS6-Pendant unklar | ❌ vorerst |
-| Planet-TeamSpeak-Usergraph | externer Dienst, TS3-only | ❌ |
-| Client-Cache-Browser (Avatare/Icons/Chats) | TS3-Client-Artefakt; TS6-Cache-Format fremd | ❌ vorerst |
+| DNS resolver visualization | local (SRV/TS naming resolves differently on TS6?) | 🔶 own module |
+| Blacklist check (IP) | TS3 service integration; TS6 counterpart unclear | ❌ for now |
+| Planet-TeamSpeak user graph | external service, TS3-only | ❌ |
+| Client cache browser (avatars/icons/chats) | TS3 client artifact; TS6 cache format foreign | ❌ for now |
 
-### 1.2 Konsole (YaTQAs Schweizer Taschenmesser)
+### 1.2 Console (YaTQA's Swiss army knife)
 
-| Feature | TS6-Befehl/Mechanik | Status |
+| Feature | TS6 command/mechanism | Status |
 |---|---|---|
-| Freitext-Query + Autocomplete | beide Transporte; Command-DB aus `serverquerydocs` (lokal gebündelt — `help` ist SSH-only!) | ✅ |
-| Parameter-Hilfe (besser als offizielle Doku) | `serverquerydocs/*.txt` → strukturierte Datenbank bauen; 148 Cmds | ✅ |
-| Parameterwert-Auswahl (Ctrl+Space) | Lookups: `serverlist/channellist/clientdblist/permissionlist` | ✅ |
-| Result-Analyse (Datasets gruppieren) | JSON-Body ist schon strukturiert (WebQuery) / `|`+`=` parsen (SSH) | ✅ |
-| Scripting (Kommandolisten abarbeiten) | beide Transporte | ✅ |
-| **Event-Abo in Konsole** | `servernotifyregister` — **nur SSH** | 🔶 SSH-Pflicht |
-| **Multi-Objekt-Batches** (`\|`-Listen) | WebQuery: derzeit kaputt (§0) → **SSH** | 🔶 SSH-Pflicht |
+| Free-text query + autocomplete | both transports; command DB from `serverquerydocs` (bundled locally — `help` is SSH-only!) | ✅ |
+| Parameter help (better than official docs) | `serverquerydocs/*.txt` → build structured database; 148 cmds | ✅ |
+| Parameter value selection (Ctrl+Space) | lookups: `serverlist/channellist/clientdblist/permissionlist` | ✅ |
+| Result analysis (group datasets) | JSON body already structured (WebQuery) / parse `|`+`=` (SSH) | ✅ |
+| Scripting (run command lists) | both transports | ✅ |
+| **Event subscription in console** | `servernotifyregister` — **SSH only** | 🔶 SSH required |
+| **Multi-object batches** (`\|`-lists) | WebQuery currently broken (§0) → **SSH** | 🔶 SSH required |
 
-### 1.3 Instance-Features (serveradmin-Ebene)
+### 1.3 Instance features (serveradmin level)
 
-| Feature | TS6-Befehl | Status |
+| Feature | TS6 command | Status |
 |---|---|---|
-| Instance-Stats anzeigen | `instanceinfo`, `hostinfo` | ✅ |
-| Instance-Settings editieren | `instanceedit` | ✅ |
-| Lizenz-Details | `instanceinfo` (License-Felder); `licensesignmessage` (nur mit echter Lizenz) | 🔶 |
-| IP-Bindings anzeigen | `bindinglist` (**TS6-neu** — war bisher nicht querybar) | ✅ |
-| Virtuelle Server auflisten | `serverlist -all -uid` | ✅ |
-| Lokale Notizen zu Servern | tool-seitig (Config, nicht Server) | ✅ |
+| Show instance stats | `instanceinfo`, `hostinfo` | ✅ |
+| Edit instance settings | `instanceedit` | ✅ |
+| License details | `instanceinfo` (license fields); `licensesignmessage` (real license only) | 🔶 |
+| Show IP bindings | `bindinglist` (**TS6-new** — not queryable before) | ✅ |
+| List virtual servers | `serverlist -all -uid` | ✅ |
+| Local notes on servers | tool-side (config, not server) | ✅ |
 | Server start/stop/create/delete/rename | `serverstart/stop/create/delete`, `serveredit virtualserver_name` | ✅ |
-| Message an alle Server | `gm` | ✅ |
-| „Invisible werden" | TS3-Bug-Feature, N/A | ❌ |
+| Message all servers | `gm` | ✅ |
+| "Become invisible" | TS3 bug feature, N/A | ❌ |
 
-### 1.4 Elevated-Features (Snapshots, Permissions, Dateien)
+### 1.4 Elevated features (snapshots, permissions, files)
 
-| Feature | TS6-Befehl | Status |
+| Feature | TS6 command | Status |
 |---|---|---|
-| Snapshots erstellen/deployen | `serversnapshotcreate/deploy` — **neu: `password=` (Verschlüsselung)**, deploy validiert vor Stop (beta15.1) | ✅ |
-| Snapshots inkl. Dateien | Snapshot-Format auf TS6 + `ft*` nur SSH; S3-Modell unklar | 🔶 Recherche |
-| Server via Snapshot kopieren | `servercreate` + `serversnapshotdeploy` | ✅ |
-| Permissions auf Template zurücksetzen | `permreset` | ✅ |
-| **Channel-File-Backups (inkrementell)** | `ftgetfilelist`/`ftinitdownload` — **nur SSH**; S3-Transfermodell klären | 🔶 Recherche |
+| Create/deploy snapshots | `serversnapshotcreate/deploy` — **new: `password=` (encryption)**, deploy validates before stop (beta15.1) | ✅ |
+| Snapshots incl. files | TS6 snapshot format + `ft*` SSH-only; S3 model unclear | 🔶 research |
+| Copy server via snapshot | `servercreate` + `serversnapshotdeploy` | ✅ |
+| Reset permissions to template | `permreset` | ✅ |
+| **Channel file backups (incremental)** | `ftgetfilelist`/`ftinitdownload` — **SSH only**; clarify S3 transfer model | 🔶 research |
 
-### 1.5 Virtuelle-Server-Features (Kern der täglichen Arbeit)
+### 1.5 Virtual-server features (daily-driver core)
 
-| Feature | TS6-Befehl | Status |
+| Feature | TS6 command | Status |
 |---|---|---|
-| Server-Stats detailliert | `serverinfo` (109 Props), `serverrequestconnectioninfo` | ✅ |
-| Mehrere Server gleichzeitig editieren | Multi-Session `use`/URL-Pfad je Server | ✅ |
-| Kollabierbarer Server-/Channel-Tree, always-on-top | UI-Feature | ✅ |
-| **Move/Kick/Ban mehrerer User** | `clientmove/kick/ban` — Multi auf WebQuery kaputt → **SSH `clid=a\|b`** | 🔶 SSH |
-| Mehrere Channels anlegen (Batch) | `channelcreate` je Aufruf (Liste abarbeiten) | ✅ |
-| Channel als Template | `channelinfo` → `channelcreate` mit Props | ✅ |
-| Mehrere Channels gleichzeitig editieren | `channeledit` + Batch → **SSH** | 🔶 SSH |
-| Messages an User/Channels | `sendtextmessage targetmode=`, `clientpoke` | ✅ |
-| **Permissions mehrerer User/Channels gleichzeitig** | `*addperm/delperm` — Multi → **SSH** | 🔶 SSH |
-| Dateien zwischen Channels verschieben | `ftrenamefile` — **nur SSH** | 🔶 SSH |
-| Image-Preview ohne Download | Icons/Avatare — ft-/S3-Mechanismus klären | 🔶 Recherche |
-| Ordnerstrukturen hoch-/runterladen | `ft*` — nur SSH | 🔶 SSH |
-| User per Name in Gruppen/Perms | `clientdbfind` → `servergroupaddclient`/`clientaddperm` | ✅ |
-| **Permission-Overview mit Realtime-Edit** | `permissionlist`(510!)/`permoverview`/`permfind`/`permlist`-Familie/`permget` | ✅ Kernfeature |
-| Permissions zwischen Servern/Instanzen kopieren | `servergroupcopy`, `channelgroupcopy` + toolseitig export/import | ✅ |
-| Permission-Vergleich (Clients/Gruppen/Power) | `permoverview` + `*permlist`; TS6: `permget`+`authenticationtoken` (signierter Nachweis) | ✅ |
-| Finde alle mit bestimmter Permission | `permfind` | ✅ |
-| Mehrere Gruppen gleichzeitig editieren | `servergroup*`/`channelgroup*` + Batch → **SSH** | 🔶 SSH |
-| Client-DB komfortabler, mehr Details | `clientdblist`(-homebaseonly), `clientdbinfo` | ✅ |
-| Client-DB-Suche erweitert | `clientdbfind`, `customsearch` | ✅ |
-| Alle mit Gruppe X in Channel anzeigen | `servergroupclientlist`, `channelgroupclientlist`, `setclientchannelgroup`-Lookup | ✅ |
-| Komplette Client-DB laden | `clientdblist` (paging start/duration, `-count`) | ✅ |
-| Bans in Client-DB anzeigen | `banlist` + `clientdbinfo`-Join (toolseitig) | ✅ |
-| Client-DB nach Servergruppen gruppieren | `servergroupclientlist` je Gruppe | ✅ |
-| Export HTML/CSV | toolseitig | ✅ |
-| Banned/IP-Sharing markieren | `banlist`/`clientdblist` + `connection_client_ip`-Vergleich | ✅ |
-| Log browsen von Position | `logview lines/reverse/begin_pos/instance` | ✅ |
-| Custominfo verwalten | `customset/info/search/delete` | ✅ |
-| Instance-Log | `logview instance=1` | ✅ |
-| Zeilen ins Log schreiben | `logadd` | ✅ |
-| Log exportieren | toolseitig | ✅ |
-| Icons/Avatare laden | `ft*`-Pfad (SSH) bzw. S3 — klären | 🔶 Recherche |
-| Avatar-Besitzer identifizieren | `ftgetfileinfo` + clientdb | 🔶 SSH |
-| Server-Template verwalten | `instanceedit` (template_*_group) | ✅ |
-| Transfers monitoren | `ftlist` — nur SSH | 🔶 SSH |
-| Kommentare/Beschwerden | `complain*` | ✅ |
-| Offline-Nachrichten | `messageadd/del/get/list/updateflag` | ✅ |
-| Temp-Passwörter | `servertemppassword*` | ✅ |
-| SSH-Tunnel-Feature von YaTQA | **entfällt** — TS6-Query IST nativ SSH/HTTPS | ✅ (obsolet) |
+| Detailed server stats | `serverinfo` (109 props), `serverrequestconnectioninfo` | ✅ |
+| Edit multiple servers at once | multi-session `use`/URL path per server | ✅ |
+| Collapsible server/channel tree, always-on-top | UI feature | ✅ |
+| **Move/kick/ban multiple users** | `clientmove/kick/ban` — multi broken on WebQuery → **SSH `clid=a\|b`** | 🔶 SSH |
+| Create multiple channels (batch) | `channelcreate` per call (work through list) | ✅ |
+| Channel as template | `channelinfo` → `channelcreate` with props | ✅ |
+| Edit multiple channels at once | `channeledit` + batch → **SSH** | 🔶 SSH |
+| Messages to users/channels | `sendtextmessage targetmode=`, `clientpoke` | ✅ |
+| **Permissions of multiple users/channels at once** | `*addperm/delperm` — multi → **SSH** | 🔶 SSH |
+| Move files between channels | `ftrenamefile` — **SSH only** | 🔶 SSH |
+| Image preview without download | icons/avatars — clarify ft/S3 mechanism | 🔶 research |
+| Upload/download folder structures | `ft*` — SSH only | 🔶 SSH |
+| User by name into groups/perms | `clientdbfind` → `servergroupaddclient`/`clientaddperm` | ✅ |
+| **Permission overview with realtime edit** | `permissionlist`(510!)/`permoverview`/`permfind`/`permlist` family/`permget` | ✅ core feature |
+| Copy permissions between servers/instances | `servergroupcopy`, `channelgroupcopy` + tool-side export/import | ✅ |
+| Permission comparison (clients/groups/power) | `permoverview` + `*permlist`; TS6: `permget`+`authenticationtoken` (signed proof) | ✅ |
+| Find everyone with a given permission | `permfind` | ✅ |
+| Edit multiple groups at once | `servergroup*`/`channelgroup*` + batch → **SSH** | 🔶 SSH |
+| More comfortable client DB, more details | `clientdblist`(-homebaseonly), `clientdbinfo` | ✅ |
+| Extended client DB search | `clientdbfind`, `customsearch` | ✅ |
+| Show all users with group X in channel | `servergroupclientlist`, `channelgroupclientlist`, `setclientchannelgroup` lookup | ✅ |
+| Load complete client DB | `clientdblist` (paging start/duration, `-count`) | ✅ |
+| Show bans in client DB | `banlist` + `clientdbinfo` join (tool-side) | ✅ |
+| Group client DB by server groups | `servergroupclientlist` per group | ✅ |
+| Export HTML/CSV | tool-side | ✅ |
+| Mark banned/IP sharing | `banlist`/`clientdblist` + `connection_client_ip` compare | ✅ |
+| Browse log from position | `logview lines/reverse/begin_pos/instance` | ✅ |
+| Manage custominfo | `customset/info/search/delete` | ✅ |
+| Instance log | `logview instance=1` | ✅ |
+| Write lines to log | `logadd` | ✅ |
+| Export log | tool-side | ✅ |
+| Load icons/avatars | `ft*` path (SSH) or S3 — clarify | 🔶 research |
+| Identify avatar owner | `ftgetfileinfo` + clientdb | 🔶 SSH |
+| Manage server templates | `instanceedit` (template_*_group) | ✅ |
+| Monitor transfers | `ftlist` — SSH only | 🔶 SSH |
+| Comments/complaints | `complain*` | ✅ |
+| Offline messages | `messageadd/del/get/list/updateflag` | ✅ |
+| Temp passwords | `servertemppassword*` | ✅ |
+| YaTQA's SSH tunnel feature | **dropped** — TS6 query IS natively SSH/HTTPS | ✅ (obsolete) |
 
-### 1.6 TS6-Bonus-Features (kein YaTQA-Pendant)
+### 1.6 TS6 bonus features (no YaTQA counterpart)
 
-| Feature | Befehl | Idee fürs Tool |
+| Feature | Command | Idea for the tool |
 |---|---|---|
-| Homebase-Verwaltung | `homebaseset/list/isset/del` | neue Admin-Seite „Homebase" |
-| API-Key-Verwaltung | `apikeyadd/del/list` (scopes manage/write/read) | Key-Manager-UI (YaTQA hatte das in 3.9.9 schon) |
-| `authenticationtoken` | signiertes JWT | „Nachweis/Export"-Idee parken |
-| `chatlogintoken` | Matrix-Chat-Login | evtl. Chat-Integration später |
-| `servergroupauto*` | Bulk-Perms instanzweit | „Global Permissions"-Funktion |
-| `bindinglist` | Binding-Übersicht | Instance-Seite |
+| Homebase management | `homebaseset/list/isset/del` | new admin page "Homebase" |
+| API key management | `apikeyadd/del/list` (scopes manage/write/read) | key manager UI (YaTQA had this in 3.9.9) |
+| `authenticationtoken` | signed JWT | park "proof/export" idea |
+| `chatlogintoken` | Matrix chat login | maybe chat integration later |
+| `servergroupauto*` | bulk perms instance-wide | "Global Permissions" feature |
+| `bindinglist` | binding overview | instance page |
 
 ---
 
-## 2. Feature-Schnitt (Vorschlag MVP)
+## 2. Feature cut (MVP proposal)
 
-**MVP (Phase 2+3):** Connection-Manager · Instance-Übersicht+Settings ·
-Server-Liste/Lifecycle · Channel-Tree (CRUD+Move) · Client-Liste (Kick/Ban/Move/Poke/
-Msg) · **Permission-Editor (5 Ebenen, Grid, Suche bei 510 Perms, Compare)** ·
-Gruppen-Manager · Bans · Tokens/PrivilegeKeys · Snapshots · Log-Viewer ·
-**Query-Konsole (mit Command-DB aus serverquerydocs)** · API-Key-Manager
+**MVP (phases 2+3):** connection manager · instance overview+settings ·
+server list/lifecycle · channel tree (CRUD+move) · client list (kick/ban/move/poke/
+msg) · **permission editor (5 levels, grid, search across 510 perms, compare)** ·
+group manager · bans · tokens/privilege keys · snapshots · log viewer ·
+**query console (with command DB from serverquerydocs)** · API key manager
 
-**Später:** File-Browser (ft*/S3 geklärt) · Bulk-Multi-Edit (SSH-Batch) ·
-Client-DB-Export · Icon/Avatar-Handling · Homebase-Seite · Temp-PW ·
-`servergroupauto*` · Event-Live-Ansicht (SSH-notify)
+**Later:** file browser (ft*/S3 clarified) · bulk multi-edit (SSH batch) ·
+client DB export · icon/avatar handling · homebase page · temp passwords ·
+`servergroupauto*` · live event view (SSH notify)
 
-**Entfällt:** Blacklist-/PlanetTS-Checks, Client-Cache (TS3-Artefakte),
-„Invisible" (Bug-Feature), YaTQA-SSH-Tunnel (obsolet).
+**Dropped:** blacklist/PlanetTS checks, client cache (TS3 artifacts),
+"invisible" (bug feature), YaTQA SSH tunnel (obsolete).
 
-## 3. Design-Folgerungen aus §0
+## 3. Design consequences from §0
 
-1. **SSH ist First-Class-Transport, nicht „Events-Add-on"** — weil WebQuery auf
-   beta15.1 weder JSON-Bodies noch Multi-Objekte sauber nimmt. Alle Bulk-/
-   Multi-Edit-Features (YaTQAs Stärke!) laufen über SSH.
-2. **WebQuery-Schicht** trotzdem sinnvoll: stateless, einfacher, kein
-   Session-Management — für Einzelaktionen/Reads ohne Live-Bedarf.
-3. **Command-Registry**: `serverquerydocs/*.txt` beim Build parsen →
-   maschinenlesbare Command-DB (Usage, Params, Perms, WebQuery-Flag) —
-   treibt Autocomplete + Parameterhilfe + Mapping-Tabellen.
-4. **Perm-Editor**: 510 Perms → Suchfeld + Gruppen nach Prefix
-   (`b_virtualserver_*`, `i_*`, …); `permissionlist` allein reicht nicht
-   (Homebase-Perms fehlen — Fallback `permidgetbyname`).
-5. **Beta-Regressionen tracken**: JSON-Body + Multi-Params gegen jede neue Beta
-   re-verifizieren; wenn gefixt → WebQuery-Pfad aufwerten. In Spec-Query.md §6
-   vermerkt.
+1. **SSH is a first-class transport, not an "events add-on"** — because WebQuery
+   on beta15.1 accepts neither JSON bodies nor multi-objects reliably. All bulk/
+   multi-edit features (YaTQA's strength!) run over SSH.
+2. **WebQuery layer** still useful: stateless, simpler, no session management —
+   for single actions/reads without live requirements.
+3. **Command registry**: parse `serverquerydocs/*.txt` at build time →
+   machine-readable command DB (usage, params, perms, WebQuery flag) —
+   drives autocomplete + parameter help + mapping tables.
+4. **Perm editor**: 510 perms → search field + groups by prefix
+   (`b_virtualserver_*`, `i_*`, …); `permissionlist` alone is not enough
+   (homebase perms missing — fallback `permidgetbyname`).
+5. **Track beta regressions**: re-verify JSON body + multi-params against each
+   new beta; when fixed → upgrade WebQuery path. Noted in Spec-Query.md §6.

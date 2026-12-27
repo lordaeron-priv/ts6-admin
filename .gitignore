@@ -1,3 +1,7 @@
 dev/
 build/
 installer/output/
+
+# local-only internal docs (never commit)
+AGENTS.md
+MEGAPLAN.md

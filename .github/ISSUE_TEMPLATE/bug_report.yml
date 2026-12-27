@@ -1,0 +1,50 @@
+name: Bug report
+description: Something in ts6admin is broken or misbehaving
+title: "[bug]: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: Describe the bug and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. ...
+        2. ...
+        3. ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: ts6admin version
+      placeholder: e.g. v0.1.0 or commit hash
+    validations:
+      required: true
+  - type: input
+    id: tsversion
+    attributes:
+      label: TeamSpeak server version
+      placeholder: e.g. 6.0.0-beta15.1
+  - type: dropdown
+    id: os
+    attributes:
+      label: Host OS
+      options:
+        - Windows
+        - Linux
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant log output
+      description: Paste relevant lines from the in-app console (the log panel / Query console output).
+      render: shell
