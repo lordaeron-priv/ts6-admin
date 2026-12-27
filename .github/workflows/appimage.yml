@@ -13,13 +13,28 @@ on:
 permissions:
   contents: write
 
+env:
+  QT_VERSION: "6.12.1"
+
 jobs:
   appimage:
-    runs-on: ubuntu-24.04
-    env:
-      QT_VERSION: "6.12.1"
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runs_on: ubuntu-24.04
+            qt_host: linux
+            qt_arch: linux_gcc_64
+            deploy_arch: x86_64
+            artifact_arch: x86_64
+          - runs_on: ubuntu-24.04-arm
+            qt_host: linux_arm64
+            qt_arch: linux_gcc_arm64
+            deploy_arch: aarch64
+            artifact_arch: aarch64
+    runs-on: ${{ matrix.runs_on }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Version bestimmen
         id: ver
@@ -42,7 +57,8 @@ jobs:
         uses: jurplel/install-qt-action@v4
         with:
           version: ${{ env.QT_VERSION }}
-          arch: linux_gcc_64
+          host: ${{ matrix.qt_host }}
+          arch: ${{ matrix.qt_arch }}
           install-deps: true
           # Default-Install (alle Archive) — qttools liefert LinguistTools/lrelease
 
@@ -63,28 +79,33 @@ jobs:
 
       - name: linuxdeploy + qt-Plugin holen
         run: |
-          wget -q https://github.com/linuxdeploy/linuxdeploy/releases/download/continuous/linuxdeploy-x86_64.AppImage
-          wget -q https://github.com/linuxdeploy/linuxdeploy-plugin-qt/releases/download/continuous/linuxdeploy-plugin-qt-x86_64.AppImage
+          wget -q "https://github.com/linuxdeploy/linuxdeploy/releases/download/continuous/linuxdeploy-${{ matrix.deploy_arch }}.AppImage"
+          wget -q "https://github.com/linuxdeploy/linuxdeploy-plugin-qt/releases/download/continuous/linuxdeploy-plugin-qt-${{ matrix.deploy_arch }}.AppImage"
           chmod +x linuxdeploy*.AppImage
 
       - name: AppImage bauen
         run: |
           export PATH="$QT_ROOT_DIR/bin:$PATH"
-          export QMAKE="$(command -v qmake6 || command -v qmake)"
+          QMAKE="$(command -v qmake6 || command -v qmake)"
+          export QMAKE
           export EXTRA_PLATFORM_PLUGINS="libqwayland.so"
           export APPIMAGE_EXTRACT_AND_RUN=1
           echo "QMAKE=$QMAKE"
-          ./linuxdeploy-x86_64.AppImage --appdir AppDir \
+          ./linuxdeploy-${{ matrix.deploy_arch }}.AppImage --appdir AppDir \
             -e AppDir/usr/bin/ts6admin \
             -d AppDir/ts6admin.desktop \
             -i AppDir/ts6admin.png \
             --plugin qt --output appimage
-          mv TS6-Admin-*.AppImage "ts6admin-${{ steps.ver.outputs.version }}-x86_64.AppImage"
-          file "ts6admin-${{ steps.ver.outputs.version }}-x86_64.AppImage"
+          mv TS6-Admin-*.AppImage "ts6admin-${{ steps.ver.outputs.version }}-${{ matrix.artifact_arch }}.AppImage"
+          file "ts6admin-${{ steps.ver.outputs.version }}-${{ matrix.artifact_arch }}.AppImage"
+          case "${{ matrix.artifact_arch }}" in
+            x86_64) file "ts6admin-${{ steps.ver.outputs.version }}-${{ matrix.artifact_arch }}.AppImage" | grep -q 'x86-64' ;;
+            aarch64) file "ts6admin-${{ steps.ver.outputs.version }}-${{ matrix.artifact_arch }}.AppImage" | grep -qi 'aarch64' ;;
+          esac
 
       - name: AppImage smoke test
         run: |
-          IMG="ts6admin-${{ steps.ver.outputs.version }}-x86_64.AppImage"
+          IMG="ts6admin-${{ steps.ver.outputs.version }}-${{ matrix.artifact_arch }}.AppImage"
           test -f "$IMG"
           mkdir smoke-check
           cd smoke-check
@@ -107,13 +128,47 @@ jobs:
             exit 1
           fi
 
+      - name: AppImage als CI-Artefakt hochladen
+        uses: actions/upload-artifact@v7
+        with:
+          name: appimage-${{ matrix.artifact_arch }}
+          path: ts6admin-${{ steps.ver.outputs.version }}-${{ matrix.artifact_arch }}.AppImage
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
+
+  release:
+    needs: appimage
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Version bestimmen
+        id: ver
+        run: |
+          if [ -n "${{ github.event.inputs.version }}" ]; then
+            echo "version=${{ github.event.inputs.version }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: AppImages herunterladen
+        uses: actions/download-artifact@v8
+        with:
+          pattern: appimage-*
+          path: dist
+          merge-multiple: true
+
       - name: Release + Upload
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           VER="${{ steps.ver.outputs.version }}"
-          IMG="ts6admin-${VER}-x86_64.AppImage"
-          gh release create "v${VER}" "$IMG" \
-            --title "TS6-Admin ${VER} — Linux AppImage" \
-            --notes "Linux-AppImage (Ubuntu 24.04 Basis, Qt ${QT_VERSION}). chmod +x und starten. SSH-Query nutzt openssh-client vom Host." \
-            || gh release upload "v${VER}" "$IMG" --clobber
+          X64="dist/ts6admin-${VER}-x86_64.AppImage"
+          A64="dist/ts6admin-${VER}-aarch64.AppImage"
+          test -f "$X64"
+          test -f "$A64"
+          ls -lh "$X64" "$A64"
+          gh release create "v${VER}" "$X64" "$A64" \
+            --title "TS6-Admin ${VER} — Linux AppImages" \
+            --notes "Linux-AppImages für x86_64 und aarch64 (Ubuntu 24.04 Basis, Qt ${QT_VERSION}). chmod +x und starten. SSH-Query nutzt openssh-client vom Host." \
+            --target "${{ github.sha }}" \
+            || gh release upload "v${VER}" "$X64" "$A64" --clobber

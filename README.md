@@ -74,10 +74,11 @@ See [Releases](https://github.com/lordaeron-priv/ts6-admin/releases):
 
 - **Windows**: `ts6admin_setup_<ver>.exe` — Inno Setup installer
   (bundles Qt runtime + VC++ redistributable, per-user or all-users)
-- **Linux**: `ts6admin-<ver>-x86_64.AppImage` — built by CI on an
-  Ubuntu 24.04 baseline, chmod +x and run. SSH-Query/file transfer use
-  the host's `openssh-client`; for keyring-backed secret storage install
-  a freedesktop Secret Service plus `secret-tool`/`libsecret` (otherwise
+- **Linux**: `ts6admin-<ver>-x86_64.AppImage` and
+  `ts6admin-<ver>-aarch64.AppImage` — built by CI on an Ubuntu 24.04
+  baseline, chmod +x and run. SSH-Query/file transfer use the host's
+  `openssh-client`; for keyring-backed secret storage install a
+  freedesktop Secret Service plus `secret-tool`/`libsecret` (otherwise
   a machine-bound fallback key is used). A normal desktop graphics/font
   stack (X11 or Wayland, Mesa OpenGL/EGL and fontconfig) must be present.
 
