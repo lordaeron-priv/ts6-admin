@@ -3,25 +3,46 @@
 #include <QDir>
 #include <QRegularExpression>
 #include <QStandardPaths>
+#include <QTemporaryFile>
 
 // Frame end in the ServerQuery protocol: "error id=<n> msg=<text> [...]"
 static const QRegularExpression kErrorLine(
     QStringLiteral("^error id=(\\d+) msg=([^\\s]+)(?:\\s+(.*))?$"));
 
+static QString defaultKnownHostsFile() {
+    QString base = QStandardPaths::writableLocation(
+        QStandardPaths::GenericConfigLocation);
+    if (base.isEmpty())
+        base = QDir::home().filePath(QStringLiteral(".config"));
+    const QString dir = QDir(base).filePath(QStringLiteral("ts6admin"));
+    QDir().mkpath(dir);
+    return QDir(dir).filePath(QStringLiteral("ssh_known_hosts"));
+}
+
 SshTransport::SshTransport(QString host, quint16 port, QString user,
-                           QString password, QObject* parent)
+                           QString password, QString knownHostsFile,
+                           QObject* parent)
     : ITransport(parent), m_host(std::move(host)), m_port(port),
       m_user(std::move(user)), m_password(std::move(password)) {
     m_proc.setProgram(QStringLiteral("ssh"));
-    m_proc.setArguments({
+    QStringList args{
         QStringLiteral("-o"), QStringLiteral("StrictHostKeyChecking=accept-new"),
         // no LogLevel=ERROR: "Permission denied"/"retry in …s" would
         // never reach stderr — exactly what we need for the error picture.
         QStringLiteral("-o"), QStringLiteral("NumberOfPasswordPrompts=1"),
         QStringLiteral("-o"), QStringLiteral("BatchMode=no"),
-        QStringLiteral("-p"), QString::number(m_port),
-        m_user + QLatin1Char('@') + m_host
-    });
+    };
+
+    const QString effectiveKnownHosts = knownHostsFile.isEmpty()
+                                            ? defaultKnownHostsFile()
+                                            : knownHostsFile;
+    if (!effectiveKnownHosts.isEmpty())
+        args << QStringLiteral("-o")
+             << QStringLiteral("UserKnownHostsFile=%1").arg(effectiveKnownHosts);
+
+    args << QStringLiteral("-p") << QString::number(m_port)
+         << m_user + QLatin1Char('@') + m_host;
+    m_proc.setArguments(args);
 
     QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
     if (!m_password.isEmpty()) {
@@ -51,11 +72,11 @@ SshTransport::~SshTransport() {
     }
 }
 
-QString SshTransport::askpassPath(const QString& password) {
+QString SshTransport::writeAskpass(const QString& password) {
     // Minimal helper that writes the password to stdout. Deleted right
     // after open() (content = plaintext password -> keep it short-lived).
 #ifdef Q_OS_WIN
-    const QString name = QStringLiteral("ts6admin_askpass.cmd");
+    const QString suffix = QStringLiteral(".cmd");
     // cmd.exe escaping: first ^ (own escapes would otherwise be doubled),
     // then %, then metachars — otherwise the echo breaks or & appends
     // a second command.
@@ -71,46 +92,61 @@ QString SshTransport::askpassPath(const QString& password) {
         .replace(QLatin1Char('"'), QStringLiteral("^\""));
     const QString body = QStringLiteral("@echo(%1\r\n").arg(esc);
 #else
-    const QString name = QStringLiteral("ts6admin_askpass.sh");
+    const QString suffix = QStringLiteral(".sh");
     QString esc = password;
     esc.replace(QLatin1Char('\''), QStringLiteral("'\\''"));
     const QString body =
-        QStringLiteral("#!/bin/sh\necho '%1'\n").arg(esc);
+        QStringLiteral("#!/bin/sh\nprintf '%s\\n' '%1'\n").arg(esc);
 #endif
     const QString dir =
         QStandardPaths::writableLocation(QStandardPaths::TempLocation);
-    const QString path = QDir(dir).filePath(name);
-    QFile f(path);
-    if (f.open(QIODevice::WriteOnly | QIODevice::Text | QIODevice::Truncate)) {
-        f.write(body.toUtf8());
-        f.setPermissions(QFile::ReadOwner | QFile::WriteOwner | QFile::ExeOwner);
-        return path;
+    if (dir.isEmpty())
+        return {};
+
+    QString path;
+    {
+        QTemporaryFile file;
+        file.setFileTemplate(
+            QDir(dir).filePath(QStringLiteral("ts6admin-askpass-XXXXXX") + suffix));
+        if (!file.open())
+            return {};
+        path = file.fileName();
+        const QByteArray bytes = body.toUtf8();
+        if (file.write(bytes) != bytes.size())
+            return {};
+        file.flush();
+        if (!file.setPermissions(QFile::ReadOwner | QFile::WriteOwner |
+                                 QFile::ExeOwner))
+            return {};
+        file.setAutoRemove(false);
     }
-    return {};
+    return path;
 }
 
 bool SshTransport::open() {
     if (m_open)
         return true;
 
+    QString askpassPath;
     if (!m_password.isEmpty()) {
-        m_askpassFile = askpassPath(m_password);
-        if (m_askpassFile.isEmpty()) {
+        askpassPath = writeAskpass(m_password);
+        if (askpassPath.isEmpty()) {
             emit linkError(QStringLiteral("askpass helper could not be created"));
             return false;
         }
         QProcessEnvironment env = m_proc.processEnvironment();
-        env.insert(QStringLiteral("SSH_ASKPASS"), m_askpassFile);
+        env.insert(QStringLiteral("SSH_ASKPASS"), askpassPath);
         m_proc.setProcessEnvironment(env);
     }
+    const auto removeAskpass = [&askpassPath] {
+        if (!askpassPath.isEmpty())
+            QFile::remove(askpassPath);
+    };
 
     m_proc.start();
     if (!m_proc.waitForStarted(10000)) {
+        removeAskpass();
         emit linkError(QStringLiteral("ssh process failed to start"));
-        if (!m_askpassFile.isEmpty()) { // don't leave plaintext pw lying around
-            QFile::remove(m_askpassFile);
-            m_askpassFile.clear();
-        }
         return false;
     }
 
@@ -118,13 +154,10 @@ bool SshTransport::open() {
     // auth+channel stand (password already consumed via askpass).
     QueryResult r = send(Command("version"));
     m_open = r.ok();
+    removeAskpass();
     if (!m_open)
         emit linkError(QStringLiteral("ssh handshake failed: %1").arg(r.message));
 
-    if (!m_askpassFile.isEmpty()) {
-        QFile::remove(m_askpassFile);
-        m_askpassFile.clear();
-    }
     return m_open;
 }
 
@@ -251,8 +284,7 @@ QueryResult SshTransport::send(const Command& cmd) {
             // process exit) — otherwise only an uninformative timeout remains.
             QString err =
                 QString::fromUtf8(m_proc.readAllStandardError()).trimmed();
-            if (const int nl = err.lastIndexOf(QLatin1Char('\n')); nl >= 0)
-                err = err.mid(nl + 1);
+            err.replace(QLatin1Char('\n'), QStringLiteral(" | "));
             r.message = m_proc.state() == QProcess::Running
                             ? QStringLiteral("ssh read timeout on: %1")
                                   .arg(line)

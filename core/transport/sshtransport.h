@@ -12,7 +12,7 @@ class SshTransport : public ITransport {
     Q_OBJECT
 public:
     SshTransport(QString host, quint16 port, QString user, QString password,
-                 QObject* parent = nullptr);
+                 QString knownHostsFile = {}, QObject* parent = nullptr);
     ~SshTransport() override;
 
     bool open() override;
@@ -30,7 +30,7 @@ private:
     static QString unescape(const QString& esc);
     static QVariantMap parseRow(const QString& rowLine);
     QString serialize(const Command& cmd) const;
-    QString askpassPath(const QString& password);
+    static QString writeAskpass(const QString& password);
 
     QString m_host, m_user, m_password;
     quint16 m_port;
@@ -39,5 +39,4 @@ private:
 
     QProcess m_proc;
     QString m_buf;              // Lese-Puffer bis Frame-Ende
-    QString m_askpassFile;      // temp askpass file (deleted after open())
 };
