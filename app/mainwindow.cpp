@@ -27,6 +27,7 @@
 #include <QCloseEvent>
 #include <QCoreApplication>
 #include <QDropEvent>
+#include <QFileInfo>
 #include <QMessageBox>
 #include <QMimeData>
 #include <QProcess>
@@ -112,8 +113,10 @@ MainWindow::MainWindow(const CommandRegistry* reg, QWidget* parent)
                     tr("Sprache auf „%1“ umstellen?\n"
                        "Die Anwendung startet dazu neu.")
                         .arg(l.second)) == QMessageBox::Yes) {
-                QProcess::startDetached(
-                    QCoreApplication::applicationFilePath(), {});
+                QString program = qEnvironmentVariable("APPIMAGE");
+                if (program.isEmpty() || !QFileInfo::exists(program))
+                    program = QCoreApplication::applicationFilePath();
+                QProcess::startDetached(program, {});
                 QCoreApplication::quit();
             }
         });

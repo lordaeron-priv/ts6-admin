@@ -69,8 +69,11 @@ See [Releases](https://github.com/lordaeron-priv/ts6-admin/releases):
 
 - **Windows**: `ts6admin_setup_<ver>.exe` — Inno Setup installer
   (bundles Qt runtime + VC++ redistributable, per-user or all-users)
-- **Linux**: `TS6-Admin-<ver>-x86_64.AppImage` — built by CI,
-  chmod +x and run
+- **Linux**: `ts6admin-<ver>-x86_64.AppImage` — built by CI,
+  chmod +x and run. SSH-Query/file transfer use the host's
+  `openssh-client`; for keyring-backed secret storage install a Secret
+  Service implementation with `secret-tool` (otherwise a machine-bound
+  fallback key is used).
 
 ## Build from source
 
