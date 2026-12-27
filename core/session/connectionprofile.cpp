@@ -1,6 +1,7 @@
 #include "connectionprofile.h"
 #include "secretprotect.h"
 
+#include <QFile>
 #include <QSettings>
 
 ProfileStore::ProfileStore() {
@@ -59,5 +60,10 @@ bool ProfileStore::save(const QList<ConnectionProfile>& profiles) const {
     }
     s.endArray();
     s.sync();
-    return s.status() == QSettings::NoError;
+    bool ok = s.status() == QSettings::NoError;
+#ifndef Q_OS_WIN
+    ok = ok && QFile::setPermissions(s.fileName(),
+                                     QFile::ReadOwner | QFile::WriteOwner);
+#endif
+    return ok;
 }

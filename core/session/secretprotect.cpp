@@ -9,6 +9,8 @@
 #include <QFile>
 #include <QSettings>
 
+#include <cstring>
+
 #ifdef Q_OS_WIN
 #include <windows.h>
 #include <wincrypt.h>
@@ -40,7 +42,7 @@ static QByteArray hmacSha256(const QByteArray& key, const QByteArray& msg) {
     QByteArray k = key.size() > 64
                        ? QCryptographicHash::hash(key, QCryptographicHash::Sha256)
                        : key;
-    k.resize(64);
+    k = k.leftJustified(64, '\0');
     QByteArray i(64, '\x36'), o(64, '\x5c');
     for (int j = 0; j < 64; ++j) { i[j] ^= k[j]; o[j] ^= k[j]; }
     return QCryptographicHash::hash(
@@ -48,11 +50,19 @@ static QByteArray hmacSha256(const QByteArray& key, const QByteArray& msg) {
         QCryptographicHash::Sha256);
 }
 
+static void fillRandomBytes(QByteArray& data) {
+    for (qsizetype pos = 0; pos < data.size();) {
+        const quint32 value = QRandomGenerator::system()->generate();
+        const qsizetype n = qMin<qsizetype>(sizeof(value), data.size() - pos);
+        std::memcpy(data.data() + pos, &value, size_t(n));
+        pos += n;
+    }
+}
+
 static QString seal(const QByteArray& key, const QString& plain,
                     const QString& prefix) {
     QByteArray nonce(16, 0);
-    QRandomGenerator::system()->fillRange(
-        reinterpret_cast<quint32*>(nonce.data()), 4);
+    fillRandomBytes(nonce);
     const QByteArray ke = QCryptographicHash::hash(key + "|enc",
                                                    QCryptographicHash::Sha256);
     const QByteArray km = QCryptographicHash::hash(key + "|mac",
@@ -81,60 +91,116 @@ static QString open(const QByteArray& key, const QByteArray& blob) {
 #ifndef Q_OS_WIN
 
 // CLI helper (ssh.exe pattern): spawn keyring tools, no link deps.
-static bool runCli(const QString& prog, const QStringList& args,
-                   const QByteArray& stdinData, QByteArray* out) {
+struct CliResult {
+    bool started = false;
+    bool finished = false;
+    int exitCode = -1;
+    QByteArray out;
+    QByteArray err;
+
+    bool success() const { return finished && exitCode == 0; }
+};
+
+static CliResult runCli(const QString& prog, const QStringList& args,
+                        const QByteArray& stdinData) {
+    CliResult result;
     QProcess p;
     p.start(prog, args);
-    if (!p.waitForStarted(3000))
-        return false;
+    result.started = p.waitForStarted(3000);
+    if (!result.started)
+        return result;
     if (!stdinData.isEmpty()) {
         p.write(stdinData);
         p.closeWriteChannel();
     }
-    if (!p.waitForFinished(8000) || p.exitCode() != 0)
-        return false;
-    if (out)
-        *out = p.readAllStandardOutput().trimmed();
-    return true;
+    result.finished = p.waitForFinished(8000);
+    if (!result.finished) {
+        p.kill();
+        p.waitForFinished(1000);
+        return result;
+    }
+    result.exitCode = p.exitCode();
+    result.out = p.readAllStandardOutput().trimmed();
+    result.err = p.readAllStandardError().trimmed();
+    return result;
 }
 
-static QByteArray keyringGet() {
-    QByteArray out;
+static bool transientKeyringError(const QByteArray& err) {
+    const QByteArray lower = err.toLower();
+    return lower.contains("client public key size is invalid") ||
+           lower.contains("invalid or unencryptable secret");
+}
+
+enum class KeyringLookup { Found, NotFound, Error };
+
+static KeyringLookup keyringGet(QByteArray* key) {
 #ifdef Q_OS_MACOS
-    if (runCli(QStringLiteral("security"),
-               {QStringLiteral("find-generic-password"), QStringLiteral("-a"),
-                QStringLiteral("ts6admin"), QStringLiteral("-s"),
-                QStringLiteral("ts6admin-masterkey"), QStringLiteral("-w")},
-               {}, &out))
-        return QByteArray::fromBase64(out);
+    const QStringList args{QStringLiteral("find-generic-password"),
+                           QStringLiteral("-a"), QStringLiteral("ts6admin"),
+                           QStringLiteral("-s"),
+                           QStringLiteral("ts6admin-masterkey"),
+                           QStringLiteral("-w")};
+    const QString prog = QStringLiteral("security");
 #else
-    if (runCli(QStringLiteral("secret-tool"),
-               {QStringLiteral("lookup"), QStringLiteral("service"),
-                QStringLiteral("ts6admin"), QStringLiteral("item"),
-                QStringLiteral("masterkey")},
-               {}, &out))
-        return QByteArray::fromBase64(out);
+    const QStringList args{QStringLiteral("lookup"), QStringLiteral("service"),
+                           QStringLiteral("ts6admin"), QStringLiteral("item"),
+                           QStringLiteral("masterkey")};
+    const QString prog = QStringLiteral("secret-tool");
 #endif
-    return {};
+    for (int attempt = 0; attempt < 3; ++attempt) {
+        const CliResult result = runCli(prog, args, {});
+        if (result.success()) {
+            const QByteArray decoded = QByteArray::fromBase64(result.out);
+            if (decoded.size() == 32) {
+                *key = decoded;
+                return KeyringLookup::Found;
+            }
+            return KeyringLookup::Error;
+        }
+        if (!result.started || !result.finished)
+            return KeyringLookup::Error;
+        const QByteArray lowerErr = result.err.toLower();
+#ifdef Q_OS_MACOS
+        if (result.exitCode == 44 || lowerErr.contains("could not be found"))
+            return KeyringLookup::NotFound;
+#else
+        if (result.out.isEmpty() && result.err.isEmpty())
+            return KeyringLookup::NotFound;
+#endif
+        if (!transientKeyringError(result.err) || attempt == 2)
+            return KeyringLookup::Error;
+    }
+    return KeyringLookup::Error;
 }
 
 static bool keyringPut(const QByteArray& k64) {
 #ifdef Q_OS_MACOS
-    return runCli(QStringLiteral("security"),
-                  {QStringLiteral("add-generic-password"),
-                   QStringLiteral("-a"), QStringLiteral("ts6admin"),
-                   QStringLiteral("-s"), QStringLiteral("ts6admin-masterkey"),
-                   QStringLiteral("-w"), QString::fromLatin1(k64),
-                   QStringLiteral("-U")},
-                  {}, nullptr);
+    const QString prog = QStringLiteral("security");
+    const QStringList args{QStringLiteral("add-generic-password"),
+                           QStringLiteral("-a"), QStringLiteral("ts6admin"),
+                           QStringLiteral("-s"), QStringLiteral("ts6admin-masterkey"),
+                           QStringLiteral("-w"), QString::fromLatin1(k64),
+                           QStringLiteral("-U")};
 #else
-    return runCli(QStringLiteral("secret-tool"),
-                  {QStringLiteral("store"),
-                   QStringLiteral("--label=TS6-Admin master key"),
-                   QStringLiteral("service"), QStringLiteral("ts6admin"),
-                   QStringLiteral("item"), QStringLiteral("masterkey")},
-                  k64, nullptr);
+    const QString prog = QStringLiteral("secret-tool");
+    const QStringList args{QStringLiteral("store"),
+                           QStringLiteral("--label=TS6-Admin master key"),
+                           QStringLiteral("service"), QStringLiteral("ts6admin"),
+                           QStringLiteral("item"), QStringLiteral("masterkey")};
 #endif
+#ifdef Q_OS_MACOS
+    const QByteArray stdinData;
+#else
+    const QByteArray stdinData = k64;
+#endif
+    for (int attempt = 0; attempt < 3; ++attempt) {
+        const CliResult result = runCli(prog, args, stdinData);
+        if (result.success())
+            return true;
+        if (!transientKeyringError(result.err) || attempt == 2)
+            return false;
+    }
+    return false;
 }
 
 // K' = SHA256(machineId | user | "ts6admin") — weaker than keyring
@@ -152,17 +218,19 @@ struct KeyInfo { QByteArray key; QString prefix; };
 static KeyInfo currentKey() {
     static KeyInfo cached = [] {
         KeyInfo ki;
-        QByteArray k = keyringGet();
-        if (k.size() == 32) {
+        QByteArray k;
+        const KeyringLookup lookup = keyringGet(&k);
+        if (lookup == KeyringLookup::Found) {
             ki = {k, kK1Prefix};
-        } else {
+        } else if (lookup == KeyringLookup::NotFound) {
             QByteArray fresh(32, 0);
-            QRandomGenerator::system()->fillRange(
-                reinterpret_cast<quint32*>(fresh.data()), 8);
+            fillRandomBytes(fresh);
             if (keyringPut(fresh.toBase64()))
                 ki = {fresh, kK1Prefix};
             else
                 ki = {machineKey(), kK0Prefix};
+        } else {
+            ki = {machineKey(), kK0Prefix};
         }
         return ki;
     }();
@@ -216,8 +284,12 @@ QString SecretProtect::unprotect(const QString& stored) {
     return {};
 #else
     if (stored.startsWith(kK1Prefix)) {
-        const QByteArray k = keyringGet();
-        if (k.size() != 32)
+        const KeyInfo ki = currentKey();
+        if (ki.prefix == kK1Prefix)
+            return open(ki.key, QByteArray::fromBase64(
+                                    stored.mid(kK1Prefix.size()).toLatin1()));
+        QByteArray k;
+        if (keyringGet(&k) != KeyringLookup::Found)
             return {};
         return open(k, QByteArray::fromBase64(
                            stored.mid(kK1Prefix.size()).toLatin1()));
