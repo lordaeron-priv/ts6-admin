@@ -4,9 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: Release-Version (z.B. 0.2.0-rc1)
+        description: Release-Version (z.B. 0.2.0-rc2)
         required: true
-        default: "0.2.0-rc1"
+        default: "0.2.0-rc2"
   push:
     tags: ["v*"]
 
@@ -167,8 +167,13 @@ jobs:
           test -f "$X64"
           test -f "$A64"
           ls -lh "$X64" "$A64"
+          prerelease_args=()
+          case "$VER" in
+            *-*) prerelease_args+=(--prerelease) ;;
+          esac
           gh release create "v${VER}" "$X64" "$A64" \
             --title "TS6-Admin ${VER} — Linux AppImages" \
             --notes "Linux-AppImages für x86_64 und aarch64 (Ubuntu 24.04 Basis, Qt ${QT_VERSION}). chmod +x und starten. SSH-Query nutzt openssh-client vom Host." \
             --target "${{ github.sha }}" \
+            "${prerelease_args[@]}" \
             || gh release upload "v${VER}" "$X64" "$A64" --clobber
