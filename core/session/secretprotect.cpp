@@ -9,6 +9,8 @@
 #include <QFile>
 #include <QSettings>
 
+#include <cstring>
+
 #ifdef Q_OS_WIN
 #include <windows.h>
 #include <wincrypt.h>
@@ -40,7 +42,7 @@ static QByteArray hmacSha256(const QByteArray& key, const QByteArray& msg) {
     QByteArray k = key.size() > 64
                        ? QCryptographicHash::hash(key, QCryptographicHash::Sha256)
                        : key;
-    k.resize(64);
+    k = k.leftJustified(64, '\0');
     QByteArray i(64, '\x36'), o(64, '\x5c');
     for (int j = 0; j < 64; ++j) { i[j] ^= k[j]; o[j] ^= k[j]; }
     return QCryptographicHash::hash(
@@ -48,11 +50,19 @@ static QByteArray hmacSha256(const QByteArray& key, const QByteArray& msg) {
         QCryptographicHash::Sha256);
 }
 
+static void fillRandomBytes(QByteArray& data) {
+    for (qsizetype pos = 0; pos < data.size();) {
+        const quint32 value = QRandomGenerator::system()->generate();
+        const qsizetype n = qMin<qsizetype>(sizeof(value), data.size() - pos);
+        std::memcpy(data.data() + pos, &value, size_t(n));
+        pos += n;
+    }
+}
+
 static QString seal(const QByteArray& key, const QString& plain,
                     const QString& prefix) {
     QByteArray nonce(16, 0);
-    QRandomGenerator::system()->fillRange(
-        reinterpret_cast<quint32*>(nonce.data()), 4);
+    fillRandomBytes(nonce);
     const QByteArray ke = QCryptographicHash::hash(key + "|enc",
                                                    QCryptographicHash::Sha256);
     const QByteArray km = QCryptographicHash::hash(key + "|mac",
@@ -157,8 +167,7 @@ static KeyInfo currentKey() {
             ki = {k, kK1Prefix};
         } else {
             QByteArray fresh(32, 0);
-            QRandomGenerator::system()->fillRange(
-                reinterpret_cast<quint32*>(fresh.data()), 8);
+            fillRandomBytes(fresh);
             if (keyringPut(fresh.toBase64()))
                 ki = {fresh, kK1Prefix};
             else
