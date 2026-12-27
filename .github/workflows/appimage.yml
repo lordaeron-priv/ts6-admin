@@ -4,9 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: Release-Version (z.B. 0.1.0)
+        description: Release-Version (z.B. 0.2.0-rc1)
         required: true
-        default: "0.1.0"
+        default: "0.2.0-rc1"
   push:
     tags: ["v*"]
 
@@ -15,9 +15,9 @@ permissions:
 
 jobs:
   appimage:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
     env:
-      QT_VERSION: "6.8.3"
+      QT_VERSION: "6.12.1"
     steps:
       - uses: actions/checkout@v4
 
@@ -34,20 +34,23 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y build-essential cmake ninja-build \
-            libgl1-mesa-dev libxkbcommon-dev openssh-client file wget fuse
+            libgl1-mesa-dev libxkbcommon-dev libglib2.0-0t64 libdbus-1-3 \
+            openssh-client file wget libfuse2t64 xvfb xauth \
+            libopengl0 libegl1 libfontconfig1
 
       - name: Qt installieren
         uses: jurplel/install-qt-action@v4
         with:
           version: ${{ env.QT_VERSION }}
           arch: linux_gcc_64
+          install-deps: true
           # Default-Install (alle Archive) — qttools liefert LinguistTools/lrelease
 
       - name: Build
         run: |
           cmake -S . -B build -G Ninja \
             -DCMAKE_BUILD_TYPE=Release \
-            -DCMAKE_PREFIX_PATH="$Qt6_DIR"
+            -DCMAKE_PREFIX_PATH="$QT_ROOT_DIR"
           cmake --build build
 
       - name: AppDir befuellen
@@ -66,9 +69,10 @@ jobs:
 
       - name: AppImage bauen
         run: |
-          export PATH="$Qt6_DIR/bin:$PATH"
+          export PATH="$QT_ROOT_DIR/bin:$PATH"
           export QMAKE="$(command -v qmake6 || command -v qmake)"
           export EXTRA_PLATFORM_PLUGINS="libqwayland.so"
+          export APPIMAGE_EXTRACT_AND_RUN=1
           echo "QMAKE=$QMAKE"
           ./linuxdeploy-x86_64.AppImage --appdir AppDir \
             -e AppDir/usr/bin/ts6admin \
@@ -78,6 +82,31 @@ jobs:
           mv TS6-Admin-*.AppImage "ts6admin-${{ steps.ver.outputs.version }}-x86_64.AppImage"
           file "ts6admin-${{ steps.ver.outputs.version }}-x86_64.AppImage"
 
+      - name: AppImage smoke test
+        run: |
+          IMG="ts6admin-${{ steps.ver.outputs.version }}-x86_64.AppImage"
+          test -f "$IMG"
+          mkdir smoke-check
+          cd smoke-check
+          "../$IMG" --appimage-extract >/dev/null
+          test -f squashfs-root/usr/plugins/platforms/libqwayland.so
+          test -f squashfs-root/usr/plugins/platforms/libqxcb.so
+          test "$(find squashfs-root/usr/share/ts6admin/serverquerydocs -type f | wc -l)" -eq 148
+          missing="$(find squashfs-root/usr -type f -exec sh -c 'ldd "$1" 2>/dev/null' _ {} \; | grep 'not found' || true)"
+          if [ -n "$missing" ]; then
+            echo "$missing"
+            exit 1
+          fi
+          set +e
+          QT_QPA_PLATFORM=xcb xvfb-run -a timeout 5s squashfs-root/usr/bin/ts6admin >gui-smoke.log 2>&1
+          rc=$?
+          set -e
+          echo "gui-smoke rc=$rc (124 means still running after timeout)"
+          if [ "$rc" -ne 124 ]; then
+            cat gui-smoke.log
+            exit 1
+          fi
+
       - name: Release + Upload
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -86,5 +115,5 @@ jobs:
           IMG="ts6admin-${VER}-x86_64.AppImage"
           gh release create "v${VER}" "$IMG" \
             --title "TS6-Admin ${VER} — Linux AppImage" \
-            --notes "Linux-AppImage (Ubuntu 22.04 Basis, Qt ${QT_VERSION}). chmod +x und starten. SSH-Query nutzt openssh-client vom Host." \
+            --notes "Linux-AppImage (Ubuntu 24.04 Basis, Qt ${QT_VERSION}). chmod +x und starten. SSH-Query nutzt openssh-client vom Host." \
             || gh release upload "v${VER}" "$IMG" --clobber
