@@ -69,8 +69,9 @@ See [Releases](https://github.com/lordaeron-priv/ts6-admin/releases):
 
 - **Windows**: `ts6admin_setup_<ver>.exe` — Inno Setup installer
   (bundles Qt runtime + VC++ redistributable, per-user or all-users)
-- **Linux**: `TS6-Admin-<ver>-x86_64.AppImage` — built by CI,
-  chmod +x and run
+- **Linux**: `TS6-Admin-<ver>-x86_64.AppImage` — chmod +x and run.
+  Linux builds are maintained in the `linux` branch; earlier
+  CI-built AppImages stay attached to their releases.
 
 ## Build from source
 
@@ -80,9 +81,8 @@ cmake --build build -j
 ```
 
 Windows: `build.bat` drives the full pipeline (configure → build →
-windeployqt → Inno Setup installer). Linux: the
-[AppImage workflow](.github/workflows/appimage.yml) shows the exact
-recipe (aqtinstall + linuxdeploy).
+windeployqt → Inno Setup installer). Linux builds (AppImage) live in
+the `linux` branch.
 
 ## Docs for TS6 tool builders
 
