@@ -90,7 +90,9 @@ recipe (aqtinstall + linuxdeploy).
   transports, contracts, **148-command inventory**, TS3→TS6 deltas
 - [Spec-Features.md](Spec-Features.md) — YaTQA→TS6 feature mapping,
   incl. the **live-verified beta15.1 quirks** you will hit
-- `resources/serverquerydocs/` — per-command help texts (148 files)
+- `resources/serverquerydocs/` — per-command help texts (148 files),
+  verbatim `help` output of a TS6 server, © TeamSpeak Systems GmbH —
+  bundled as reference for the console's command registry
 
 These are the findings we verified against a real beta15.1 server —
 including the broken JSON request bodies and the dead multi-object
@@ -99,3 +101,7 @@ syntax on WebQuery, which the official docs don't mention.
 ## License
 
 GPL-3.0 — see [LICENSE](LICENSE).
+
+Built with Qt 6 (LGPL-3.0, dynamically linked) —
+<https://www.qt.io/licensing>. `resources/serverquerydocs/` is
+verbatim ServerQuery `help` output, © TeamSpeak Systems GmbH.

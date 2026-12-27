@@ -18,6 +18,7 @@ AppName=TS6-Admin
 AppVersion={#VER}
 AppVerName=TS6-Admin {#VER}
 AppPublisher=lordaeron-priv
+LicenseFile=..\LICENSE
 DefaultDirName={autopf}\TS6Admin
 DefaultGroupName=TS6-Admin
 OutputDir=output
@@ -65,7 +66,7 @@ Name: "{autodesktop}\TS6-Admin"; Filename: "{app}\ts6admin.exe"; Tasks: desktopi
 Name: "desktopicon"; Description: "Create a desktop shortcut"; GroupDescription: "Additional icons:"
 
 [Run]
-Filename: "{app}\ts6admin.exe"; Description: "TS6-Admin starten"; Flags: postinstall nowait skipifsilent
+Filename: "{app}\ts6admin.exe"; Description: "Launch TS6-Admin"; Flags: postinstall nowait skipifsilent
 
 [UninstallDelete]
 ; Everything Inno did not install itself (e.g. files later created
@@ -95,11 +96,11 @@ begin
   if Upgrading then
   begin
     ModePage := CreateInputOptionPage(wpWelcome,
-      'Vorhandene Installation gefunden',
-      'TS6-Admin ' + OldVer + ' ist bereits installiert.',
-      'Wie soll fortgefahren werden?', True, False);
-    ModePage.Add('Update auf {#VER} — Verbindungsprofile und Einstellungen bleiben erhalten');
-    ModePage.Add('Neuinstallation — lokale Profile und Einstellungen werden geloescht');
+      'Existing installation found',
+      'TS6-Admin ' + OldVer + ' is already installed.',
+      'How do you want to proceed?', True, False);
+    ModePage.Add('Update to {#VER} — connection profiles and settings are kept');
+    ModePage.Add('Fresh install — local profiles and settings are deleted');
     ModePage.SelectedValueIndex := 0;
   end;
 end;
@@ -119,7 +120,7 @@ procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
 begin
   if CurUninstallStep = usPostUninstall then
     if DirExists(ExpandConstant('{userappdata}\TS6Admin')) then
-      if MsgBox('Auch gespeicherte Verbindungsprofile und Einstellungen entfernen?' + #13#10 +
+      if MsgBox('Also remove saved connection profiles and settings?' + #13#10 +
                 '(%APPDATA%\TS6Admin)',
                 mbConfirmation, MB_YESNO) = IDYES then
         DelTree(ExpandConstant('{userappdata}\TS6Admin'), True, True, True);
