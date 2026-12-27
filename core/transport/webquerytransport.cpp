@@ -49,6 +49,8 @@ QueryResult WebQueryTransport::send(const Command& cmd) {
 
     QNetworkRequest req(requestUrl(cmd));
     req.setRawHeader("x-api-key", m_apiKey.toUtf8());
+    req.setHeader(QNetworkRequest::ContentTypeHeader,
+                  QStringLiteral("application/x-www-form-urlencoded"));
     // Without a limit a dead request stalled the worker forever — all
     // following commands never ran (app looked "connected").
     req.setTransferTimeout(15000);
