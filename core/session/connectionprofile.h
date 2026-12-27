@@ -16,7 +16,7 @@ struct ConnectionProfile {
     bool useSsh = false;
     QString apiKey;      // WebQuery x-api-key
     QString sshUser;     // e.g. "serveradmin" or "guest"
-    QString sshPassword; // Klartext Phase 1 (TODO DPAPI)
+    QString sshPassword; // encrypted at rest via SecretProtect
 };
 
 class ProfileStore {

@@ -3,7 +3,8 @@
 A native desktop admin client for **TeamSpeak 6** servers — the
 YaTQA-style toolbox that TS6 does not ship. Written in C++/Qt6 for
 Windows and Linux, built purely on the **documented ServerQuery
-interfaces** (SSH :10022 and WebQuery :10080/:10443). No plugin, no
+interfaces** (SSH :10022 and WebQuery HTTP :10080; TS6 also offers
+HTTPS :10443, which this client does not use yet). No plugin, no
 client patching, no server modification.
 
 Not affiliated with TeamSpeak Systems GmbH. TeamSpeak is a trademark
@@ -57,8 +58,10 @@ of TeamSpeak Systems GmbH.
   in TS6:
   - `--query-ssh-enable=1` (SSH :10022 — needed for live events,
     files, batch ops)
-  - `--query-http-enable=1` (WebQuery :10080) and/or
-    `--query-https-enable=1` (:10443)
+  - `--query-http-enable=1` (WebQuery :10080). TS6 also supports
+    `--query-https-enable=1` (:10443), but this client currently uses
+    HTTP WebQuery only; prefer SSH for remote administration or keep
+    HTTP restricted to localhost/trusted networks.
 - Query credentials: `serveradmin` password or a `querylogin` account /
   `x-api-key`; the app's host must be covered by
   `query_ip_allowlist.txt` if you use flood protection
