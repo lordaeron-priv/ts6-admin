@@ -51,6 +51,14 @@ of TeamSpeak Systems GmbH.
 - **Credential safety**: passwords stored via Windows DPAPI /
   Linux & macOS keyring CLI — never plaintext
 
+## Screenshots
+
+| | |
+|---|---|
+| ![Statistics](docs/screenshots/statistics.png) | ![Permissions](docs/screenshots/permissions.png) |
+| ![Groups](docs/screenshots/groups.png) | ![Bans & tokens](docs/screenshots/bans-tokens.png) |
+| ![User DB](docs/screenshots/userdb.png) | ![Files](docs/screenshots/files.png) |
+
 ## Requirements
 
 - TeamSpeak 6 server (verified against `6.0.0-beta15.1`)
